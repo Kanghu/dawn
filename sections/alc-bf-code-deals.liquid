@@ -2,6 +2,8 @@
   Homepage row of the Black Friday deals sold only with a discount code, on a rounded black
   marble stage like sections/alc-bf-spotlight. The cards and their texts are in
   snippets/alc-bf-code-deals, shared with the Black Friday page.
+  Look "Winter Sale": the same row on the light winter stage of sections/alc-ws-spotlight
+  (assets/alc-winter-sale.css).
 {%- endcomment -%}
 {%- liquid
   assign end_date = section.settings.end_date | strip
@@ -12,10 +14,15 @@
   endif
   assign display_font = section.settings.display_font
   assign font_bold = display_font | font_modify: 'weight', '800'
+  assign winter = false
+  if section.settings.look == 'winter'
+    assign winter = true
+  endif
 -%}
 {%- unless expired or section.blocks.size == 0 -%}
   {{ 'alc-black-friday.css' | asset_url | stylesheet_tag }}
   {{ 'alc-bf-code-deals.css' | asset_url | stylesheet_tag }}
+  {%- if winter %}{{ 'alc-winter-sale.css' | asset_url | stylesheet_tag }}{% endif %}
   <script src="{{ 'alc-black-friday.js' | asset_url }}" defer="defer"></script>
   <script src="{{ 'product-form.js' | asset_url }}" defer="defer"></script>
   <script src="{{ 'alc-bf-code-deals.js' | asset_url }}" defer="defer"></script>
@@ -33,7 +40,7 @@
   </style>
 
   <div class="alc-bfcd-wrap alc-bfcd-{{ section.id }}">
-    <div class="alc-of alc-bf alc-bfcd-stage">
+    <div class="{% if winter %}alc-bf alc-ws{% else %}alc-of alc-bf{% endif %} alc-bfcd-stage">
       {%- render 'alc-bf-code-deals', deals: section.blocks, section_id: section.id, units: section.settings.units -%}
     </div>
   </div>
@@ -48,6 +55,7 @@
     { "type": "paragraph", "content": "Products sold at a special price only with a discount code. Each block needs its own code in Shopify, with the same reduction." },
     { "type": "number", "id": "units", "label": "Units per product", "default": 20, "info": "Shown in the limited-stock texts. The real limit is the code's usage limit in Shopify." },
     { "type": "text", "id": "end_date", "label": "End date", "info": "YYYY-MM-DD. The section disappears the day after. Empty: it stays on." },
+    { "type": "select", "id": "look", "label": "Look", "default": "black_friday", "options": [{ "value": "black_friday", "label": "Black Friday (black marble, gold)" }, { "value": "winter", "label": "Winter Sale (winter sky, navy, red)" }] },
     { "type": "font_picker", "id": "display_font", "label": "Title font", "default": "montserrat_n9" },
     { "type": "range", "id": "padding_top", "min": 0, "max": 60, "step": 4, "unit": "px", "label": "Top padding", "default": 0, "info": "Half on phones" },
     { "type": "range", "id": "padding_bottom", "min": 0, "max": 60, "step": 4, "unit": "px", "label": "Bottom padding", "default": 32, "info": "Half on phones" }

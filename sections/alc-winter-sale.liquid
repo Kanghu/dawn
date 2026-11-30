@@ -1,0 +1,341 @@
+{% comment %}
+  Winter Sale landing page (templates/collection.winter-sale.json), in the look of the
+  Winter Sale ads (D:\craft\WINTERSALE): pale blue winter sky, the snowy wooden sign,
+  navy type, red accents, white cards with a cap of snow.
+
+  - Hero: snippets/alc-ws-hero (sign, "up to -80%" circle, dates, countdown, button).
+  - The deals sold only with a code (blocks, snippets/alc-bf-code-deals), if any.
+  - "The hottest deals": the hero products picked in the editor as posters
+    (snippets/alc-bf-poster), only those in stock with a discount, in whole rows of four.
+  - "All deals, by category": one row per second-level collection of the "Produse" menu,
+    each with its in-stock DISCOUNTED products only, biggest discount first, up to 40
+    (sections/alc-ws-rail, fetched as the row nears the screen); a row without discounts
+    disappears with its chip. A first row holds the collection's own products, if any.
+
+  Layout and behaviour come from the Black Friday page (assets/alc-black-friday.css and .js,
+  shared class names); assets/alc-winter-sale.css re-skins them for winter. Texts in
+  snippets/alc-ws-words, for every storefront language.
+{% endcomment %}
+{%- capture ws_words -%}{% render 'alc-ws-words' %}{%- endcapture -%}
+{%- liquid
+  assign ws_parts = ws_words | split: '^^'
+  assign t = ws_parts[0] | split: '|'
+  assign months = ws_parts[1] | split: '|'
+  assign date_pat = ws_parts[2] | strip
+  assign lang = request.locale.iso_code | downcase | slice: 0, 2
+  case lang
+    when 'bg'
+      assign script_file = 'alc-ws-script-cyr.woff2'
+    when 'el'
+      assign script_file = 'alc-ws-script-el.woff2'
+    else
+      assign script_file = 'alc-ws-script-latin.woff2'
+  endcase
+  assign display_font = section.settings.display_font
+  assign font_bold = display_font | font_modify: 'weight', '800'
+-%}
+{{ 'component-alc-card.css' | asset_url | stylesheet_tag }}
+{{ 'quick-add.css' | asset_url | stylesheet_tag }}
+{{ 'alc-black-friday.css' | asset_url | stylesheet_tag }}
+{{ 'alc-winter-sale.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'alc-black-friday.js' | asset_url }}" defer="defer"></script>
+{%- comment -%} Add to cart on the posters and the cards: Dawn's product-form and quick-add. {%- endcomment -%}
+<script src="{{ 'product-form.js' | asset_url }}" defer="defer"></script>
+<script src="{{ 'quick-add.js' | asset_url }}" defer="defer"></script>
+<link rel="preload" href="{{ script_file | asset_url }}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{ display_font | font_url }}" as="font" type="font/woff2" crossorigin>
+<style>
+  {{ display_font | font_face: font_display: 'swap' }}
+  {%- if font_bold %}{{ font_bold | font_face: font_display: 'swap' }}{% endif %}
+  @font-face {
+    font-family: 'alc-ws-script';
+    src: url({{ script_file | asset_url }}) format('woff2');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
+  .alc-ws {
+    --alc-bf-display: {{ display_font.family }}, 'Arial Black', 'Helvetica Neue', Arial, sans-serif;
+    --alc-ws-snowcap: url({{ 'alc-ws-snowcap.png' | asset_img_url: '854x' }});
+  }
+</style>
+
+{%- paginate collection.products by 250 -%}
+{%- liquid
+  assign start_date = section.settings.start_date | strip
+  assign end_date = section.settings.end_date | strip
+  assign today_str = 'now' | date: '%Y-%m-%d'
+  assign state = 'live'
+  if start_date != blank and today_str < start_date
+    assign state = 'soon'
+  endif
+
+  comment
+    The categories: every second-level collection of the "Produse" menu (main-menu), the
+    cards of the mega menu, never the small third-level ones. A first-level item without
+    children counts itself; campaign items (collection metafield custom.is_campaign) and
+    repeats are skipped. Rows: "<handle>~<menu title>".
+  endcomment
+  assign cat_rows = ''
+  assign cat_seen = ','
+  assign menu = linklists[section.settings.menu]
+  for top in menu.links
+    if top.object.metafields.custom.is_campaign
+      continue
+    endif
+    assign level_two = top.links
+    if level_two.size == 0
+      assign level_two = menu.links | where: 'handle', top.handle
+    endif
+    for link in level_two
+      if link.type != 'collection_link' or link.object == blank
+        continue
+      endif
+      if link.object.metafields.custom.is_campaign
+        continue
+      endif
+      assign handle_token = ',' | append: link.object.handle | append: ','
+      if cat_seen contains handle_token
+        continue
+      endif
+      assign cat_seen = cat_seen | append: link.object.handle | append: ','
+      assign cat_rows = cat_rows | append: link.object.handle | append: '~' | append: link.title | append: '|'
+    endfor
+  endfor
+  assign cat_rows = cat_rows | split: '|'
+
+  comment
+    The collection's own in-stock discounted products give a first row.
+  endcomment
+  assign no_products = '' | split: ','
+  assign own_count = 0
+  for p in collection.products
+    if p.available and p.compare_at_price > p.price
+      assign own_count = own_count | plus: 1
+    endif
+  endfor
+
+  comment
+    The hero products: the editor's list, in its order, only in stock and still discounted;
+    spares wait for a poster that sells out or loses its discount. Whole rows of four.
+  endcomment
+  assign posters = no_products
+  for picked in section.settings.featured
+    if posters.size >= section.settings.featured_count
+      break
+    endif
+    if picked.available and picked.compare_at_price > picked.price
+      assign found = section.settings.featured | where: 'id', picked.id
+      assign posters = posters | concat: found
+    endif
+  endfor
+  if posters.size > 4
+    assign whole_rows = posters.size | divided_by: 4 | times: 4
+    if whole_rows < posters.size
+      assign posters = posters | slice: 0, whole_rows
+    endif
+  endif
+
+  assign up_to = section.settings.up_to | default: 0 | round
+  if up_to == 0
+    for p in posters
+      assign p_pct = p.compare_at_price | minus: p.price | times: 100.0 | divided_by: p.compare_at_price | round
+      if p_pct > up_to
+        assign up_to = p_pct
+      endif
+    endfor
+  endif
+
+  assign cta_target = '#AlcBfDeals'
+  if posters.size == 0
+    assign cta_target = '#AlcBfCats'
+  endif
+
+  assign code_deals_end = section.settings.code_deals_end_date | strip
+  assign show_code_deals = false
+  if section.blocks.size > 0
+    assign show_code_deals = true
+    if code_deals_end != blank and today_str > code_deals_end
+      assign show_code_deals = false
+    endif
+  endif
+  if show_code_deals
+    assign cta_target = '#AlcBfCodeDeals'
+  endif
+
+  comment
+    Section headings: the last word in the ads' script, in red.
+  endcomment
+  assign stars_last = t[9] | split: ' ' | last
+  assign stars_lead = t[9] | remove_last: stars_last | strip
+  assign all_last = t[11] | split: ' ' | last
+  assign all_lead = t[11] | remove_last: all_last | strip
+-%}
+
+<div class="alc-bf alc-ws" data-state="{{ state }}">
+  {%- render 'alc-ws-hero',
+    t: t,
+    months: months,
+    date_pat: date_pat,
+    up_to: up_to,
+    start_date: start_date,
+    end_date: end_date,
+    cta_href: cta_target,
+    variant: 'page',
+    heading_tag: 'h1',
+    eager: true
+  -%}
+
+  {%- comment -%} The deals sold only with a code: snippets/alc-bf-code-deals {%- endcomment -%}
+  {%- if show_code_deals -%}
+    {{ 'alc-bf-code-deals.css' | asset_url | stylesheet_tag }}
+    <script src="{{ 'alc-bf-code-deals.js' | asset_url }}" defer="defer"></script>
+    {%- render 'alc-bf-code-deals', deals: section.blocks, section_id: section.id, units: section.settings.code_deals_units -%}
+  {%- endif -%}
+
+  {%- comment -%} The hottest deals: the hero products {%- endcomment -%}
+  {%- if posters.size > 0 -%}
+    <section class="alc-bf__stars" id="AlcBfDeals">
+      <div class="alc-bf__head">
+        <h2 class="alc-bf__h2">
+          {%- if stars_lead != blank %}<span>{{ stars_lead }}</span> {% endif -%}
+          <span class="alc-ws__script">{{ stars_last }}</span>
+        </h2>
+        <p class="alc-bf__sub">{{ t[10] }}</p>
+      </div>
+      <ul class="alc-bf__posters alc-ws__posters" role="list">
+        {%- for p in posters -%}
+          {%- render 'alc-bf-poster', product: p, position: forloop.index0, section_id: section.id, save_label: t[16], sizes: '(min-width: 1100px) 290px, (min-width: 750px) 45vw, 46vw', widths: '240, 360, 540, 720' -%}
+        {%- endfor -%}
+      </ul>
+    </section>
+  {%- endif -%}
+
+  {%- comment -%}
+    All the deals, one row per category, each fetched when it nears the screen
+    (sections/alc-ws-rail through the Section Rendering API, in the category's own context).
+  {%- endcomment -%}
+  {%- if cat_rows.size > 0 or own_count > 0 -%}
+    <section class="alc-bf__cats" id="AlcBfCats">
+      <div class="alc-bf__head alc-bf__head--all">
+        <h2 class="alc-bf__h2">
+          {%- if all_lead != blank %}<span>{{ all_lead }}</span> {% endif -%}
+          <span class="alc-ws__script">{{ all_last }}</span>
+        </h2>
+        <p class="alc-bf__sub">{{ t[12] }}</p>
+      </div>
+
+      <nav class="alc-bf__chips" aria-label="{{ t[11] | escape }}">
+        {%- if own_count > 0 -%}
+          <a class="alc-bf__chip" href="#AlcBfCat-{{ collection.handle }}" data-chip="{{ collection.handle }}">{{ t[18] }}</a>
+        {%- endif -%}
+        {%- for cat_row in cat_rows -%}
+          {%- assign cat_parts = cat_row | split: '~' -%}
+          <a class="alc-bf__chip" href="#AlcBfCat-{{ cat_parts[0] }}" data-chip="{{ cat_parts[0] }}">{{ cat_parts[1] | escape }}</a>
+        {%- endfor -%}
+      </nav>
+
+      {%- liquid
+        assign rail_list = cat_rows
+        if own_count > 0
+          assign own_row = collection.handle | append: '~' | append: t[18]
+          assign rail_list = own_row | split: '|' | concat: cat_rows
+        endif
+      -%}
+      {%- for cat_row in rail_list -%}
+        {%- liquid
+          assign cat_parts = cat_row | split: '~'
+          assign cat = collections[cat_parts[0]]
+          if cat == blank
+            continue
+          endif
+        -%}
+        <section class="alc-bf__cat" id="AlcBfCat-{{ cat.handle }}" aria-labelledby="AlcBfCatTitle-{{ cat.handle }}">
+          <div class="alc-bf__cat-head">
+            <h3 class="alc-bf__cat-title" id="AlcBfCatTitle-{{ cat.handle }}">
+              {{- cat_parts[1] | escape -}}
+              <span class="alc-bf__cat-pct" data-pct hidden>{{ t[19] }} -<span data-pct-value></span>%</span>
+            </h3>
+            <div class="alc-bf__cat-tools">
+              <a class="alc-bf__cat-link" href="{{ cat.url }}">
+                {{- t[13] -}}
+                <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </a>
+              <button type="button" class="alc-bf__arrow" data-prev aria-label="{{ t[14] | escape }}" disabled>
+                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>
+              </button>
+              <button type="button" class="alc-bf__arrow" data-next aria-label="{{ t[15] | escape }}" disabled>
+                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+              </button>
+            </div>
+          </div>
+          <alc-bf-rail class="alc-bf__rail" data-src="{{ cat.url }}?section_id=alc-ws-rail" data-handle="{{ cat.handle }}">
+            <ul class="alc-bf__track" role="list" tabindex="-1" data-track>
+              {%- for i in (1..5) -%}
+                <li class="alc-bf__rail-item alc-bf__ghost" aria-hidden="true"><span></span></li>
+              {%- endfor -%}
+            </ul>
+          </alc-bf-rail>
+        </section>
+      {%- endfor -%}
+
+      <p class="alc-bf__terms">{{ t[8] }}</p>
+    </section>
+  {%- elsif posters.size == 0 -%}
+    <p class="alc-bf__teaser">{{ t[17] }}</p>
+  {%- endif -%}
+
+  {%- if posters.size > 0 -%}
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "ItemList",
+        "name": {{ collection.title | json }},
+        "numberOfItems": {{ posters.size }},
+        "itemListElement": [
+          {%- for p in posters -%}
+            {%- unless forloop.first %},{% endunless %}
+            { "@type": "ListItem", "position": {{ forloop.index }}, "url": {{ request.origin | append: p.url | json }}, "name": {{ p.title | json }} }
+          {%- endfor -%}
+        ]
+      }
+    </script>
+  {%- endif -%}
+</div>
+{%- endpaginate -%}
+
+{% schema %}
+{
+  "name": "Winter Sale",
+  "tag": "div",
+  "class": "section",
+  "settings": [
+    { "type": "paragraph", "content": "Winter Sale page in the look of the ads. Below the hero products: one row per second-level collection of the menu, each with its in-stock discounted products, biggest discount first (up to 40)." },
+    { "type": "text", "id": "start_date", "label": "Start date", "default": "2026-12-01", "info": "YYYY-MM-DD. With the end date, sets \"1–31 December\". Before it, a countdown to the start." },
+    { "type": "text", "id": "end_date", "label": "End date", "default": "2026-12-31", "info": "YYYY-MM-DD. Countdown to 23:59 Bucharest time on that day." },
+    { "type": "number", "id": "up_to", "label": "Up to (%)", "default": 80, "info": "The figure in the white circle, like the ads. Empty: the deepest discount among the hero products." },
+    { "type": "font_picker", "id": "display_font", "label": "Capitals font", "default": "montserrat_n9" },
+    { "type": "header", "content": "Deals only with a code" },
+    { "type": "paragraph", "content": "Products sold at a special price only with a discount code, under the hero: add a Deal block for each. Each block needs its own code in Shopify, with the same reduction." },
+    { "type": "number", "id": "code_deals_units", "label": "Units per product", "default": 0, "info": "Shown in the limited-stock texts; 0 hides them. The real limit is the code's usage limit in Shopify." },
+    { "type": "text", "id": "code_deals_end_date", "label": "End date of these deals", "info": "YYYY-MM-DD. They disappear the day after. Empty: they stay on." },
+    { "type": "header", "content": "Hero products" },
+    { "type": "product_list", "id": "featured", "label": "Hero products", "limit": 50, "info": "Sold-out products and those without a discount are skipped and the next ones take their place, so keep a few spares." },
+    { "type": "range", "id": "featured_count", "min": 4, "max": 40, "step": 4, "label": "Hero products shown", "default": 24 },
+    { "type": "header", "content": "Categories" },
+    { "type": "link_list", "id": "menu", "label": "Menu", "default": "main-menu", "info": "One row per second-level item (the mega menu's cards). Products per row: sections/alc-ws-rail (40, discounted only)." }
+  ],
+  "blocks": [
+    {
+      "type": "code_deal",
+      "name": "Deal",
+      "settings": [
+        { "type": "product", "id": "product", "label": "Product" },
+        { "type": "text", "id": "code", "label": "Discount code", "info": "Exactly as in Shopify. Never translate it." },
+        { "type": "number", "id": "reduction", "label": "Reduction, in bani", "info": "The code's fixed amount × 100: 350 lei = 35000. Sets the price on the card." }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Winter Sale" }]
+}
+{% endschema %}

@@ -1,0 +1,70 @@
+{%- comment -%}
+  Winter Sale texts in the storefront language, for sections/alc-winter-sale and
+  sections/alc-ws-spotlight. Prints "<texts>^^<months>^^<date pattern>"; the caller captures
+  it and splits. Texts (by index):
+  0 starts in · 1 ends in · 2 day · 3 days · 4 hours · 5 min · 6 sec · 7 button ·
+  8 fine print · 9 posters heading · 10 posters subtitle · 11 categories heading ·
+  12 categories subtitle · 13 see the whole category · 14 previous · 15 next · 16 you save ·
+  17 empty page · 18 the collection's own row · 19 "up to" before a category's -X% ·
+  20 sign, script line · 21 sign, capitals · 22 badge, script word · 23 badge, "up to" ·
+  24 homepage: see all the deals · 25 homepage subtitle · 26 menu button / campaign name
+  The sign and badge words are the ads' own (D:\craft\WINTERSALE, banners per language).
+{%- endcomment -%}
+{%- liquid
+  assign lang = request.locale.iso_code | downcase | slice: 0, 2
+  case lang
+    when 'en'
+      assign w = 'Starts in|Ends in|day|days|hours|min|sec|Discover the deals|*While stocks last.|The hottest deals|The stars of our Winter Sale, picked by us.|All deals, by category|The biggest discounts in every category, in stock only.|See the whole category|Previous|Next|You save|The deals will appear here very soon.|Winter selection|Up to|Winter|SALE|Special Offer|UP TO|See all the deals|Discounts on lighting, LED mirrors and bathroom, all through December.|Winter Sale'
+      assign mw = 'January|February|March|April|May|June|July|August|September|October|November|December'
+      assign date_pat = 'd m'
+    when 'hu'
+      assign w = 'Kezdésig|Az ajánlat vége:|nap|nap|óra|perc|mp|Fedezze fel az ajánlatokat|*A készlet erejéig.|A legforróbb ajánlatok|Téli akciónk sztárjai, általunk válogatva.|Összes ajánlat, kategóriánként|Minden kategória legnagyobb kedvezményei, csak raktáron lévő termékek.|A teljes kategória|Előző|Következő|Megtakarítás:|Az ajánlatok hamarosan itt jelennek meg.|Téli válogatás|Akár|Téli|AKCIÓ|Ajánlat|AKÁR|Összes ajánlat|Kedvezmények világításra, LED tükrökre és fürdőszobára, egész decemberben.|Téli akció'
+      assign mw = 'január|február|március|április|május|június|július|augusztus|szeptember|október|november|december'
+      assign date_pat = 'hu'
+    when 'pl'
+      assign w = 'Start za|Koniec za|dzień|dni|godz.|min|sek|Odkryj oferty|*Do wyczerpania zapasów.|Najgorętsze oferty|Gwiazdy naszej Zimowej Wyprzedaży, wybrane przez nas.|Wszystkie oferty według kategorii|Największe rabaty w każdej kategorii, tylko produkty dostępne od ręki.|Zobacz całą kategorię|Wstecz|Dalej|Oszczędzasz|Oferty pojawią się tutaj już wkrótce.|Wybór zimowy|Do|Zimowa|WYPRZEDAŻ|Promocja|DO|Zobacz wszystkie oferty|Rabaty na oświetlenie, lustra LED i łazienkę przez cały grudzień.|Zimowa wyprzedaż'
+      assign mw = 'stycznia|lutego|marca|kwietnia|maja|czerwca|lipca|sierpnia|września|października|listopada|grudnia'
+      assign date_pat = 'd m'
+    when 'el'
+      assign w = 'Ξεκινά σε|Λήγει σε|ημέρα|ημέρες|ώρες|λεπτά|δευτ.|Δείτε τις προσφορές|*Έως εξαντλήσεως των αποθεμάτων.|Οι πιο καυτές προσφορές|Τα αστέρια των Χειμερινών Εκπτώσεων, επιλεγμένα από εμάς.|Όλες οι προσφορές ανά κατηγορία|Οι μεγαλύτερες εκπτώσεις κάθε κατηγορίας, μόνο διαθέσιμα προϊόντα.|Δείτε όλη την κατηγορία|Προηγούμενα|Επόμενα|Κερδίζετε|Οι προσφορές θα εμφανιστούν εδώ πολύ σύντομα.|Χειμερινή επιλογή|Έως|Χειμερινές|ΕΚΠΤΩΣΕΙΣ|Προσφορά|ΕΩΣ|Όλες οι προσφορές|Εκπτώσεις σε φωτισμό, καθρέφτες LED και μπάνιο, όλο τον Δεκέμβριο.|Χειμερινές εκπτώσεις'
+      assign mw = 'Ιανουαρίου|Φεβρουαρίου|Μαρτίου|Απριλίου|Μαΐου|Ιουνίου|Ιουλίου|Αυγούστου|Σεπτεμβρίου|Οκτωβρίου|Νοεμβρίου|Δεκεμβρίου'
+      assign date_pat = 'd m'
+    when 'bg'
+      assign w = 'Започва след|Изтича след|ден|дни|часа|мин|сек|Разгледайте офертите|*До изчерпване на количествата.|Най-горещите оферти|Звездите на нашите Зимни намаления, подбрани от нас.|Всички оферти по категории|Най-големите отстъпки във всяка категория, само налични продукти.|Вижте цялата категория|Назад|Напред|Спестявате|Офертите ще се появят тук съвсем скоро.|Зимна селекция|До|Зимни|НАМАЛЕНИЯ|Оферта|ДО|Всички оферти|Отстъпки за осветление, LED огледала и баня през целия декември.|Зимни намаления'
+      assign mw = 'януари|февруари|март|април|май|юни|юли|август|септември|октомври|ноември|декември'
+      assign date_pat = 'd m'
+    when 'it'
+      assign w = 'Inizia tra|Termina tra|giorno|giorni|ore|min|sec|Scopri le offerte|*Fino a esaurimento scorte.|Le offerte più calde|Le star dei nostri Saldi invernali, scelte da noi.|Tutte le offerte per categoria|Gli sconti più alti di ogni categoria, solo prodotti disponibili.|Vedi tutta la categoria|Precedenti|Successivi|Risparmi|Le offerte appariranno qui a breve.|Selezione invernale|Fino al|Saldi|INVERNALI|Offerta|FINO AL|Vedi tutte le offerte|Sconti su illuminazione, specchi LED e bagno, per tutto dicembre.|Saldi invernali'
+      assign mw = 'gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre'
+      assign date_pat = 'd m'
+    when 'fr'
+      assign w = 'Début dans|Fin dans|jour|jours|h|min|s|Découvrir les offres|*Dans la limite des stocks disponibles.|Les offres les plus chaudes|Les stars de nos Soldes d’hiver, choisies par nous.|Toutes les offres par catégorie|Les plus fortes remises de chaque catégorie, produits en stock uniquement.|Voir toute la catégorie|Précédent|Suivant|Vous économisez|Les offres apparaîtront ici très bientôt.|Sélection d’hiver|Jusqu’à|Soldes|D’HIVER|Offre|JUSQU’À|Voir toutes les offres|Remises sur l’éclairage, les miroirs LED et la salle de bain, tout le mois de décembre.|Soldes d’hiver'
+      assign mw = 'janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre'
+      assign date_pat = 'd m'
+    when 'cs'
+      assign w = 'Začíná za|Končí za|den|dní|hod|min|s|Objevte nabídky|*Do vyprodání zásob.|Nejžhavější nabídky|Hvězdy našeho Zimního výprodeje, vybrané námi.|Všechny nabídky podle kategorií|Největší slevy v každé kategorii, jen zboží skladem.|Zobrazit celou kategorii|Předchozí|Další|Ušetříte|Nabídky se zde objeví již brzy.|Zimní výběr|Až|Zimní|VÝPRODEJ|Nabídka|AŽ|Všechny nabídky|Slevy na osvětlení, LED zrcadla a koupelnu po celý prosinec.|Zimní výprodej'
+      assign mw = 'ledna|února|března|dubna|května|června|července|srpna|září|října|listopadu|prosince'
+      assign date_pat = 'd. m'
+    when 'sk'
+      assign w = 'Začína za|Končí za|deň|dní|hod|min|s|Objavte ponuky|*Do vypredania zásob.|Najhorúcejšie ponuky|Hviezdy nášho Zimného výpredaja, vybrané nami.|Všetky ponuky podľa kategórií|Najväčšie zľavy v každej kategórii, len tovar na sklade.|Zobraziť celú kategóriu|Predchádzajúce|Ďalšie|Ušetríte|Ponuky sa tu objavia už čoskoro.|Zimný výber|Až|Zimný|VÝPREDAJ|Ponuka|AŽ|Všetky ponuky|Zľavy na osvetlenie, LED zrkadlá a kúpeľňu počas celého decembra.|Zimný výpredaj'
+      assign mw = 'januára|februára|marca|apríla|mája|júna|júla|augusta|septembra|októbra|novembra|decembra'
+      assign date_pat = 'd. m'
+    when 'hr'
+      assign w = 'Počinje za|Završava za|dan|dana|sati|min|sek|Otkrijte ponude|*Do isteka zaliha.|Najtoplije ponude|Zvijezde našeg Zimskog sniženja, koje smo odabrali za vas.|Sve ponude po kategorijama|Najveći popusti u svakoj kategoriji, samo proizvodi na zalihi.|Pogledajte cijelu kategoriju|Prethodno|Sljedeće|Uštedite|Ponude će se ovdje pojaviti vrlo brzo.|Zimski izbor|Do|Zimsko|SNIŽENJE|Ponuda|DO|Sve ponude|Popusti na rasvjetu, LED ogledala i kupaonicu tijekom cijelog prosinca.|Zimsko sniženje'
+      assign mw = 'siječnja|veljače|ožujka|travnja|svibnja|lipnja|srpnja|kolovoza|rujna|listopada|studenoga|prosinca'
+      assign date_pat = 'd. m'
+    when 'de'
+      assign w = 'Start in|Endet in|Tag|Tage|Std.|Min.|Sek.|Angebote entdecken|*Solange der Vorrat reicht.|Die heißesten Angebote|Die Stars unseres Winter Sale, von uns ausgewählt.|Alle Angebote nach Kategorie|Die höchsten Rabatte jeder Kategorie, nur vorrätige Produkte.|Ganze Kategorie ansehen|Zurück|Weiter|Sie sparen|Die Angebote erscheinen hier in Kürze.|Winter-Auswahl|Bis zu|Winter|SALE|Angebot|BIS ZU|Alle Angebote ansehen|Rabatte auf Beleuchtung, LED-Spiegel und Bad, den ganzen Dezember.|Winter Sale'
+      assign mw = 'Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember'
+      assign date_pat = 'd. m'
+    when 'nl'
+      assign w = 'Begint over|Eindigt over|dag|dagen|uur|min|sec|Ontdek de aanbiedingen|*Zolang de voorraad strekt.|De heetste aanbiedingen|De sterren van onze Winter Sale, door ons gekozen.|Alle aanbiedingen per categorie|De hoogste kortingen per categorie, alleen producten op voorraad.|Bekijk de hele categorie|Vorige|Volgende|U bespaart|De aanbiedingen verschijnen hier binnenkort.|Winterselectie|Tot|Winter|SALE|Aanbieding|TOT|Bekijk alle aanbiedingen|Kortingen op verlichting, LED-spiegels en badkamer, de hele maand december.|Winter Sale'
+      assign mw = 'januari|februari|maart|april|mei|juni|juli|augustus|september|oktober|november|december'
+      assign date_pat = 'd m'
+    else
+      assign w = 'Începe în|Se încheie în|zi|zile|ore|min|sec|Descoperă ofertele|*În limita stocului disponibil.|Cele mai tari oferte|Vedetele Reducerilor de iarnă, alese de noi.|Toate ofertele, pe categorii|Cele mai mari reduceri din fiecare categorie, doar produse în stoc.|Vezi toată categoria|Înapoi|Înainte|Economisești|Ofertele apar aici în curând.|Selecția de iarnă|Până la|Reduceri|DE IARNĂ|Ofertă|PÂNĂ LA|Vezi toate ofertele|Reduceri la iluminat, oglinzi LED și baie, toată luna decembrie.|Reduceri de iarnă'
+      assign mw = 'ianuarie|februarie|martie|aprilie|mai|iunie|iulie|august|septembrie|octombrie|noiembrie|decembrie'
+      assign date_pat = 'd m'
+  endcase
+-%}
+{{- w -}}^^{{- mw -}}^^{{- date_pat -}}
