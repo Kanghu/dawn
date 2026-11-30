@@ -1,0 +1,68 @@
+/* The Winter Sale running band above the header (sections/alc-ws-band): the ads' navy with
+   white type, light blue snowflakes, the campaign name in the ads' pale sky blue. Two copies
+   of the same run, slid by half, loop without a seam. */
+.alc-ws-band {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  padding: 9px 0;
+  background: linear-gradient(180deg, #24466d 0%, #1d3f63 100%);
+  color: #fff;
+  font-family: var(--font-body-family);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.14em;
+  text-decoration: none;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: inset 0 -1px 0 rgba(147, 194, 240, 0.35);
+}
+
+.alc-ws-band__track {
+  display: flex;
+  width: max-content;
+}
+
+.alc-ws-band__group {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+}
+
+.alc-ws-band__item {
+  padding: 0 1.1em;
+}
+
+.alc-ws-band__item--name {
+  color: #b9dafa;
+}
+
+.alc-ws-band b {
+  color: #ff8a8f;
+}
+
+.alc-ws-band__item--cta {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.alc-ws-band__flake {
+  flex: none;
+  color: #93c2f0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .alc-ws-band__track {
+    animation: alc-ws-band 60s linear infinite;
+  }
+
+  .alc-ws-band:hover .alc-ws-band__track,
+  .alc-ws-band:focus-visible .alc-ws-band__track {
+    animation-play-state: paused;
+  }
+
+  @keyframes alc-ws-band {
+    to { transform: translateX(-50%); }
+  }
+}
