@@ -14,9 +14,71 @@
     "footer": {
       "type": "footer",
       "settings": {}
+    },
+    "ws_gifts": {
+      "type": "alc-ws-gifts",
+      "blocks": {
+        "gift_1": {
+          "type": "gift",
+          "settings": {
+            "product": "oglinda-led-rectangulara-80x60cm-linea-touch-sistem-dezaburire-dimabila",
+            "code": "WinterSale1",
+            "reduction": 21980
+          }
+        },
+        "gift_2": {
+          "type": "gift",
+          "settings": {
+            "product": "oglinda-led-rectangulara-80x60cm-verite-majeste-noir-motion-glow-marcello-sistem-dezaburire-ceas-termometru-dimabila",
+            "code": "WinterSale2",
+            "reduction": 28980
+          }
+        },
+        "gift_3": {
+          "type": "gift",
+          "settings": {
+            "product": "lustra-clasica-pevek-63cm-3xe27-aluminiu-negru",
+            "code": "WinterSale3",
+            "reduction": 11000
+          }
+        },
+        "gift_4": {
+          "type": "gift",
+          "settings": {
+            "product": "planta-artificiala-tip-filodendron-120-cm-verde",
+            "code": "WinterSale4",
+            "reduction": 26000
+          }
+        },
+        "gift_5": {
+          "type": "gift",
+          "settings": {
+            "product": "planta-artificiala-alocasia-12-frunze-150-cm-verde",
+            "code": "WinterSale5",
+            "reduction": 31002
+          }
+        }
+      },
+      "block_order": [
+        "gift_1",
+        "gift_2",
+        "gift_3",
+        "gift_4",
+        "gift_5"
+      ],
+      "settings": {
+        "collection": "winter-sale",
+        "start_date": "2026-12-01",
+        "end_date": "2026-12-31",
+        "delay": 3,
+        "frequency": "day",
+        "show_launcher": true,
+        "display_font": "montserrat_n9"
+      }
     }
   },
   "order": [
-    "footer"
+    "footer",
+    "ws_gifts"
   ]
 }
