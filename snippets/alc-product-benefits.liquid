@@ -116,7 +116,7 @@
         {%- if show_stock_status -%}
           <span class="alc-pb-ship__stock alc-pb-status__stock--{{ stock_mod }}">
             <span class="alc-pb-status__dot" aria-hidden="true"></span>
-            {{- stock_text -}}
+            <span class="alc-pb-stock-text">{{- stock_text -}}</span>
           </span>
         {%- endif -%}
         <strong class="alc-pb-ship__title">
@@ -157,7 +157,7 @@
   {%- elsif show_stock_status -%}
     <p class="alc-pb-status alc-pb-status__stock alc-pb-status__stock--{{ stock_mod }}">
       <span class="alc-pb-status__dot" aria-hidden="true"></span>
-      {{- stock_text -}}
+      <span class="alc-pb-stock-text">{{- stock_text -}}</span>
     </p>
   {%- endif -%}
 {%- endif -%}

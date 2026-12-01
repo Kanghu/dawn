@@ -227,8 +227,10 @@
   color: var(--alc-pdp-out);
 }
 
-.alc-pb-status::first-letter,
-.alc-pb-ship__stock::first-letter {
+/* Some languages translate the stock text in lowercase ("raktáron", "w magazynie").
+   ::first-letter skips flex containers, so it sits on the text's own span, which the
+   inline-flex parent turns into a block-level flex item. */
+.alc-pb-stock-text::first-letter {
   text-transform: uppercase;
 }
 
