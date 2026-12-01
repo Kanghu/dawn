@@ -1,0 +1,1253 @@
+/* Winter Sale gifts popup (sections/alc-ws-gifts.liquid): the tree with 5 gifts on the ads' sky,
+   the intro / offer column beside it (desktop) or the offer as a sheet over it (phones), and the
+   launcher pill bottom-left. Colours = the Winter Sale ads (assets/alc-winter-sale.css). */
+.alc-wg {
+  --wg-navy: #1d3f63;
+  --wg-navy-btn: #213c5c;
+  --wg-navy-muted: rgba(29, 63, 99, 0.66);
+  --wg-line: rgba(29, 63, 99, 0.12);
+  --wg-red: #c8373f;
+  --wg-sky-top: #93c2f0;
+  --wg-sky-bottom: #d3e8fc;
+  --wg-script: 'alc-wg-script', 'Kaushan Script', 'Brush Script MT', cursive;
+  --wg-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --wg-spring: cubic-bezier(0.3, 1.35, 0.5, 1);
+}
+
+.alc-wg [hidden] {
+  display: none !important;
+}
+
+/* Dialog + scrim ------------------------------------------------------------------------ */
+.alc-wg__dialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--wg-navy);
+  overflow: hidden;
+  font-family: var(--font-body-family), 'Helvetica Neue', Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.alc-wg__dialog[open] {
+  display: grid;
+  place-items: center;
+}
+
+.alc-wg__dialog::backdrop {
+  background: transparent;
+}
+
+.alc-wg__scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(12, 28, 48, 0.56);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  opacity: 0;
+  transition: opacity 0.32s ease;
+}
+
+.alc-wg__dialog.is-in .alc-wg__scrim {
+  opacity: 1;
+}
+
+/* The card ------------------------------------------------------------------------------ */
+.alc-wg__box {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr);
+  width: min(940px, calc(100vw - 48px));
+  max-height: calc(100dvh - 48px);
+  border-radius: 28px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 40px 80px -34px rgba(8, 22, 40, 0.6);
+  opacity: 0;
+  transform: translateY(26px) scale(0.965);
+  transition: opacity 0.36s ease, transform 0.62s var(--wg-ease);
+  outline: none;
+}
+
+.alc-wg__dialog.is-in .alc-wg__box {
+  opacity: 1;
+  transform: none;
+}
+
+.alc-wg__dialog.is-out .alc-wg__box {
+  transform: translateY(14px) scale(0.98);
+  transition-duration: 0.24s, 0.28s;
+}
+
+.alc-wg__close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #eef3f8;
+  color: var(--wg-navy);
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.alc-wg__close:active {
+  transform: scale(0.94);
+}
+
+.alc-wg__close:focus-visible,
+.alc-wg__gift:focus-visible,
+.alc-wg__cta:focus-visible,
+.alc-wg__back:focus-visible,
+.alc-wg__copy:focus-visible,
+.alc-wg__all:focus-visible,
+.alc-wg__launcher:focus-visible {
+  outline: 2px solid var(--wg-red);
+  outline-offset: 3px;
+}
+
+/* Stage: sky, snow, scene ---------------------------------------------------------------- */
+.alc-wg__stage {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: 640px;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--wg-sky-top) 0%, var(--wg-sky-bottom) 100%);
+}
+
+.alc-wg__snow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.alc-wg__snow i {
+  position: absolute;
+  top: -12px;
+  left: var(--x);
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: #fff;
+  opacity: var(--o, 0.8);
+  animation: alc-wg-snow var(--d) linear var(--dl) infinite;
+}
+
+@keyframes alc-wg-snow {
+  to {
+    transform: translate3d(var(--sw), 720px, 0);
+  }
+}
+
+.alc-wg__scene {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+}
+
+.alc-wg__ground {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 27%;
+}
+
+.alc-wg__tree {
+  position: absolute;
+  left: 19%;
+  bottom: 14%;
+  width: 62%;
+  height: auto;
+  overflow: visible;
+}
+
+.alc-wg__tier,
+.alc-wg__star,
+.alc-wg__bauble,
+.alc-wg__spark {
+  transform-box: fill-box;
+}
+
+.alc-wg__tier {
+  transform-origin: 50% 100%;
+}
+
+.alc-wg__star,
+.alc-wg__bauble,
+.alc-wg__spark {
+  transform-origin: 50% 50%;
+}
+
+.alc-wg__spark {
+  animation: alc-wg-spark 2.4s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 0.8s);
+}
+
+.alc-wg__bulb {
+  animation: alc-wg-twinkle 1.6s ease-in-out infinite alternate;
+  animation-delay: var(--d);
+}
+
+.alc-wg__star {
+  animation: alc-wg-star 4.5s ease-in-out infinite;
+}
+
+/* Entrance, replayed on every open */
+.alc-wg__dialog.is-in .alc-wg__tier {
+  animation: alc-wg-grow 0.7s var(--wg-spring) both;
+  animation-delay: calc(0.14s + var(--i) * 0.09s);
+}
+
+.alc-wg__dialog.is-in .alc-wg__trunk {
+  animation: alc-wg-fade 0.4s ease both 0.1s;
+}
+
+.alc-wg__dialog.is-in .alc-wg__lights path {
+  animation: alc-wg-fade 0.5s ease both 0.62s;
+}
+
+.alc-wg__dialog.is-in .alc-wg__bulb {
+  animation: alc-wg-fade 0.3s ease both, alc-wg-twinkle 1.6s ease-in-out infinite alternate;
+  animation-delay: 0.7s, calc(1.3s + var(--d));
+}
+
+.alc-wg__dialog.is-in .alc-wg__bauble {
+  animation: alc-wg-pop 0.5s var(--wg-spring) both;
+  animation-delay: calc(0.5s + var(--i) * 0.05s);
+}
+
+.alc-wg__dialog.is-in .alc-wg__star {
+  animation: alc-wg-star-in 0.7s var(--wg-spring) both 0.58s, alc-wg-star 4.5s ease-in-out infinite 1.4s;
+}
+
+.alc-wg__dialog.is-in .alc-wg__gift {
+  animation: alc-wg-drop 0.75s var(--wg-spring) both;
+  animation-delay: calc(0.82s + var(--i) * 0.09s);
+}
+
+@keyframes alc-wg-grow {
+  from {
+    opacity: 0;
+    transform: scale(0.35, 0.2);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes alc-wg-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes alc-wg-pop {
+  from {
+    opacity: 0;
+    transform: scale(0);
+  }
+}
+
+@keyframes alc-wg-star-in {
+  from {
+    opacity: 0;
+    transform: scale(0) rotate(-140deg);
+  }
+}
+
+@keyframes alc-wg-star {
+  0%,
+  100% {
+    transform: rotate(-5deg) scale(1);
+  }
+  50% {
+    transform: rotate(5deg) scale(1.06);
+  }
+}
+
+@keyframes alc-wg-twinkle {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.35;
+  }
+}
+
+@keyframes alc-wg-spark {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes alc-wg-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-70%);
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(3%);
+  }
+  78% {
+    transform: translateY(-2%);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Gifts ------------------------------------------------------------------------------- */
+.alc-wg__gift {
+  position: absolute;
+  left: var(--x);
+  bottom: var(--y);
+  z-index: var(--z);
+  width: var(--w);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* contact shadow on the snow */
+.alc-wg__gift::before {
+  content: '';
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  bottom: -4%;
+  height: 12%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(29, 63, 99, 0.28), rgba(29, 63, 99, 0));
+}
+
+.alc-wg__wig {
+  position: relative;
+  display: block;
+  transform-origin: 50% 100%;
+  transition: translate 0.35s var(--wg-ease);
+}
+
+.alc-wg__gift:not(.is-opened) .alc-wg__wig {
+  animation: alc-wg-wiggle 7s ease-in-out infinite;
+  animation-delay: calc(2.6s + var(--i) * 1.3s);
+}
+
+.alc-wg__box-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.alc-wg__lid,
+.alc-wg__peek {
+  transform-box: fill-box;
+}
+
+.alc-wg__lid {
+  transform-origin: 0% 100%;
+  transition: transform 0.6s var(--wg-spring);
+}
+
+.alc-wg__peek {
+  transition: transform 0.65s var(--wg-spring) 0.1s;
+}
+
+.alc-wg__gift.is-opening .alc-wg__wig {
+  animation: alc-wg-shake 0.42s ease-in-out both;
+}
+
+.alc-wg__gift.is-opened .alc-wg__lid {
+  transform: translate(-16px, -30px) rotate(-26deg);
+}
+
+.alc-wg__gift.is-opened .alc-wg__peek {
+  transform: translateY(var(--rise));
+}
+
+.alc-wg__gift.is-active .alc-wg__wig {
+  translate: 0 -5px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .alc-wg__gift:hover .alc-wg__wig {
+    translate: 0 -6px;
+  }
+}
+
+.alc-wg--static .alc-wg__lid,
+.alc-wg--static .alc-wg__peek {
+  transition: none !important;
+}
+
+@keyframes alc-wg-wiggle {
+  0%,
+  9%,
+  100% {
+    transform: none;
+  }
+  2% {
+    transform: rotate(-6deg) translateY(-3%);
+  }
+  4% {
+    transform: rotate(5deg);
+  }
+  6% {
+    transform: rotate(-3deg);
+  }
+  7.5% {
+    transform: rotate(1.5deg);
+  }
+}
+
+@keyframes alc-wg-shake {
+  0%,
+  100% {
+    transform: none;
+  }
+  15% {
+    transform: rotate(-7deg) scale(1.03);
+  }
+  35% {
+    transform: rotate(6deg) scale(1.05);
+  }
+  55% {
+    transform: rotate(-5deg) scale(1.06);
+  }
+  75% {
+    transform: rotate(3deg) scale(1.04, 0.96);
+  }
+}
+
+/* The burst when a gift opens: stars, dots and confetti thrown up from the box */
+.alc-wg__burst {
+  position: absolute;
+  left: 50%;
+  top: 28%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.alc-wg__burst i {
+  position: absolute;
+  left: -4px;
+  top: -4px;
+  width: 8px;
+  height: 8px;
+  background: var(--c);
+  opacity: 0;
+  animation: alc-wg-burst 0.95s cubic-bezier(0.15, 0.7, 0.3, 1) forwards;
+  animation-delay: var(--dl, 0s);
+}
+
+.alc-wg__burst i.is-star {
+  width: 11px;
+  height: 11px;
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+}
+
+.alc-wg__burst i.is-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.alc-wg__burst i.is-bit {
+  width: 5px;
+  height: 10px;
+  border-radius: 1px;
+}
+
+@keyframes alc-wg-burst {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0) scale(0.4);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--tx), var(--ty)) rotate(var(--r)) scale(1);
+  }
+}
+
+/* Side: intro and offers share one cell on desktop ------------------------------------- */
+.alc-wg__side {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  padding: 56px 44px 38px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.alc-wg__intro,
+.alc-wg__offers {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.alc-wg__intro {
+  align-self: center;
+  transition: opacity 0.3s ease, transform 0.45s var(--wg-ease), visibility 0s linear 0s;
+}
+
+.alc-wg__dialog.is-offer .alc-wg__intro {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-10px);
+  transition: opacity 0.2s ease, transform 0.3s ease, visibility 0s linear 0.3s;
+}
+
+.alc-wg__script {
+  margin: 0 0 6px;
+  font-family: var(--wg-script);
+  font-size: 32px;
+  line-height: 1.15;
+  color: var(--wg-red);
+}
+
+.alc-wg__title {
+  margin: 0;
+  font-family: var(--wg-display);
+  font-size: clamp(28px, 3.2vw, 36px);
+  font-weight: 900;
+  line-height: 1.04;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  text-wrap: balance;
+  color: var(--wg-navy);
+}
+
+.alc-wg__sub {
+  max-width: 34ch;
+  margin: 16px 0 0;
+  font-size: 15px;
+  line-height: 1.55;
+  text-wrap: pretty;
+  color: var(--wg-navy-muted);
+}
+
+.alc-wg__progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--wg-line);
+}
+
+.alc-wg__dots {
+  display: inline-flex;
+  flex: none;
+  gap: 6px;
+}
+
+.alc-wg__dots i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px rgba(29, 63, 99, 0.3);
+  transition: background-color 0.3s ease, box-shadow 0.3s ease, transform 0.4s var(--wg-spring);
+}
+
+.alc-wg__dots i.is-on {
+  background: var(--wg-red);
+  box-shadow: inset 0 0 0 1.5px var(--wg-red);
+  transform: scale(1.1);
+}
+
+.alc-wg__progress-text {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--wg-navy);
+}
+
+.alc-wg__all {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 18px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--wg-navy);
+  text-decoration: underline;
+  text-decoration-color: rgba(29, 63, 99, 0.3);
+  text-underline-offset: 4px;
+  transition: text-decoration-color 0.2s ease;
+}
+
+.alc-wg__all svg {
+  transition: transform 0.25s var(--wg-ease);
+}
+
+.alc-wg__fine {
+  margin: 22px 0 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--wg-navy-muted);
+}
+
+/* Offers ------------------------------------------------------------------------------ */
+.alc-wg__offers {
+  align-self: center;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s ease, visibility 0s linear 0.2s;
+}
+
+.alc-wg__dialog.is-offer .alc-wg__offers {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.3s ease 0.08s, visibility 0s linear 0s;
+}
+
+.alc-wg__offer {
+  display: flex;
+  flex-direction: column;
+  outline: none;
+  animation: alc-wg-offer-in 0.55s var(--wg-ease) both;
+}
+
+@keyframes alc-wg-offer-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+.alc-wg__offer-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0 48px 12px 0;
+}
+
+.alc-wg__offer-script {
+  font-family: var(--wg-script);
+  font-size: 28px;
+  line-height: 1.1;
+  color: var(--wg-red);
+}
+
+.alc-wg__offer-n {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--wg-navy-muted);
+}
+
+.alc-wg__media {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 190px;
+  padding: 14px;
+  border: 1px solid var(--wg-line);
+  border-radius: 20px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.alc-wg__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.alc-wg__badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: var(--wg-red);
+  color: #fff;
+  font-family: var(--wg-display);
+  font-size: 14px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+
+.alc-wg__offer-title {
+  display: -webkit-box;
+  min-height: calc(2 * 1.35em);
+  margin: 16px 0 0;
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--wg-navy);
+}
+
+.alc-wg__offer-title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.alc-wg__amounts {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin: 10px 0 0;
+}
+
+.alc-wg__now {
+  font-family: var(--wg-display);
+  font-size: 28px;
+  font-weight: 900;
+  line-height: 1.1;
+  color: var(--wg-red);
+}
+
+.alc-wg__was {
+  font-size: 15px;
+  color: var(--wg-navy-muted);
+}
+
+.alc-wg__save {
+  margin: 4px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--wg-navy);
+}
+
+/* Prices converted abroad by alc-bf-code-deals.js come back in the Black Friday spans; plain here. */
+.alc-wg__now .alc-bf__dec,
+.alc-wg__now .alc-bf__sep,
+.alc-wg__now .alc-bf__cur {
+  all: unset;
+}
+
+.alc-wg__now .alc-bf__cur {
+  margin-left: 0.22em;
+}
+
+/* The coupon: "cu codul WinterSale1" + copy */
+.alc-wg__code {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 14px 0 0;
+  padding: 6px 6px 6px 16px;
+  border: 1.5px dashed rgba(200, 55, 63, 0.55);
+  border-radius: 14px;
+  background: #fff7f5;
+  font-size: 14px;
+  color: var(--wg-navy);
+}
+
+.alc-wg__code-text {
+  min-width: 0;
+  color: var(--wg-navy-muted);
+}
+
+.alc-wg__code-text b {
+  margin-left: 2px;
+  font-family: var(--wg-display);
+  font-size: 17px;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  color: var(--wg-red);
+}
+
+.alc-wg__copy {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--wg-line);
+  color: var(--wg-navy);
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.alc-wg__copy > svg {
+  grid-area: 1 / 1;
+  transition: opacity 0.2s ease, transform 0.3s var(--wg-spring);
+}
+
+.alc-wg__copied-icon {
+  opacity: 0;
+  transform: scale(0.4);
+}
+
+.alc-wg__copy.is-copied {
+  background: var(--wg-navy-btn);
+  color: #fff;
+}
+
+.alc-wg__copy.is-copied .alc-wg__copy-icon {
+  opacity: 0;
+  transform: scale(0.4);
+}
+
+.alc-wg__copy.is-copied .alc-wg__copied-icon {
+  opacity: 1;
+  transform: none;
+}
+
+.alc-wg__form {
+  display: block;
+  margin-top: 16px;
+}
+
+.alc-wg__form .form {
+  margin: 0;
+}
+
+.alc-wg__cta {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 0 26px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--wg-navy-btn);
+  color: #fff;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.alc-wg__cta:active {
+  transform: scale(0.98);
+}
+
+.alc-wg__cta[disabled] {
+  background: #c9d3de;
+  color: #5d7088;
+  cursor: default;
+  transform: none;
+}
+
+.alc-wg__cta[disabled] > svg {
+  display: none;
+}
+
+.alc-wg__cta .loading__spinner {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  width: auto;
+  height: auto;
+}
+
+.alc-wg__cta .loading__spinner.hidden {
+  display: none;
+}
+
+.alc-wg__cta .spinner {
+  width: 20px;
+  height: 20px;
+}
+
+.alc-wg__cta .path {
+  stroke: currentColor;
+}
+
+.alc-wg__cta.loading > span,
+.alc-wg__cta.loading > svg {
+  visibility: hidden;
+}
+
+.alc-wg__how {
+  margin: 10px 0 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--wg-navy-muted);
+}
+
+.alc-wg__refused {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #fdf0f0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #8f2329;
+}
+
+/* A code the shop no longer takes: no price, no coupon, greyed gift */
+.alc-wg__offer.is-out .alc-wg__amounts,
+.alc-wg__offer.is-out .alc-wg__save,
+.alc-wg__offer.is-out .alc-wg__code,
+.alc-wg__offer.is-out .alc-wg__how,
+.alc-wg__offer.is-out .alc-wg__badge {
+  display: none;
+}
+
+.alc-wg__offer.is-out .alc-wg__img {
+  filter: grayscale(1) opacity(0.6);
+}
+
+.alc-wg__gift.is-out .alc-wg__wig {
+  filter: grayscale(0.85) opacity(0.7);
+}
+
+.alc-wg__back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  align-self: center;
+  min-height: 44px;
+  margin-top: 6px;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  color: var(--wg-navy);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .alc-wg__close:hover {
+    background: #e2eaf3;
+  }
+
+  .alc-wg__cta:hover:not([disabled]) {
+    background: var(--wg-navy);
+  }
+
+  .alc-wg__all:hover svg {
+    transform: translateX(3px);
+  }
+
+  .alc-wg__copy:hover:not(.is-copied) {
+    background: #eef3f8;
+  }
+
+  .alc-wg__all:hover {
+    text-decoration-color: currentColor;
+  }
+
+  .alc-wg__media:hover .alc-wg__img {
+    transform: scale(1.04);
+  }
+
+  .alc-wg__back:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+
+/* Launcher ---------------------------------------------------------------------------- */
+.alc-wg__launcher {
+  position: fixed;
+  left: calc(20px + env(safe-area-inset-left, 0px));
+  bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+  z-index: 901;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 0 18px 0 7px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--wg-navy-btn);
+  color: #fff;
+  font-family: var(--font-body-family), 'Helvetica Neue', Arial, sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  box-shadow: 0 12px 26px -14px rgba(12, 28, 48, 0.7);
+  cursor: pointer;
+  animation: alc-wg-launcher-in 0.5s var(--wg-spring) both;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.alc-wg__launcher-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--wg-red);
+}
+
+.alc-wg__launcher-icon svg {
+  animation: alc-wg-wiggle 6s ease-in-out infinite 3s;
+}
+
+.alc-wg__launcher-count {
+  position: absolute;
+  top: -5px;
+  right: -6px;
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--wg-red);
+  font-size: 11px;
+  font-weight: 800;
+  box-shadow: 0 0 0 2px var(--wg-navy-btn);
+}
+
+.alc-wg__launcher:active {
+  transform: scale(0.97);
+}
+
+body[class*='overflow-hidden'] .alc-wg__launcher,
+body:has(cart-drawer.active) .alc-wg__launcher,
+body:has(.section-header details[open]) .alc-wg__launcher {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(8px);
+}
+
+@keyframes alc-wg-launcher-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.9);
+  }
+}
+
+/* Tablet ------------------------------------------------------------------------------ */
+@media screen and (max-width: 989px) {
+  .alc-wg__side {
+    padding: 52px 30px 30px;
+  }
+
+  .alc-wg__stage {
+    min-height: 540px;
+  }
+
+  .alc-wg__media {
+    height: 190px;
+  }
+}
+
+/* Phones: intro on top, the scene below, offers as a sheet over the scene ---------------- */
+@media screen and (max-width: 749px) {
+  /* Tall enough for a whole offer sheet; the scene keeps to the bottom, sky above it. */
+  .alc-wg__box {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas: 'side' 'stage';
+    width: calc(100vw - 20px);
+    min-height: min(720px, calc(100dvh - 20px));
+    max-height: calc(100dvh - 20px);
+    border-radius: 24px;
+  }
+
+  .alc-wg__close {
+    top: 12px;
+    right: 12px;
+    width: 38px;
+    height: 38px;
+  }
+
+  .alc-wg__side {
+    position: static;
+    grid-area: side;
+    display: block;
+    padding: 24px 22px 18px;
+    overflow: visible;
+    text-align: center;
+  }
+
+  .alc-wg__stage {
+    grid-area: stage;
+    min-height: 0;
+  }
+
+  .alc-wg__script {
+    margin-bottom: 2px;
+    font-size: 25px;
+  }
+
+  .alc-wg__title {
+    font-size: clamp(22px, 7vw, 28px);
+  }
+
+  .alc-wg__sub {
+    max-width: 30ch;
+    margin: 10px auto 0;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  .alc-wg__progress {
+    justify-content: center;
+    gap: 10px;
+    margin-top: 14px;
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .alc-wg__all,
+  .alc-wg__fine {
+    display: none;
+  }
+
+  /* the intro stays put on phones; the sheet covers the scene */
+  .alc-wg__dialog.is-offer .alc-wg__intro {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+
+  .alc-wg__offers {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 10;
+    max-height: calc(100% - 64px);
+    padding: 22px 20px calc(16px + env(safe-area-inset-bottom, 0px));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: 24px 24px 0 0;
+    background: #fff;
+    box-shadow: 0 -16px 34px -22px rgba(12, 28, 48, 0.55);
+    opacity: 1;
+    text-align: left;
+    transform: translateY(104%);
+    transition: transform 0.4s var(--wg-ease), visibility 0s linear 0.4s;
+  }
+
+  .alc-wg__dialog.is-offer .alc-wg__offers {
+    transform: none;
+    transition: transform 0.5s var(--wg-ease), visibility 0s linear 0s;
+  }
+
+  .alc-wg__offers::before {
+    content: '';
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    width: 38px;
+    height: 4px;
+    margin-left: -19px;
+    border-radius: 999px;
+    background: rgba(29, 63, 99, 0.16);
+  }
+
+  .alc-wg__offer-head {
+    margin-right: 0;
+  }
+
+  .alc-wg__offer-script {
+    font-size: 24px;
+  }
+
+  .alc-wg__media {
+    height: min(22vh, 168px);
+    padding: 10px;
+    border-radius: 16px;
+  }
+
+  .alc-wg__offer-title {
+    margin-top: 12px;
+    font-size: 15px;
+  }
+
+  .alc-wg__now {
+    font-size: 25px;
+  }
+
+  .alc-wg__code {
+    margin-top: 12px;
+  }
+
+  .alc-wg__form {
+    margin-top: 12px;
+  }
+
+  .alc-wg__how {
+    margin-top: 8px;
+  }
+
+  .alc-wg__back {
+    margin-top: 2px;
+  }
+
+  .alc-wg__launcher {
+    left: calc(14px + env(safe-area-inset-left, 0px));
+    bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+    min-height: 44px;
+    padding-right: 16px;
+  }
+}
+
+/* Calm motion ---------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .alc-wg *,
+  .alc-wg *::before,
+  .alc-wg__launcher {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+
+  .alc-wg__snow {
+    display: none;
+  }
+}

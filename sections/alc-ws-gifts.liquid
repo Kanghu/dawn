@@ -1,0 +1,494 @@
+{% comment %}
+  Winter Sale gifts popup: a Christmas tree with 5 wrapped gifts under it. Each gift opens with
+  a shake, the lid pops, the product peeks out and its offer appears next to the tree (desktop)
+  or as a sheet over it (phones). Opens by itself once per day / session / ever (setting), after
+  a delay and only once the cookie banner, menus and cart drawer are out of the way; a launcher
+  pill bottom-left reopens it. ?alc_gifts=1 forces it open (for testing).
+
+  Gifts: deals sold only with a discount code, as in the Black Friday code row
+  (snippets/alc-bf-code-deals): each "Gift" block holds product, code and the code's reduction in
+  bani of the shop currency (21980 = 219,80 lei); the card shows product.price minus it. The first
+  5 blocks whose product is in stock, not flagged custom.bf_code_exhausted and dearer than the
+  reduction are used (blocks 6–7 are reserves). Fewer than 5 → nothing renders.
+
+  Each offer is an <alc-code-deal> (assets/alc-bf-code-deals.js): it puts the code on the cart
+  before Dawn's product-form adds the product, converts the reduction abroad at the day's rate,
+  and flags a code the shop no longer accepts (is-out, handled in assets/alc-ws-gifts.js). The
+  offers wait in a <template> until the popup first opens, so pages where nobody opens it carry
+  no live cards and send no code check.
+
+  Lives in the footer group (every page); not on the cart and account pages.
+
+  Styles assets/alc-ws-gifts.css, behaviour assets/alc-ws-gifts.js, tree snippets/alc-ws-gifts-tree.
+  Texts: own dictionaries below (13 languages; wc copied from snippets/alc-bf-code-deals) +
+  snippets/alc-ws-words (8 fine print, 16 you save, 24 see all the deals). Script font subsets:
+  seo/winter-sale/gifts/subset_fonts.py.
+{% endcomment %}
+{%- liquid
+  assign start_date = section.settings.start_date | strip
+  assign end_date = section.settings.end_date | strip
+  assign today_str = 'now' | date: '%Y-%m-%d'
+  assign live = true
+  if start_date != blank and today_str < start_date
+    assign live = false
+  endif
+  if end_date != blank and today_str > end_date
+    assign live = false
+  endif
+  if template.name == 'cart' or template.directory == 'customers'
+    assign live = false
+  endif
+
+  assign campaign = section.settings.collection
+  if campaign == blank
+    assign campaign = collections['winter-sale']
+  endif
+
+  comment
+    Lei to the market's currency, approximate, as in snippets/alc-bf-code-deals; the script
+    corrects it to Shopify.currency.rate.
+  endcomment
+  assign rate = 0
+  case cart.currency.iso_code
+    when 'RON'
+      assign rate = 1
+    when 'HUF'
+      assign rate = 69.75
+    when 'EUR'
+      assign rate = 0.18728
+    when 'PLN'
+      assign rate = 0.84
+    when 'CZK'
+      assign rate = 4.653
+  endcase
+
+  comment
+    Picks: block indexes of usable code deals, unique products, first 5.
+  endcomment
+  assign count = 0
+  assign picks = ''
+  assign used = ','
+  for block in section.blocks
+    if count < 5
+      assign p = block.settings.product
+      assign code = block.settings.code | strip
+      assign reduction = block.settings.reduction | plus: 0
+      assign reduction_local = reduction | times: rate | floor
+      if p != blank and code != blank and reduction > 0 and p.available and reduction_local < p.price
+        unless p.metafields.custom.bf_code_exhausted.value
+          assign key = ',' | append: p.id | append: ','
+          unless used contains key
+            assign picks = picks | append: forloop.index0 | append: ','
+            assign used = used | append: p.id | append: ','
+            assign count = count | plus: 1
+          endunless
+        endunless
+      endif
+    endif
+  endfor
+  assign picks = picks | split: ','
+  assign state_key = used | md5 | slice: 0, 10
+-%}
+{%- if live and count == 5 -%}
+  {%- capture ws_words -%}{% render 'alc-ws-words' %}{%- endcapture -%}
+  {%- liquid
+    assign ws = ws_words | split: '^^' | first | split: '|'
+    assign lang = request.locale.iso_code | downcase | slice: 0, 2
+    case lang
+      when 'en'
+        assign w = 'Winter gifts|5 gifts under the tree|Each one hides a winter deal. Pick one and open it.|You’ve opened {x} of 5 gifts|You’ve opened them all!|Surprise!|Gift {n} of 5|See the deal|Pick another gift|Close|Gifts|Open gift {n}|Code|Copy|Copied|Pick a gift'
+      when 'hu'
+        assign w = 'Téli ajándékok|5 ajándék a fa alatt|Mindegyik egy téli ajánlatot rejt. Válasszon egyet, és bontsa ki!|Már {x} ajándékot bontott ki az 5-ből|Mindet kibontotta!|Meglepetés!|{n}. ajándék az 5-ből|Az ajánlat megtekintése|Másik ajándékot választok|Bezárás|Ajándékok|{n}. ajándék kibontása|Kód|Másolás|Másolva|Válasszon egy ajándékot'
+      when 'pl'
+        assign w = 'Zimowe prezenty|5 prezentów pod choinką|Każdy kryje zimową ofertę. Wybierz jeden i otwórz go.|Otwarto {x} z 5 prezentów|Wszystkie otwarte!|Niespodzianka!|Prezent {n} z 5|Zobacz ofertę|Wybierz inny prezent|Zamknij|Prezenty|Otwórz prezent {n}|Kod|Kopiuj|Skopiowano|Wybierz prezent'
+      when 'el'
+        assign w = 'Χειμερινά δώρα|5 δώρα κάτω από το δέντρο|Το καθένα κρύβει μια χειμερινή προσφορά. Διαλέξτε ένα και ανοίξτε το.|Ανοίξατε {x} από 5 δώρα|Τα ανοίξατε όλα!|Έκπληξη!|Δώρο {n} από 5|Δείτε την προσφορά|Διαλέξτε άλλο δώρο|Κλείσιμο|Δώρα|Ανοίξτε το δώρο {n}|Κωδικός|Αντιγραφή|Αντιγράφηκε|Διαλέξτε ένα δώρο'
+      when 'bg'
+        assign w = 'Зимни подаръци|5 подаръка под елхата|Всеки крие зимна оферта. Изберете един и го отворете.|Отворихте {x} от 5 подаръка|Отворихте всички!|Изненада!|Подарък {n} от 5|Вижте офертата|Изберете друг подарък|Затвори|Подаръци|Отворете подарък {n}|Код|Копирай|Копирано|Изберете подарък'
+      when 'it'
+        assign w = 'Regali d’inverno|5 regali sotto l’albero|Ognuno nasconde un’offerta d’inverno. Scegline uno e aprilo.|Regali aperti: {x} su 5|Li hai aperti tutti!|Sorpresa!|Regalo {n} di 5|Vedi l’offerta|Scegli un altro regalo|Chiudi|Regali|Apri il regalo {n}|Codice|Copia|Copiato|Scegli un regalo'
+      when 'fr'
+        assign w = 'Cadeaux d’hiver|5 cadeaux sous le sapin|Chacun cache une offre d’hiver. Choisissez-en un et ouvrez-le.|Cadeaux ouverts : {x} sur 5|Vous les avez tous ouverts !|Surprise !|Cadeau {n} sur 5|Voir l’offre|Choisir un autre cadeau|Fermer|Cadeaux|Ouvrir le cadeau {n}|Code|Copier|Copié|Choisissez un cadeau'
+      when 'cs'
+        assign w = 'Zimní dárky|5 dárků pod stromečkem|Každý skrývá zimní nabídku. Vyberte si jeden a otevřete ho.|Otevřeno {x} z 5 dárků|Otevřeli jste všechny!|Překvapení!|Dárek {n} z 5|Zobrazit nabídku|Vybrat jiný dárek|Zavřít|Dárky|Otevřít dárek {n}|Kód|Kopírovat|Zkopírováno|Vyberte si dárek'
+      when 'sk'
+        assign w = 'Zimné darčeky|5 darčekov pod stromčekom|Každý skrýva zimnú ponuku. Vyberte si jeden a otvorte ho.|Otvorené {x} z 5 darčekov|Otvorili ste všetky!|Prekvapenie!|Darček {n} z 5|Zobraziť ponuku|Vybrať iný darček|Zavrieť|Darčeky|Otvoriť darček {n}|Kód|Kopírovať|Skopírované|Vyberte si darček'
+      when 'hr'
+        assign w = 'Zimski darovi|5 darova ispod bora|Svaki skriva zimsku ponudu. Odaberite jedan i otvorite ga.|Otvoreno {x} od 5 darova|Otvorili ste sve!|Iznenađenje!|Dar {n} od 5|Pogledajte ponudu|Odaberite drugi dar|Zatvori|Darovi|Otvorite dar {n}|Kod|Kopiraj|Kopirano|Odaberite dar'
+      when 'de'
+        assign w = 'Wintergeschenke|5 Geschenke unterm Baum|Jedes verbirgt ein Winterangebot. Wählen Sie eines und öffnen Sie es.|{x} von 5 Geschenken geöffnet|Sie haben alle geöffnet!|Überraschung!|Geschenk {n} von 5|Angebot ansehen|Anderes Geschenk wählen|Schließen|Geschenke|Geschenk {n} öffnen|Code|Kopieren|Kopiert|Wählen Sie ein Geschenk'
+      when 'nl'
+        assign w = 'Wintercadeaus|5 cadeaus onder de boom|Elk verbergt een winteraanbieding. Kies er een en open het.|{x} van 5 cadeaus geopend|U hebt ze allemaal geopend!|Verrassing!|Cadeau {n} van 5|Bekijk de aanbieding|Kies een ander cadeau|Sluiten|Cadeaus|Open cadeau {n}|Code|Kopiëren|Gekopieerd|Kies een cadeau'
+      else
+        assign w = 'Cadouri de iarnă|5 cadouri sub brad|Fiecare ascunde o ofertă de iarnă. Alege unul și deschide-l.|Ai deschis {x} din 5 cadouri|Le-ai deschis pe toate!|Surpriză!|Cadoul {n} din 5|Vezi oferta|Alege alt cadou|Închide|Cadouri|Deschide cadoul {n}|Cod|Copiază|Copiat|Alege un cadou'
+    endcase
+    assign t = w | split: '|'
+
+    comment
+      Code texts, the same as the Black Friday code row (snippets/alc-bf-code-deals texts 3, 2's
+      last sentence, 11, 12, 7, 5, 6): with code · how it applies · refused · no place for
+      a 6th code · sold out at this price · copy code · code copied.
+    endcomment
+    case lang
+      when 'en'
+        assign wc = 'with code|The code is applied automatically when you add the product to the cart.|Code {code} has run out. The product stays in your cart at the regular price.|An order can use at most 5 codes. This product stays in your cart at the regular price.|Sold out at this price|Copy code|Code copied'
+      when 'hu'
+        assign wc = 'kóddal|A kód automatikusan érvényesül, amikor a terméket a kosárba teszi.|A(z) {code} kód elfogyott. A termék a normál áron marad a kosárban.|Egy rendeléshez legfeljebb 5 kód használható. Ez a termék a normál áron marad a kosárban.|Ezen az áron elfogyott|Kód másolása|Kód másolva'
+      when 'pl'
+        assign wc = 'z kodem|Kod zostanie zastosowany automatycznie po dodaniu produktu do koszyka.|Kod {code} został wyczerpany. Produkt pozostaje w koszyku w zwykłej cenie.|W jednym zamówieniu można użyć maksymalnie 5 kodów. Ten produkt pozostaje w koszyku w zwykłej cenie.|Wyprzedane w tej cenie|Kopiuj kod|Kod skopiowany'
+      when 'el'
+        assign wc = 'με κωδικό|Ο κωδικός εφαρμόζεται αυτόματα όταν προσθέτετε το προϊόν στο καλάθι.|Ο κωδικός {code} εξαντλήθηκε. Το προϊόν παραμένει στο καλάθι στην κανονική τιμή.|Σε κάθε παραγγελία μπορούν να χρησιμοποιηθούν έως 5 κωδικοί. Το προϊόν παραμένει στο καλάθι στην κανονική τιμή.|Εξαντλήθηκε σε αυτή την τιμή|Αντιγραφή κωδικού|Ο κωδικός αντιγράφηκε'
+      when 'bg'
+        assign wc = 'с код|Кодът се прилага автоматично, когато добавите продукта в количката.|Код {code} е изчерпан. Продуктът остава в количката на редовна цена.|В една поръчка могат да се използват най-много 5 кода. Този продукт остава в количката на редовна цена.|Изчерпано на тази цена|Копирай кода|Кодът е копиран'
+      when 'it'
+        assign wc = 'con codice|Il codice si applica da solo quando aggiungi il prodotto al carrello.|Il codice {code} è esaurito. Il prodotto resta nel carrello al prezzo normale.|In un ordine puoi usare al massimo 5 codici. Questo prodotto resta nel carrello al prezzo normale.|Esaurito a questo prezzo|Copia il codice|Codice copiato'
+      when 'fr'
+        assign wc = 'avec le code|Le code s’applique automatiquement lorsque vous ajoutez le produit au panier.|Le code {code} est épuisé. Le produit reste dans le panier au prix normal.|Une commande accepte 5 codes au maximum. Ce produit reste dans le panier au prix normal.|Épuisé à ce prix|Copier le code|Code copié'
+      when 'cs'
+        assign wc = 's kódem|Kód se použije automaticky, když produkt přidáte do košíku.|Kód {code} je vyčerpán. Produkt zůstává v košíku za běžnou cenu.|V jedné objednávce lze použít nejvýše 5 kódů. Tento produkt zůstává v košíku za běžnou cenu.|Za tuto cenu vyprodáno|Zkopírovat kód|Kód zkopírován'
+      when 'sk'
+        assign wc = 's kódom|Kód sa použije automaticky, keď produkt pridáte do košíka.|Kód {code} je vyčerpaný. Produkt zostáva v košíku za bežnú cenu.|V jednej objednávke možno použiť najviac 5 kódov. Tento produkt zostáva v košíku za bežnú cenu.|Za túto cenu vypredané|Skopírovať kód|Kód skopírovaný'
+      when 'hr'
+        assign wc = 's kodom|Kod se primjenjuje automatski kada proizvod dodate u košaricu.|Kod {code} je iskorišten. Proizvod ostaje u košarici po redovnoj cijeni.|U jednoj narudžbi možete upotrijebiti najviše 5 kodova. Ovaj proizvod ostaje u košarici po redovnoj cijeni.|Rasprodano po ovoj cijeni|Kopiraj kod|Kod je kopiran'
+      when 'de'
+        assign wc = 'mit Code|Der Code wird automatisch angewendet, wenn Sie das Produkt in den Warenkorb legen.|Der Code {code} ist aufgebraucht. Das Produkt bleibt zum regulären Preis im Warenkorb.|Pro Bestellung können höchstens 5 Codes verwendet werden. Dieses Produkt bleibt zum regulären Preis im Warenkorb.|Zu diesem Preis ausverkauft|Code kopieren|Code kopiert'
+      when 'nl'
+        assign wc = 'met code|De code wordt automatisch toegepast wanneer u het product aan de winkelwagen toevoegt.|Code {code} is op. Het product blijft in uw winkelwagen tegen de normale prijs.|Per bestelling kunt u maximaal 5 codes gebruiken. Dit product blijft in uw winkelwagen tegen de normale prijs.|Uitverkocht voor deze prijs|Code kopiëren|Code gekopieerd'
+      else
+        assign wc = 'cu codul|Codul se aplică singur când adaugi produsul în coș.|Codul {code} s-a epuizat. Produsul a rămas în coș la prețul normal.|Poți folosi cel mult 5 coduri pe o comandă. Produsul a rămas în coș la prețul normal.|Epuizat la acest preț|Copiază codul|Cod copiat'
+    endcase
+    assign wc = wc | split: '|'
+    assign code_token = '{' | append: 'code' | append: '}'
+    assign money_sample = 1234500 | money
+    case lang
+      when 'bg'
+        assign script_file = 'alc-wg-script-cyr.woff2'
+      when 'el'
+        assign script_file = 'alc-wg-script-el.woff2'
+      else
+        assign script_file = 'alc-wg-script-latin.woff2'
+    endcase
+    assign display_font = section.settings.display_font
+    assign font_bold = display_font | font_modify: 'weight', '900'
+
+    comment
+      Gift looks, left to right: position (left/bottom/width % of the scene), body height in
+      SVG units (the box is 100 wide), stacking, colours, pattern. 2 and 4 sit behind.
+    endcomment
+    assign g_x = '3,22,38.5,60,73' | split: ','
+    assign g_y = '3,12.5,1.5,12.5,3' | split: ','
+    assign g_w = '24,19,23,17,24' | split: ','
+    assign g_hb = '54,64,58,70,50' | split: ','
+    assign g_z = '3,1,4,1,3' | split: ','
+    assign g_body = '#c8373f,#e2ae48,#f7f2e8,#8fc0ee,#1d3f63' | split: ','
+    assign g_lid = '#d4454d,#ebbb58,#fcf9f3,#9dcaf3,#25496f' | split: ','
+    assign g_rib = '#f2c14e,#c8373f,#c8373f,#ffffff,#f2c14e' | split: ','
+    assign g_pat = 'none,none,dots,stripes,none' | split: ','
+    assign uid = section.id | handleize
+  -%}
+  <link rel="stylesheet" href="{{ 'alc-ws-gifts.css' | asset_url }}" media="print" onload="this.media='all'">
+  <noscript>{{ 'alc-ws-gifts.css' | asset_url | stylesheet_tag }}</noscript>
+  <script src="{{ 'product-form.js' | asset_url }}" defer="defer"></script>
+  <script src="{{ 'alc-bf-code-deals.js' | asset_url }}" defer="defer"></script>
+  <script src="{{ 'alc-ws-gifts.js' | asset_url }}" defer="defer"></script>
+  <style>
+    {{ display_font | font_face: font_display: 'swap' }}
+    {%- if font_bold %}{{ font_bold | font_face: font_display: 'swap' }}{% endif %}
+    @font-face {
+      font-family: 'alc-wg-script';
+      src: url({{ script_file | asset_url }}) format('woff2');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    #AlcWsGifts-{{ uid }} {
+      --wg-display: {{ display_font.family }}, 'Arial Black', 'Helvetica Neue', Arial, sans-serif;
+    }
+  </style>
+
+  <alc-ws-gifts
+    id="AlcWsGifts-{{ uid }}"
+    class="alc-wg"
+    data-key="{{ state_key }}"
+    data-delay="{{ section.settings.delay }}"
+    data-frequency="{{ section.settings.frequency }}"
+    data-progress="{{ t[3] | escape }}"
+    {% if request.design_mode %}data-design-mode{% endif %}
+    {{ section.shopify_attributes }}
+  >
+    {%- if section.settings.show_launcher -%}
+      <button type="button" class="alc-wg__launcher" hidden aria-haspopup="dialog">
+        <span class="alc-wg__launcher-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg>
+          <span class="alc-wg__launcher-count">5</span>
+        </span>
+        <span>{{ t[10] }}</span>
+      </button>
+    {%- endif -%}
+
+    <dialog class="alc-wg__dialog" aria-labelledby="AlcWsGiftsTitle-{{ uid }}">
+      <span class="alc-wg__scrim" aria-hidden="true"></span>
+      <div class="alc-wg__box" tabindex="-1">
+        <button type="button" class="alc-wg__close" aria-label="{{ t[9] }}">
+          <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+
+        <div class="alc-wg__stage">
+          <span class="alc-wg__snow" aria-hidden="true">
+            {%- for i in (1..24) -%}
+              {%- liquid
+                assign fx = i | times: 37 | modulo: 100
+                assign fs = i | times: 7 | modulo: 5 | plus: 3
+                assign fd = i | times: 13 | modulo: 9 | plus: 8
+                assign fdl = i | times: 29 | modulo: 13
+                assign fw = i | times: 17 | modulo: 31 | minus: 15
+                assign fo = i | times: 11 | modulo: 5 | times: 10 | plus: 50
+              -%}
+              <i style="--x:{{ fx }}%;--s:{{ fs }}px;--d:{{ fd }}s;--dl:-{{ fdl }}s;--sw:{{ fw }}px;--o:.{{ fo }}"></i>
+            {%- endfor -%}
+          </span>
+          <div class="alc-wg__scene">
+            <svg class="alc-wg__ground" viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+              <path d="M0 34C52 18 104 26 160 22S272 8 330 18 386 26 400 22V100H0Z" fill="#e3eefa"/>
+              <path d="M0 52C60 36 118 44 196 40S330 30 400 44V100H0Z" fill="#fff"/>
+            </svg>
+            {% render 'alc-ws-gifts-tree' %}
+
+            {%- for pick in picks -%}
+              {%- liquid
+                assign i = forloop.index0
+                assign idx = pick | plus: 0
+                assign p = section.blocks[idx].settings.product
+                assign hb = g_hb[i] | plus: 0
+                assign vh = hb | plus: 34
+                assign peek = hb | minus: 10
+                if peek > 58
+                  assign peek = 58
+                endif
+                assign peek_x = 100 | minus: peek | divided_by: 2.0
+                assign pid = 'wg' | append: uid | append: '-' | append: i
+                assign label = t[11] | replace: '{n}', forloop.index
+              -%}
+              <button
+                type="button"
+                class="alc-wg__gift"
+                style="--i:{{ i }};--x:{{ g_x[i] }}%;--y:{{ g_y[i] }}%;--w:{{ g_w[i] }}%;--z:{{ g_z[i] }}"
+                data-index="{{ i }}"
+                data-product="{{ p.id }}"
+                data-variant="{{ p.selected_or_first_available_variant.id }}"
+                aria-label="{{ label | escape }}"
+              >
+                <span class="alc-wg__wig">
+                  <svg class="alc-wg__box-svg" viewBox="0 0 100 {{ vh }}" aria-hidden="true" focusable="false">
+                    <defs>
+                      {%- if g_pat[i] == 'dots' -%}
+                        <pattern id="{{ pid }}-p" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.9" fill="#c8373f" opacity=".85"/><circle cx="9" cy="9" r="1.9" fill="#c8373f" opacity=".85"/></pattern>
+                      {%- elsif g_pat[i] == 'stripes' -%}
+                        <pattern id="{{ pid }}-p" width="11" height="11" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><rect width="4.5" height="11" fill="#fff" opacity=".42"/></pattern>
+                      {%- endif -%}
+                      <clipPath id="{{ pid }}-c"><rect x="{{ peek_x }}" y="38" width="{{ peek }}" height="{{ peek }}" rx="7"/></clipPath>
+                    </defs>
+                    <g class="alc-wg__peek" style="--rise:-{{ peek | times: 0.82 | round }}px">
+                      <rect x="{{ peek_x }}" y="38" width="{{ peek }}" height="{{ peek }}" rx="7" fill="#fff" stroke="rgba(29,63,99,.14)" stroke-width="1"/>
+                      {%- if p.featured_image -%}
+                        <image data-href="{{ p.featured_image | image_url: width: 180 }}" x="{{ peek_x | plus: 3 }}" y="41" width="{{ peek | minus: 6 }}" height="{{ peek | minus: 6 }}" preserveAspectRatio="xMidYMid meet" clip-path="url(#{{ pid }}-c)"/>
+                      {%- endif -%}
+                    </g>
+                    <g class="alc-wg__body">
+                      <rect x="8" y="34" width="84" height="{{ hb }}" rx="2.5" fill="{{ g_body[i] }}"/>
+                      {%- if g_pat[i] != 'none' -%}<rect x="8" y="34" width="84" height="{{ hb }}" rx="2.5" fill="url(#{{ pid }}-p)"/>{%- endif -%}
+                      <rect x="64" y="34" width="28" height="{{ hb }}" rx="2.5" fill="#0b1f33" opacity=".09"/>
+                      <rect x="43" y="34" width="14" height="{{ hb }}" fill="{{ g_rib[i] }}"/>
+                      <rect x="52" y="34" width="5" height="{{ hb }}" fill="#0b1f33" opacity=".12"/>
+                      <rect x="8" y="34" width="84" height="4" fill="#0b1f33" opacity=".16"/>
+                    </g>
+                    <g class="alc-wg__lid">
+                      <rect x="3" y="22" width="94" height="14" rx="3" fill="{{ g_lid[i] }}"/>
+                      {%- if g_pat[i] != 'none' -%}<rect x="3" y="22" width="94" height="14" rx="3" fill="url(#{{ pid }}-p)"/>{%- endif -%}
+                      <rect x="66" y="22" width="31" height="14" rx="3" fill="#0b1f33" opacity=".08"/>
+                      <rect x="43" y="22" width="14" height="14" fill="{{ g_rib[i] }}"/>
+                      <rect x="52" y="22" width="5" height="14" fill="#0b1f33" opacity=".12"/>
+                      <path d="M47.5 23.5 40 36l4.6-1.4 2 3.6L50 25zM52.5 23.5 60 36l-4.6-1.4-2 3.6L50 25z" fill="{{ g_rib[i] }}"/>
+                      <path d="M50 21C40 5 21 6 24.5 16.5 27 23.5 40 23 50 21zM50 21C60 5 79 6 75.5 16.5 73 23.5 60 23 50 21z" fill="{{ g_rib[i] }}"/>
+                      <path d="M48 20C41 11 30.5 11.5 31.5 16.5 32.5 20.5 41 20.5 48 20zM52 20C59 11 69.5 11.5 68.5 16.5 67.5 20.5 59 20.5 52 20z" fill="#0b1f33" opacity=".2"/>
+                      <rect x="44.5" y="15.5" width="11" height="9" rx="3.5" fill="{{ g_rib[i] }}"/>
+                      <rect x="44.5" y="15.5" width="11" height="9" rx="3.5" fill="#0b1f33" opacity=".12"/>
+                    </g>
+                  </svg>
+                </span>
+                <span class="alc-wg__burst" aria-hidden="true"></span>
+              </button>
+            {%- endfor -%}
+          </div>
+        </div>
+
+        <div class="alc-wg__side">
+          <div class="alc-wg__intro">
+            <p class="alc-wg__script">{{ t[0] }}</p>
+            <h2 class="alc-wg__title" id="AlcWsGiftsTitle-{{ uid }}">{{ t[1] }}</h2>
+            <p class="alc-wg__sub">{{ t[2] }}</p>
+            <div class="alc-wg__progress">
+              <span class="alc-wg__dots" aria-hidden="true">
+                {%- for pick in picks -%}<i></i>{%- endfor -%}
+              </span>
+              <span class="alc-wg__progress-text" aria-live="polite" data-hint="{{ t[15] | escape }}" data-done="{{ t[4] | escape }}">{{ t[15] }}</span>
+            </div>
+            {%- if campaign != blank -%}
+              <a class="alc-wg__all" href="{{ campaign.url }}">
+                {{- ws[24] -}}
+                <svg aria-hidden="true" focusable="false" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </a>
+            {%- endif -%}
+            <p class="alc-wg__fine">{{ ws[8] }}</p>
+          </div>
+
+          <div class="alc-wg__offers" data-money-sample="{{ money_sample | escape }}">
+            <template class="alc-wg__offers-tpl">
+            {%- for pick in picks -%}
+              {%- liquid
+                assign i = forloop.index0
+                assign idx = pick | plus: 0
+                assign blk = section.blocks[idx]
+                assign p = blk.settings.product
+                assign code = blk.settings.code | strip
+                assign reduction = blk.settings.reduction | plus: 0
+                assign reduction_local = reduction | times: rate | floor
+                assign variant = p.selected_or_first_available_variant
+                assign price_now = p.price | minus: reduction_local
+                assign pct = reduction_local | times: 100.0 | divided_by: p.price | round
+                assign of_n = t[6] | replace: '{n}', forloop.index
+                assign refused_text = wc[2] | replace: code_token, code
+                assign form_id = 'wg-' | append: uid | append: '-' | append: p.id
+                assign title_id = 'WgTitle-' | append: uid | append: '-' | append: p.id
+              -%}
+              <alc-code-deal
+                class="alc-wg__offer"
+                data-index="{{ i }}"
+                data-code="{{ code | escape }}"
+                data-reduction="{{ reduction }}"
+                data-price="{{ p.price }}"
+                data-variant-id="{{ variant.id }}"
+                data-refused="{{ refused_text | escape }}"
+                data-no-place="{{ wc[3] | escape }}"
+                data-sold-text="{{ wc[4] | escape }}"
+                tabindex="-1"
+                hidden
+                {{ blk.shopify_attributes }}
+              >
+                <p class="alc-wg__offer-head">
+                  <span class="alc-wg__offer-script">{{ t[5] }}</span>
+                  <span class="alc-wg__offer-n">{{ of_n }}</span>
+                </p>
+                <a class="alc-wg__media" href="{{ p.url }}" tabindex="-1" aria-hidden="true">
+                  {%- if p.featured_image -%}
+                    {{ p.featured_image | image_url: width: 640 | image_tag:
+                      loading: 'lazy',
+                      widths: '320, 480, 640',
+                      sizes: '(min-width: 750px) 360px, 70vw',
+                      alt: '',
+                      class: 'alc-wg__img'
+                    }}
+                  {%- endif -%}
+                  <span class="alc-wg__badge" data-seal>-{{ pct }}%</span>
+                </a>
+                <h3 class="alc-wg__offer-title" id="{{ title_id }}"><a href="{{ p.url }}">{{ p.title | escape }}</a></h3>
+                <p class="alc-wg__amounts">
+                  <span class="alc-wg__now">
+                    <span class="visually-hidden" data-now-text>{{ 'products.product.price.sale_price' | t }} {{ price_now | money }}</span>
+                    <span aria-hidden="true" data-amount>{{ price_now | money }}</span>
+                  </span>
+                  <s class="alc-wg__was"><span class="visually-hidden">{{ 'products.product.price.regular_price' | t }}</span>{{ p.price | money }}</s>
+                </p>
+                <p class="alc-wg__save">{{ ws[16] }} <span data-save>{{ reduction_local | money }}</span></p>
+                <div class="alc-wg__code">
+                  <span class="alc-wg__code-text">{{ wc[0] }} <b>{{ code | escape }}</b></span>
+                  <button type="button" class="alc-wg__copy" data-copy aria-label="{{ wc[5] | escape }} {{ code | escape }}" data-done="{{ wc[6] | escape }}">
+                    <svg class="alc-wg__copy-icon" aria-hidden="true" focusable="false" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>
+                    <svg class="alc-wg__copied-icon" aria-hidden="true" focusable="false" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4.5 4.5L19 7"/></svg>
+                  </button>
+                  <span class="visually-hidden" role="status" data-copy-status></span>
+                </div>
+                <product-form class="alc-wg__form" data-section-id="{{ section.id }}">
+                  {%- form 'product', p, id: form_id, class: 'form', novalidate: 'novalidate', data-type: 'add-to-cart-form' -%}
+                    <input type="hidden" name="id" value="{{ variant.id }}" class="product-variant-id">
+                    <button
+                      id="{{ form_id }}-submit"
+                      type="submit"
+                      name="add"
+                      class="alc-wg__cta"
+                      aria-haspopup="dialog"
+                      aria-labelledby="{{ form_id }}-submit {{ title_id }}"
+                      aria-live="polite"
+                      data-sold-out-message="true"
+                      data-product="{{ p.id }}"
+                    >
+                      <span>{{ 'products.product.add_to_cart' | t }}</span>
+                      <span class="sold-out-message hidden">{{- 'products.product.sold_out' | t -}}</span>
+                      <svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13H5L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+                      {%- render 'loading-spinner' -%}
+                    </button>
+                  {%- endform -%}
+                </product-form>
+                <p class="alc-wg__how">{{ wc[1] }}</p>
+                <p class="alc-wg__refused" role="status" data-refused-slot hidden></p>
+                <button type="button" class="alc-wg__back">
+                  <svg aria-hidden="true" focusable="false" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+                  {{ t[8] }}
+                </button>
+              </alc-code-deal>
+            {%- endfor -%}
+            </template>
+          </div>
+        </div>
+      </div>
+    </dialog>
+  </alc-ws-gifts>
+{%- elsif request.design_mode -%}
+  <div class="page-width" style="padding: 24px 0;">
+    Winter Sale gifts popup: {% if live %}needs 5 usable gifts (product in stock + code + reduction) — found {{ count }}.{% else %}outside its dates ({{ start_date }} – {{ end_date }}).{% endif %}
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Winter Sale gifts popup",
+  "tag": "div",
+  "class": "section-alc-ws-gifts",
+  "settings": [
+    { "type": "paragraph", "content": "A popup with a Christmas tree and 5 gifts; each gift opens a deal sold only with its discount code. The first 5 usable Gift blocks are shown (in stock, code set, reduction below the price). Add ?alc_gifts=1 to the address to open it for testing." },
+    { "type": "collection", "id": "collection", "label": "Campaign collection", "info": "For the \"see all the deals\" link. Empty = winter-sale." },
+    { "type": "text", "id": "start_date", "label": "Start date", "default": "2026-12-01", "info": "YYYY-MM-DD" },
+    { "type": "text", "id": "end_date", "label": "End date", "default": "2026-12-31", "info": "YYYY-MM-DD" },
+    { "type": "range", "id": "delay", "label": "Open after", "min": 0, "max": 30, "step": 1, "unit": "s", "default": 3 },
+    {
+      "type": "select",
+      "id": "frequency",
+      "label": "Opens by itself",
+      "default": "day",
+      "options": [
+        { "value": "day", "label": "Once a day" },
+        { "value": "session", "label": "Once per visit" },
+        { "value": "once", "label": "Only the first time" },
+        { "value": "never", "label": "Never (launcher only)" },
+        { "value": "always", "label": "Every page (testing)" }
+      ]
+    },
+    { "type": "checkbox", "id": "show_launcher", "label": "Gifts button bottom-left", "default": true },
+    { "type": "font_picker", "id": "display_font", "label": "Title font", "default": "montserrat_n9" }
+  ],
+  "blocks": [
+    {
+      "type": "gift",
+      "name": "Gift",
+      "settings": [
+        { "type": "product", "id": "product", "label": "Product", "info": "Skipped when sold out or flagged custom.bf_code_exhausted." },
+        { "type": "text", "id": "code", "label": "Discount code", "info": "The code that gives this product its price, e.g. WinterSale1." },
+        { "type": "number", "id": "reduction", "label": "Code reduction (bani)", "info": "The code's fixed amount in bani of the shop currency: 21980 = 219,80 lei. The card shows the price minus this." }
+      ]
+    }
+  ],
+  "max_blocks": 7,
+  "enabled_on": { "groups": ["footer"] },
+  "presets": [{ "name": "Winter Sale gifts popup" }]
+}
+{% endschema %}
