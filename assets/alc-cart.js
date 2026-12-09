@@ -27,9 +27,41 @@
   const CENTRAL_EUROPE = [499.99, 'RON']; // every other shipping country
   const BGN_PER_EUR = 1.95583;
 
-  // Shipping fee under the free-delivery threshold, same shape as RULES. A country left out
-  // shows "calculated at checkout" until its fee is added here.
-  const FEES = {};
+  // Shipping fee under the free-delivery threshold, same shape as RULES, as checkout charges it
+  // (checked against orders of 9 Dec 2026). A country left out shows "calculated at checkout".
+  // BG: the rate is set as 9.99 BGN; Shopify converts and rounds it to €5.95 at checkout.
+  // RO [21.99, 'RON'] and HU [2049, 'HUF'] stay out for now: they are the comparison group
+  // while the effect on BG/GR/PL is measured.
+  const FEES = {
+    BG: [5.95, 'EUR'],
+    GR: [6.75, 'EUR'],
+    PL: [21.99, 'PLN'],
+  };
+
+  // Products in the "Produse voluminoase" delivery profile (bathtubs, most walk-in screens) ship
+  // at a flat €100 with no free-delivery threshold, except in Romania where they follow the
+  // general rates. Liquid cannot read delivery profiles, so their product ids are listed here
+  // (37 products, 9 Dec 2026). A cart holding one shows "calculated at checkout" and no
+  // free-delivery bar instead of a wrong amount; a product missing from this list falls back
+  // to the general rates, so keep it in step with the profile.
+  const BULKY_PRODUCTS = new Set([
+    // Bathtubs
+    '9760823968011', '9760824066315', '9760824164619', '9760824262923', '9760824328459',
+    '9760824393995', '9760824459531', '9760824787211', '10959659532555', '10959661465867',
+    // Walk-in shower screens
+    '10914484388107', '10914496512267', '10914610577675', '10914611069195', '10914646098187',
+    '10914646393099', '11001392562443', '11001393840395', '11001399640331', '11001402261771',
+    '11001404719371', '11001404850443', '11001405079819', '11001405440267', '11001417662731',
+    '11001419956491', '11001420349707', '11001420906763', '11001421660427', '11001422020875',
+    '11001425395979', '11001425559819', '11001425690891', '11001426772235', '11001427165451',
+    '11001437356299', '11001445318923',
+  ]);
+  const BULKY_AT_GENERAL_RATES = ['RO'];
+
+  function hasBulky(productIds, country) {
+    if (BULKY_AT_GENERAL_RATES.includes(country)) return false;
+    return productIds.split(',').some((id) => BULKY_PRODUCTS.has(id.trim()));
+  }
 
   function moneyFormatter(sample) {
     // sample = the store's own format for 1234.56, e.g. "1.234,56 Lei", "€1.234,56", "1 235 Ft".
@@ -86,9 +118,10 @@
       if (!total) return;
       const fmt = moneyFormatter(this.dataset.money || '');
       const country = (this.dataset.country || '').toUpperCase();
-      const threshold = thresholdCents(country, this.dataset.currency);
+      const bulky = hasBulky(this.dataset.products || '', country);
+      const threshold = bulky ? null : thresholdCents(country, this.dataset.currency);
       const free = threshold !== null && total >= threshold;
-      const cents = free ? 0 : feeCents(country, this.dataset.currency);
+      const cents = free ? 0 : bulky ? null : feeCents(country, this.dataset.currency);
 
       // Progress towards free delivery (goal-gradient: show how close the reward is).
       const goal = this.querySelector('[data-goal]');
@@ -104,6 +137,8 @@
         goal.classList.toggle('is-done', free);
         fill.style.width = free ? '100%' : `${Math.min(96, Math.max(4, (total / threshold) * 100))}%`;
         goal.hidden = false;
+      } else if (goal) {
+        goal.hidden = true;
       }
 
       // Shipping line + estimated total.
@@ -157,6 +192,7 @@
           if (String(cart.total_price) === el.dataset.total) return;
           const fmt = moneyFormatter(el.dataset.money || '');
           el.dataset.total = String(cart.total_price);
+          el.dataset.products = [...new Set(cart.items.map((item) => item.product_id))].join(',');
           const sub = el.querySelector('[data-subtotal]');
           if (sub) sub.textContent = fmt(cart.items_subtotal_price);
           const grand = el.querySelector('[data-grand-total]');

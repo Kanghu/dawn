@@ -4,8 +4,8 @@
 
   What it shows, top to bottom:
   - progress towards free delivery (threshold per shipping zone, see assets/alc-cart.js);
-  - subtotal, total saved on discounted items, shipping cost (asked from Shopify for the
-    visitor's country so it matches checkout), and the estimated total;
+  - subtotal, total saved on discounted items, shipping cost for the visitor's country (from
+    the fee tables in assets/alc-cart.js, kept equal to checkout), and the estimated total;
   - the estimated delivery window (2-4 working days, same promise as the product page);
   - the checkout button and a quiet trust row (secure payment, 14-day returns, methods).
 
@@ -49,6 +49,7 @@
   data-total="{{ cart.total_price }}"
   data-currency="{{ cart.currency.iso_code }}"
   data-country="{{ localization.country.iso_code }}"
+  data-products="{{ cart.items | map: 'product_id' | uniq | join: ',' }}"
   data-money="{{ 123456 | money | escape }}"
   data-t-free-left="{{ t_free_left | strip | escape }}"
   data-t-free-ok="{{ t_free_ok | strip | escape }}"
