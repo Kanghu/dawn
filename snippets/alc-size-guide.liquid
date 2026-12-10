@@ -1,0 +1,54 @@
+{%- comment -%}
+  PROPUNERE (neaplicată, nerandată nicăieri): tabel de dimensiuni pentru candelabre și lustre.
+  Se afișează doar dacă produsul are cel puțin o dimensiune.
+
+  Citește metafield-urile existente:
+    custom.dimensiune_cm (diametru / lungime principală), custom.lungime__, custom.latime__, custom.inaltime__
+  și pe cele propuse (de creat după aprobare, vezi claude-size-guide/APROBARE.md):
+    custom.inaltime_corp_cm, custom.lungime_lant_cm, custom.inaltime_max_cm, custom.forma_rotunda (boolean)
+
+  Usage: {% render 'alc-size-guide', product: product %}
+{%- endcomment -%}
+{%- liquid
+  assign m = product.metafields.custom
+  assign main = m.dimensiune_cm.value
+  assign len = m.lungime__.value | first
+  assign wid = m.latime__.value | first
+  assign hgt = m.inaltime_corp_cm.value
+  if hgt == blank
+    assign hgt = m.inaltime__.value | first
+  endif
+  assign chain = m.lungime_lant_cm.value
+  assign hmax = m.inaltime_max_cm.value
+  if len != blank
+    assign main = len
+  endif
+-%}
+{%- if main != blank or hgt != blank -%}
+  <div class="alc-size-guide">
+    <h3 class="alc-size-guide__title">Dimensiuni</h3>
+    <table class="alc-size-guide__table">
+      <tbody>
+        {%- if main != blank -%}
+          <tr>
+            <th scope="row">{% if m.forma_rotunda.value %}Diametru{% else %}Lungime{% endif %}</th>
+            <td>{{ main | round }} cm</td>
+          </tr>
+        {%- endif -%}
+        {%- if wid != blank -%}<tr><th scope="row">Lățime</th><td>{{ wid }} cm</td></tr>{%- endif -%}
+        {%- if hgt != blank -%}<tr><th scope="row">Înălțime corp</th><td>{{ hgt }} cm</td></tr>{%- endif -%}
+        {%- if chain != blank -%}<tr><th scope="row">Lanț / suspensie</th><td>{{ chain }} cm</td></tr>{%- endif -%}
+        {%- if hmax != blank -%}<tr><th scope="row">Înălțime maximă (cu lanț)</th><td>{{ hmax }} cm</td></tr>{%- endif -%}
+      </tbody>
+    </table>
+  </div>
+  <style>
+    .alc-size-guide { margin: 1.6rem 0; }
+    .alc-size-guide__title { font-size: 1.8rem; margin: 0 0 .8rem; }
+    .alc-size-guide__table { width: 100%; border-collapse: collapse; font-size: 1.5rem; }
+    .alc-size-guide__table th, .alc-size-guide__table td { padding: .8rem 1.2rem; border-bottom: 1px solid rgba(var(--color-foreground), .1); }
+    .alc-size-guide__table th { text-align: left; font-weight: 400; }
+    .alc-size-guide__table td { text-align: right; font-weight: 600; white-space: nowrap; }
+    .alc-size-guide__table tr:nth-child(odd) { background: rgba(var(--color-foreground), .03); }
+  </style>
+{%- endif -%}
