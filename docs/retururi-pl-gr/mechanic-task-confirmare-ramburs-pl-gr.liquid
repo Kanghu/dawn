@@ -1,0 +1,113 @@
+{% comment %}
+  DRAFT — NU ESTE INSTALAT. Așteaptă aprobare (aplicația Mechanic e la nivel de magazin).
+
+  Task Mechanic: „Confirmare WhatsApp comenzi ramburs PL + GR (WATI)”
+  Eveniment (subscriptions):  shopify/orders/create
+  Opțiuni (options):
+    wati_api_endpoint  (ex. https://live-mt-server.wati.io/<ID_CONT>)  — din WATI › API Docs
+    wati_api_token     (Bearer token din WATI › API Docs)               — se introduce în Mechanic, nu în cod
+    template_pl        = cod_confirmare_pl
+    template_gr        = cod_confirmare_gr
+
+  Ce face:
+  1. Rulează DOAR pentru comenzi cu adresa de livrare în PL sau GR și plata „Cash on Delivery (COD)”.
+     Comenzile din RO, HU, BG și orice altă țară sunt ignorate (nu primesc nimic, nu se schimbă nimic).
+  2. Ia titlul tradus al produsului (pl / el) din traducerile magazinului; dacă lipsește, folosește titlul din comandă.
+  3. Ia dimensiunea din titlul românesc (Diametru…, 80x60cm, D60 cm, …).
+  4. Trimite șablonul WhatsApp aprobat prin API-ul WATI.
+  5. Pune pe comandă eticheta „WA-confirmare-trimisa” (sau „WA-fara-telefon”).
+{% endcomment %}
+
+{% assign order = order %}
+{% assign country = order.shipping_address.country_code %}
+{% assign is_cod = false %}
+{% for gw in order.payment_gateway_names %}
+  {% if gw == "Cash on Delivery (COD)" %}{% assign is_cod = true %}{% endif %}
+{% endfor %}
+
+{% if country != "PL" and country != "GR" %}
+  {% log skip: "tara nu e PL/GR", country: country %}
+{% elsif is_cod == false %}
+  {% log skip: "nu e ramburs" %}
+{% else %}
+
+  {% if country == "PL" %}
+    {% assign locale = "pl" %}{% assign template = options.template_pl__required %}{% assign prefix = "48" %}
+  {% else %}
+    {% assign locale = "el" %}{% assign template = options.template_gr__required %}{% assign prefix = "30" %}
+  {% endif %}
+
+  {% comment %} Telefon în format internațional, fără + {% endcomment %}
+  {% assign raw_phone = order.shipping_address.phone | default: order.phone | default: order.customer.phone %}
+  {% assign phone = raw_phone | remove: " " | remove: "-" | remove: "(" | remove: ")" | remove: "+" %}
+  {% assign first2 = phone | slice: 0, 2 %}
+  {% if phone != blank and first2 != prefix and phone.size <= 10 %}
+    {% assign phone = prefix | append: phone %}
+  {% endif %}
+
+  {% comment %} Produsele: titlu tradus + dimensiune (max. 3 linii) {% endcomment %}
+  {% assign products_text = "" %}
+  {% assign size_text = "" %}
+  {% for li in order.line_items limit: 3 %}
+    {% capture q %}
+      query { product(id: "gid://shopify/Product/{{ li.product_id }}") {
+        translations(locale: "{{ locale }}") { key value } } }
+    {% endcapture %}
+    {% assign r = q | shopify %}
+    {% assign t = li.title %}
+    {% for tr in r.data.product.translations %}{% if tr.key == "title" %}{% assign t = tr.value %}{% endif %}{% endfor %}
+    {% assign short = t | split: "," | first %}
+    {% assign products_text = products_text | append: li.quantity | append: " × " | append: short %}
+    {% unless forloop.last %}{% assign products_text = products_text | append: "; " %}{% endunless %}
+
+    {% comment %} dimensiune: segmentul din titlul RO care conține „cm”/„Diametru”/„D” + cifră {% endcomment %}
+    {% assign seg_found = "" %}
+    {% assign segs = li.title | split: "," %}
+    {% for s in segs %}
+      {% assign sd = s | downcase %}
+      {% if sd contains "cm" or sd contains "diametru" or sd contains " mm" %}
+        {% assign seg_found = s | strip | replace: "Diametru", "Ø" | replace: "Inaltime", "H" | replace: "Înălțime", "H" %}
+        {% break %}
+      {% endif %}
+    {% endfor %}
+    {% if seg_found != "" %}
+      {% if size_text != "" %}{% assign size_text = size_text | append: "; " %}{% endif %}
+      {% assign size_text = size_text | append: seg_found %}
+    {% endif %}
+  {% endfor %}
+  {% if size_text == "" %}{% assign size_text = "—" %}{% endif %}
+
+  {% comment %} suma în moneda clientului (PLN / EUR), nu în RON {% endcomment %}
+  {% assign total = order.total_price_set.presentment_money.amount | append: " " | append: order.total_price_set.presentment_money.currency_code %}
+  {% assign a = order.shipping_address %}
+  {% assign address = a.address1 | append: " " | append: a.address2 | strip | append: ", " | append: a.zip | append: " " | append: a.city %}
+
+  {% if phone == blank %}
+    {% action "shopify" %}
+      mutation { tagsAdd(id: {{ order.admin_graphql_api_id | json }}, tags: ["WA-fara-telefon"]) { userErrors { field message } } }
+    {% endaction %}
+  {% else %}
+    {% action "http" %}
+      {
+        "method": "post",
+        "url": {{ options.wati_api_endpoint__required | append: "/api/v1/sendTemplateMessage?whatsappNumber=" | append: phone | json }},
+        "headers": { "Authorization": {{ "Bearer " | append: options.wati_api_token__required | json }}, "Content-Type": "application/json" },
+        "body": {
+          "template_name": {{ template | json }},
+          "broadcast_name": {{ "cod_confirm_" | append: order.name | json }},
+          "parameters": [
+            { "name": "name",    "value": {{ a.first_name | default: order.customer.first_name | json }} },
+            { "name": "order",   "value": {{ order.name | json }} },
+            { "name": "product", "value": {{ products_text | json }} },
+            { "name": "size",    "value": {{ size_text | json }} },
+            { "name": "total",   "value": {{ total | json }} },
+            { "name": "address", "value": {{ address | json }} }
+          ]
+        }
+      }
+    {% endaction %}
+    {% action "shopify" %}
+      mutation { tagsAdd(id: {{ order.admin_graphql_api_id | json }}, tags: ["WA-confirmare-trimisa"]) { userErrors { field message } } }
+    {% endaction %}
+  {% endif %}
+{% endif %}
