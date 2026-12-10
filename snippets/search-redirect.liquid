@@ -1,0 +1,153 @@
+{%- comment -%}
+  Search redirect: sends broad one-word / two-word searches ("lustra led",
+  "oglinda baie", "plafoniera", "candelabru" ...) straight to the matching
+  collection, where the shopper gets filters (room, diameter, power, colour)
+  instead of a long, unfiltered search list.
+
+  Why in the theme and not in Admin > Navigation > URL redirects:
+  Shopify URL redirects only fire when the source path returns 404, and
+  /search never returns 404, so a redirect for /search?q=... never runs.
+
+  Rules:
+  - Only an exact match of the whole search phrase redirects (after downcase
+    and trim). "lustra led 60 cm" is NOT redirected, it stays a normal search.
+  - Only on page 1 of the results.
+  - ?noredirect=1 on the URL turns it off (for testing and for a
+    "show all results" link).
+  - collections[handle].url already carries the market/language prefix
+    (/hu, /pl, /bg, /el ...) and the translated collection handle.
+  - The phrase map is the same for every market; the theme decides nothing
+    per country. Status: PREPARED, NOT PUBLISHED. Needs approval because the
+    theme is shared by RO and HU.
+
+  Source of the phrases: Shopify Analytics, search_queries, 12 Sep - 10 Dec
+  2026 (see search-prep/README.md).
+{%- endcomment -%}
+{%- if search.performed and current_page == 1 -%}
+  {%- assign sr_term = search.terms | downcase | strip | replace: '  ', ' ' -%}
+  {%- assign sr_handle = '' -%}
+
+  {%- case sr_term -%}
+    {%- comment -%} ---------- RO ---------- {%- endcomment -%}
+    {%- when 'lustra led', 'lustre led', 'lustră led', 'lustr led', 'lustea led', 'lustre led pentru living' -%}
+      {%- assign sr_handle = 'lustre-led' -%}
+    {%- when 'lustra', 'lustre', 'lustră', 'lustre cu bec', 'lustra cu bec' -%}
+      {%- assign sr_handle = 'lustre-cu-bec' -%}
+    {%- when 'lustra led cu telecomanda', 'lustra cu telecomanda', 'lustră led cu telecomandă', 'lustre led cu telecomanda' -%}
+      {%- assign sr_handle = 'lustre-led-cu-telecomanda' -%}
+    {%- when 'lustra led suspendata', 'lustra suspendata', 'lustre suspendate', 'lustre led suspendate' -%}
+      {%- assign sr_handle = 'lustre-led-suspendate' -%}
+    {%- when 'lustra bucatarie', 'lustre bucatarie', 'lustra bucătărie', 'lustra led bucatarie', 'lustre led pentru bucatarie' -%}
+      {%- assign sr_handle = 'lustre-led-bucatarie' -%}
+    {%- when 'lustra dormitor', 'lustre dormitor' -%}
+      {%- assign sr_handle = 'lustre-led-dormitor' -%}
+    {%- when 'lustra living', 'lustre living' -%}
+      {%- assign sr_handle = 'lustre-led-living' -%}
+    {%- when 'lustra vintage', 'lustre vintage' -%}
+      {%- assign sr_handle = 'lustre-vintage' -%}
+    {%- when 'oglinda baie', 'oglinzi baie', 'oglindă baie', 'oglinda led', 'oglinda led baie', 'oglinzi led', 'oglindă led', 'oglinda', 'oglinzi' -%}
+      {%- assign sr_handle = 'oglinzi-led' -%}
+    {%- when 'oglinda rotunda', 'oglinzi rotunde', 'oglinda rotunda baie' -%}
+      {%- assign sr_handle = 'oglinzi-rotunde-baie' -%}
+    {%- when 'plafoniera', 'plafoniere', 'plafonieră', 'plafoniera led', 'plafoniere led', 'plofoniere', 'plafon led' -%}
+      {%- assign sr_handle = 'plafoniere-led-1' -%}
+    {%- when 'candelabru', 'candelabre' -%}
+      {%- assign sr_handle = 'candelabre' -%}
+    {%- when 'candelabru cristal', 'candelabre cristal', 'lustra cristal', 'candelabru cu cristale' -%}
+      {%- assign sr_handle = 'candelabre-cristal' -%}
+    {%- when 'candelabru led', 'candelabre led' -%}
+      {%- assign sr_handle = 'candelabre-led' -%}
+    {%- when 'aplica', 'aplice', 'aplica led', 'aplice led', 'aplica perete', 'aplice perete', 'aplici' -%}
+      {%- assign sr_handle = 'aplice' -%}
+    {%- when 'aplica exterior', 'aplice exterior', 'aplica led exterior' -%}
+      {%- assign sr_handle = 'aplice-de-exterior' -%}
+    {%- when 'aplica baie', 'aplice baie', 'aplica led baie' -%}
+      {%- assign sr_handle = 'aplice-de-baie' -%}
+    {%- when 'pendul', 'pendule', 'pendulă', 'pendul led' -%}
+      {%- assign sr_handle = 'pendule' -%}
+    {%- when 'lampadar', 'lampadare', 'veioza', 'veioze', 'veioză' -%}
+      {%- assign sr_handle = 'veioze-lampadare' -%}
+    {%- when 'spot', 'spoturi', 'spot led' -%}
+      {%- assign sr_handle = 'spoturi' -%}
+    {%- when 'banda led', 'benzi led', 'bandă led' -%}
+      {%- assign sr_handle = 'benzi-led' -%}
+
+    {%- comment -%} ---------- HU ---------- {%- endcomment -%}
+    {%- when 'csillár', 'csillar', 'csillárok' -%}
+      {%- assign sr_handle = 'lustre-cu-bec' -%}
+    {%- when 'led csillár', 'ledes csillár', 'ledcsillár', 'led csillar' -%}
+      {%- assign sr_handle = 'lustre-led' -%}
+    {%- when 'kristály csillár', 'kristálycsillár', 'kristály', 'kristaly csillar' -%}
+      {%- assign sr_handle = 'candelabre-cristal' -%}
+    {%- when 'mennyezeti lámpa', 'menyezeti lámpa', 'mennyezeti lampa', 'led lampa mennyezeti', 'mennyezeti led lámpa' -%}
+      {%- assign sr_handle = 'plafoniere-led-1' -%}
+    {%- when 'fali lámpa', 'fali lampa', 'falilámpa' -%}
+      {%- assign sr_handle = 'aplice' -%}
+    {%- when 'led tükör', 'tükör', 'fürdőszobai tükör', 'led tukor', 'tukor' -%}
+      {%- assign sr_handle = 'oglinzi-led' -%}
+    {%- when 'függesztett lámpa', 'függeszték', 'fuggesztett lampa' -%}
+      {%- assign sr_handle = 'lustre-led-suspendate' -%}
+
+    {%- comment -%} ---------- PL ---------- {%- endcomment -%}
+    {%- when 'żyrandol', 'zyrandol', 'żyrandole', 'zyrandole' -%}
+      {%- assign sr_handle = 'lustre-cu-bec' -%}
+    {%- when 'żyrandol led', 'zyrandol led', 'lampa led sufitowa' -%}
+      {%- assign sr_handle = 'lustre-led' -%}
+    {%- when 'żyrandol kryształowy', 'zyrandol krysztalowy', 'żyrandol kryształ' -%}
+      {%- assign sr_handle = 'candelabre-cristal' -%}
+    {%- when 'kinkiet', 'kinkiety', 'kinkiet led' -%}
+      {%- assign sr_handle = 'aplice' -%}
+    {%- when 'plafon', 'plafon led', 'lampa sufitowa' -%}
+      {%- assign sr_handle = 'plafoniere-led-1' -%}
+    {%- when 'lustro', 'lustro led', 'lustro łazienkowe', 'lustro lazienkowe' -%}
+      {%- assign sr_handle = 'oglinzi-led' -%}
+    {%- when 'lampa wisząca', 'lampa wiszaca' -%}
+      {%- assign sr_handle = 'lustre-led-suspendate' -%}
+
+    {%- comment -%} ---------- BG ---------- {%- endcomment -%}
+    {%- when 'полилей', 'полилеи' -%}
+      {%- assign sr_handle = 'lustre-cu-bec' -%}
+    {%- when 'led полилей', 'лед полилей', 'led полилеи' -%}
+      {%- assign sr_handle = 'lustre-led' -%}
+    {%- when 'кристален полилей', 'кристални полилеи' -%}
+      {%- assign sr_handle = 'candelabre-cristal' -%}
+    {%- when 'плафон', 'плафони', 'плафониера', 'led плафон' -%}
+      {%- assign sr_handle = 'plafoniere-led-1' -%}
+    {%- when 'аплик', 'аплици' -%}
+      {%- assign sr_handle = 'aplice' -%}
+    {%- when 'огледало', 'огледало за баня', 'led огледало', 'огледала' -%}
+      {%- assign sr_handle = 'oglinzi-led' -%}
+    {%- when 'пендел', 'пендели', 'висяща лампа' -%}
+      {%- assign sr_handle = 'pendule' -%}
+
+    {%- comment -%} ---------- EL ---------- {%- endcomment -%}
+    {%- when 'πολυέλαιος', 'πολυελαιος', 'πολυέλαιοι', 'φωτιστικό οροφής', 'φωτιστικο οροφης', 'φωτιστικά οροφής' -%}
+      {%- assign sr_handle = 'lustre-cu-bec' -%}
+    {%- when 'πολυέλαιος led', 'φωτιστικό οροφής led', 'φωτιστικο led' -%}
+      {%- assign sr_handle = 'lustre-led' -%}
+    {%- when 'κρυστάλλινος πολυέλαιος', 'κρυσταλλινος πολυελαιος', 'κρυστάλλινοι πολυέλαιοι' -%}
+      {%- assign sr_handle = 'candelabre-cristal' -%}
+    {%- when 'πλαφονιέρα', 'πλαφονιερα', 'πλαφονιέρες', 'πλαφονιέρα led' -%}
+      {%- assign sr_handle = 'plafoniere-led-1' -%}
+    {%- when 'απλίκα', 'απλικα', 'απλίκες', 'φωτιστικα τοιχου', 'φωτιστικά τοίχου', 'φωτιστικό τοίχου' -%}
+      {%- assign sr_handle = 'aplice' -%}
+    {%- when 'καθρέφτης', 'καθρεφτης', 'καθρέπτης', 'καθρέφτης μπάνιου', 'καθρεφτης μπανιου', 'καθρέφτης led' -%}
+      {%- assign sr_handle = 'oglinzi-led' -%}
+    {%- when 'κρεμαστό φωτιστικό', 'κρεμαστο φωτιστικο', 'κρεμαστά φωτιστικά' -%}
+      {%- assign sr_handle = 'pendule' -%}
+  {%- endcase -%}
+
+  {%- if sr_handle != '' -%}
+    {%- assign sr_collection = collections[sr_handle] -%}
+    {%- if sr_collection and sr_collection.products_count > 0 -%}
+      <script>
+        (function () {
+          var p = new URLSearchParams(window.location.search);
+          if (p.has('noredirect')) return;
+          window.location.replace({{ sr_collection.url | json }} + '?from_search=' + encodeURIComponent({{ search.terms | json }}));
+        })();
+      </script>
+      <noscript><meta http-equiv="refresh" content="0;url={{ sr_collection.url }}"></noscript>
+    {%- endif -%}
+  {%- endif -%}
+{%- endif -%}
