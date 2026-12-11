@@ -1,0 +1,240 @@
+{% comment %}
+  PDP mobile A/B test variants (prepared Dec 2026, planned start Jan 2027, NOT live).
+  Every part is switched on/off by a main-product section setting (all off by default),
+  so the control page is identical to today's page. Everything is mobile-only (< 750px).
+
+  Parts:
+  - 'trust'  : one line right under the price: cash on delivery · free 14-day returns ·
+               delivery term of the visitor's market (section setting pdp_ab_delivery_days)
+  - 'rating' : store rating (4.9 from 250 reviews by default) next to the title, links to
+               the reviews section further down the page
+  - 'sticky' : add-to-cart bar fixed at the bottom once the real button has scrolled away;
+               it clicks the real button, so variant, quantity and cart drawer stay the same
+  - 'styles' : first screen without the SKU (breadcrumbs) and the title on max 2 lines
+
+  Accepts:
+  - part: {String}
+  - section: {Object} the main-product section
+  - product: {Object}
+  - product_form_id: {String} (sticky only)
+
+  Strings live here (not in locales/) so the test is one self-contained file that is easy
+  to remove after the test.
+{% endcomment %}
+{%- liquid
+  assign lang = request.locale.iso_code | slice: 0, 2
+  case lang
+    when 'hu'
+      assign t_cod = 'Utánvétes fizetés'
+      assign t_return = '14 napos ingyenes visszaküldés'
+      assign t_delivery = 'Szállítás [min]–[max] munkanap'
+      assign t_reviews = 'értékelés'
+      assign t_rating_label = 'Áruház értékelése'
+    when 'pl'
+      assign t_cod = 'Płatność przy odbiorze'
+      assign t_return = 'Darmowy zwrot 14 dni'
+      assign t_delivery = 'Dostawa [min]–[max] dni robocze'
+      assign t_reviews = 'opinii'
+      assign t_rating_label = 'Ocena sklepu'
+    when 'bg'
+      assign t_cod = 'Наложен платеж'
+      assign t_return = 'Безплатно връщане до 14 дни'
+      assign t_delivery = 'Доставка [min]–[max] работни дни'
+      assign t_reviews = 'отзива'
+      assign t_rating_label = 'Оценка на магазина'
+    when 'el'
+      assign t_cod = 'Αντικαταβολή'
+      assign t_return = 'Δωρεάν επιστροφή 14 ημερών'
+      assign t_delivery = 'Παράδοση [min]–[max] εργάσιμες'
+      assign t_reviews = 'κριτικές'
+      assign t_rating_label = 'Βαθμολογία καταστήματος'
+    when 'ro'
+      assign t_cod = 'Plata la livrare'
+      assign t_return = 'Retur gratuit 14 zile'
+      assign t_delivery = 'Livrare în [min]–[max] zile lucrătoare'
+      assign t_reviews = 'recenzii'
+      assign t_rating_label = 'Ratingul magazinului'
+    else
+      assign t_cod = 'Cash on delivery'
+      assign t_return = 'Free 14-day returns'
+      assign t_delivery = 'Delivery in [min]–[max] working days'
+      assign t_reviews = 'reviews'
+      assign t_rating_label = 'Store rating'
+  endcase
+-%}
+
+{%- case part -%}
+  {%- when 'trust' -%}
+    {%- liquid
+      comment
+        Delivery term per market, one line per country code: RO=2-4. Falls back to 2-4,
+        the same promise the delivery card and the product schema already make.
+      endcomment
+      assign d_min = '2'
+      assign d_max = '4'
+      assign cc = localization.country.iso_code | upcase
+      assign lines = section.settings.pdp_ab_delivery_days | newline_to_br | split: '<br />'
+      for line in lines
+        assign pair = line | strip | split: '='
+        assign key = pair[0] | strip | upcase
+        if key == cc and pair[1] != blank
+          assign range = pair[1] | strip | split: '-'
+          assign d_min = range[0] | strip
+          assign d_max = range[1] | default: range[0] | strip
+        endif
+      endfor
+      if d_min == d_max
+        assign t_delivery = t_delivery | replace: '[min]–[max]', d_min
+      endif
+      assign t_delivery = t_delivery | replace: '[min]', d_min | replace: '[max]', d_max
+    -%}
+    <p class="alc-pdp-trust" data-pdp-ab="trust">
+      <span>{{ t_cod }}</span><span class="alc-pdp-trust__sep" aria-hidden="true">·</span><span>{{ t_return }}</span><span class="alc-pdp-trust__sep" aria-hidden="true">·</span><span>{{ t_delivery }}</span>
+    </p>
+
+  {%- when 'rating' -%}
+    {%- liquid
+      assign r_value = section.settings.pdp_ab_rating_value | default: '4.9'
+      assign r_value_shown = r_value
+      if lang == 'ro' or lang == 'hu' or lang == 'pl' or lang == 'bg' or lang == 'el'
+        assign r_value_shown = r_value | replace: '.', ','
+      endif
+      assign r_count = section.settings.pdp_ab_rating_count | default: 250
+    -%}
+    <a href="#alc-reviews" class="alc-pdp-rating" data-pdp-ab="rating" aria-label="{{ t_rating_label }}: {{ r_value_shown }} / 5, {{ r_count }} {{ t_reviews }}">
+      <span class="alc-pdp-rating__stars" aria-hidden="true">
+        {%- for i in (1..5) -%}
+          <svg width="14" height="14" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>
+        {%- endfor -%}
+      </span>
+      <strong aria-hidden="true">{{ r_value_shown }}</strong>
+      <span class="alc-pdp-rating__count" aria-hidden="true">({{ r_count }} {{ t_reviews }})</span>
+    </a>
+    <script>
+      (() => {
+        const link = document.currentScript.previousElementSibling;
+        link.addEventListener('click', (e) => {
+          const target = document.querySelector('.alc-rv');
+          if (!target) return;
+          e.preventDefault();
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      })();
+    </script>
+
+  {%- when 'sticky' -%}
+    {%- assign variant = product.selected_or_first_available_variant -%}
+    <div class="alc-pdp-sticky" data-pdp-ab="sticky" data-form="{{ product_form_id }}" data-price="price-{{ section.id }}" aria-hidden="true">
+      <div class="alc-pdp-sticky__info">
+        <span class="alc-pdp-sticky__price" data-sticky-price>{% if settings.currency_code_enabled %}{{ variant.price | money_with_currency }}{% else %}{{ variant.price | money }}{% endif %}</span>
+      </div>
+      <button type="button" class="alc-pdp-sticky__btn button button--primary" tabindex="-1"{% unless variant.available %} disabled{% endunless %}>
+        {%- if variant.available -%}
+          {{ 'products.product.add_to_cart' | t }}
+        {%- else -%}
+          {{ 'products.product.sold_out' | t }}
+        {%- endif -%}
+      </button>
+    </div>
+    <script>
+      (() => {
+        const bar = document.currentScript.previousElementSibling;
+        const getBtn = () => {
+          const form = document.getElementById(bar.dataset.form);
+          return form && form.querySelector('[type="submit"]');
+        };
+        let realBtn = getBtn();
+        const btn = bar.querySelector('.alc-pdp-sticky__btn');
+        if (!realBtn || !('IntersectionObserver' in window)) return;
+        const mq = window.matchMedia('(max-width: 749px)');
+        let realVisible = true;
+        let pastIt = false;
+        const sync = () => {
+          const show = mq.matches && !realVisible && pastIt;
+          bar.classList.toggle('is-visible', show);
+          bar.setAttribute('aria-hidden', show ? 'false' : 'true');
+          btn.tabIndex = show ? 0 : -1;
+          document.body.classList.toggle('alc-pdp-sticky-on', show);
+          btn.disabled = realBtn.disabled;
+          btn.textContent = realBtn.textContent.trim();
+        };
+        const io = new IntersectionObserver(([entry]) => {
+          realVisible = entry.isIntersecting;
+          pastIt = entry.boundingClientRect.top < 0;
+          sync();
+        });
+        io.observe(realBtn);
+        mq.addEventListener && mq.addEventListener('change', sync);
+        btn.addEventListener('click', () => { const b = getBtn(); if (b) b.click(); });
+        const refreshPrice = () => {
+          const box = document.getElementById(bar.dataset.price);
+          const out = bar.querySelector('[data-sticky-price]');
+          if (!box || !out) return;
+          const el = box.querySelector('.alc-pdp-price__now .price-item') || box.querySelector('.price-item');
+          if (el && el.textContent.trim()) out.textContent = el.textContent.trim();
+        };
+        if (typeof subscribe === 'function' && typeof PUB_SUB_EVENTS !== 'undefined') {
+          subscribe(PUB_SUB_EVENTS.variantChange, () => setTimeout(() => {
+            const b = getBtn();
+            if (b && b !== realBtn) { io.disconnect(); realBtn = b; io.observe(b); }
+            refreshPrice();
+            sync();
+          }, 100));
+        }
+      })();
+    </script>
+
+  {%- when 'styles' -%}
+    <style>
+      .alc-pdp-trust { display: none; }
+      .alc-pdp-rating, .product__title > a.alc-pdp-rating { display: none; }
+      .alc-pdp-sticky { display: none; }
+      @media screen and (max-width: 749px) {
+        .alc-pdp-trust {
+          display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.6rem;
+          margin: 0.6rem 0 1.2rem; font-size: 1.3rem; line-height: 1.4;
+          color: rgb(var(--color-foreground));
+        }
+        .alc-pdp-trust > span:not(.alc-pdp-trust__sep) { white-space: nowrap; font-weight: 500; }
+        .alc-pdp-trust__sep { color: rgba(var(--color-foreground), 0.45); }
+
+        .alc-pdp-rating, .product__title > a.alc-pdp-rating {
+          display: inline-flex; align-items: center; gap: 0.5rem; margin-top: 0.6rem;
+          font-size: 1.3rem; line-height: 1; color: rgb(var(--color-foreground)); text-decoration: none;
+        }
+        .alc-pdp-rating__stars { display: inline-flex; gap: 1px; }
+        .alc-pdp-rating__stars svg { fill: #f5b301; }
+        .alc-pdp-rating__count { color: rgba(var(--color-foreground), 0.7); text-decoration: underline; text-underline-offset: 2px; }
+
+        .alc-pdp-sticky {
+          display: flex; align-items: center; gap: 1.2rem;
+          position: fixed; left: 0; right: 0; bottom: 0; z-index: 90;
+          padding: 1rem 1.6rem calc(1rem + env(safe-area-inset-bottom));
+          background: rgb(var(--color-background));
+          box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.12);
+          transform: translateY(110%); transition: transform 0.2s ease;
+        }
+        .alc-pdp-sticky.is-visible { transform: none; }
+        .alc-pdp-sticky__price { font-size: 1.8rem; font-weight: 700; white-space: nowrap; }
+        .alc-pdp-sticky__btn { flex: 1; min-height: 4.8rem; border-radius: 999px; }
+        body.alc-pdp-sticky-on { padding-bottom: 7.2rem; }
+
+        {%- if section.settings.pdp_ab_first_screen %}
+        .breadcrumbs__sku { display: none !important; }
+        .product__title h1, .product__title h2 {
+          display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+        }
+        .product__title.is-expanded h1, .product__title.is-expanded h2 { -webkit-line-clamp: unset; display: block; }
+        {%- endif %}
+      }
+      @media (prefers-reduced-motion: reduce) { .alc-pdp-sticky { transition: none; } }
+    </style>
+    {%- if section.settings.pdp_ab_first_screen -%}
+      <script>
+        document.addEventListener('click', (e) => {
+          const t = e.target.closest('.product__title h1');
+          if (t) t.parentElement.classList.toggle('is-expanded');
+        });
+      </script>
+    {%- endif -%}
+{%- endcase -%}
