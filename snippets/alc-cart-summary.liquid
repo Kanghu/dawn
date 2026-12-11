@@ -95,6 +95,19 @@
     </p>
   {%- endif -%}
 
+  {%- comment -%}
+    Cash on delivery, shown above the checkout button for Romania only. Most Romanian orders
+    are paid on delivery (34 of 49 orders on 8 Dec 2026), but the cart listed only card icons.
+    Romania is the comparison group of the shipping-fee test started 9 Dec 2026: do not publish
+    this before that test ends.
+  {%- endcomment -%}
+  {%- if cart != empty and localization.country.iso_code == 'RO' -%}
+    <p class="alc-csum__cod">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6.5" width="19" height="11" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/></svg>
+      <span>{{ 'alc-benefits.cod_cart' | t }}</span>
+    </p>
+  {%- endif -%}
+
   <button
     type="submit"
     id="{{ button_id }}"
