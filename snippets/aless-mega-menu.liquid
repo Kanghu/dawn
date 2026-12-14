@@ -13,6 +13,9 @@
     with an icon (snippets/alc-menu-icon.liquid) and an optional one-line description
     from the page metafield custom.menu_description (single line text, translatable).
 
+  Top-level title: a link when the block has a "Title link" (menu_url) or its menu has a
+  single top link (that link's URL); otherwise a button that only opens the panel.
+
   Styles: assets/alc-mega-menu.css. Behaviour: assets/alc-mega-menu.js (hover intent,
   click/touch, keyboard, Esc, click outside). The mobile drawer is a separate snippet.
 
@@ -88,9 +91,30 @@
               if block_item.settings.display_type == '3-level'
                 assign is_mega = true
               endif
+
+              comment
+                Title link: the block's "Title link", else the only top link of a
+                single-category menu (meniu-zilan > Electrocasnice). With a link the title
+                is an <a>: a click opens the page and hover still opens the panel.
+              endcomment
+              assign title_url = block_item.settings.menu_url
+              if title_url == blank and mega_menu.links.size == 1
+                assign title_url = mega_menu.links.first.url
+              endif
             -%}
             <li class="alc-mm__item{% if is_mega %} alc-mm__item--mega{% else %} alc-mm__item--dropdown{% endif %}" data-alc-mm-item>
-              {%- if mega_menu.links.size > 0 -%}
+              {%- if mega_menu.links.size > 0 and title_url != blank -%}
+                <a
+                  href="{{ title_url }}"
+                  class="alc-mm__trigger"
+                  aria-expanded="false"
+                  aria-controls="{{ panel_id }}"
+                  data-alc-mm-trigger
+                >
+                  <span>{{ block_item.settings.menu_label }}</span>
+                  <svg class="alc-mm__caret" aria-hidden="true" focusable="false" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+                </a>
+              {%- elsif mega_menu.links.size > 0 -%}
                 <button
                   type="button"
                   class="alc-mm__trigger"
@@ -101,6 +125,8 @@
                   <span>{{ block_item.settings.menu_label }}</span>
                   <svg class="alc-mm__caret" aria-hidden="true" focusable="false" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
                 </button>
+              {%- elsif title_url != blank -%}
+                <a href="{{ title_url }}" class="alc-mm__trigger">{{ block_item.settings.menu_label }}</a>
               {%- else -%}
                 <span class="alc-mm__trigger">{{ block_item.settings.menu_label }}</span>
               {%- endif -%}
