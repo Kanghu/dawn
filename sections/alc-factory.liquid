@@ -53,7 +53,7 @@
   endcase
   assign t = w | split: '|'
 
-  assign year = section.settings.year | default: '2023'
+  assign year = section.settings.year | default: '2024'
   assign people = section.settings.people | default: '20'
   assign countries = section.settings.countries | default: '10'
   assign video_id = section.settings.video_id | default: '5vx-UAD7Cvg' | strip
@@ -476,7 +476,7 @@
   "settings": [
     { "type": "paragraph", "content": "All texts have built-in translations for every storefront language. Empty photos fall back to the factory stills in Files (fabrica_5, fabrica_2, fabrica_3, fabrica_6)." },
     { "type": "header", "content": "Key figures" },
-    { "type": "text", "id": "year", "label": "Year the factory started", "default": "2023" },
+    { "type": "text", "id": "year", "label": "Year the factory started", "default": "2024" },
     { "type": "text", "id": "people", "label": "People in the factory team", "default": "20" },
     { "type": "text", "id": "countries", "label": "Countries we deliver to", "default": "10" },
     { "type": "number", "id": "investment", "label": "Investment (EUR)", "default": 800000 },
