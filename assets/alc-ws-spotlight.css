@@ -1,0 +1,214 @@
+/* Homepage Winter Sale banner (sections/alc-ws-spotlight.liquid): the Winter Sale hero on a
+   rounded stage up to 1300px wide, then the hero products in a sideways row. The hero, the
+   posters and the tokens come from assets/alc-winter-sale.css (over alc-black-friday.css);
+   this file sizes them for the stage. Phones: full bleed. */
+.alc-wsh-wrap {
+  max-width: calc(1300px + 40px);
+  margin: 0 auto;
+  padding: var(--alc-wsh-pt, 24px) 20px var(--alc-wsh-pb, 32px);
+}
+
+.alc-bf.alc-ws.alc-wsh {
+  border-radius: 28px;
+  background: var(--ws-snow);
+  box-shadow: 0 1px 0 rgba(29, 63, 99, 0.06), 0 24px 50px -36px rgba(29, 63, 99, 0.45);
+}
+
+/* A shorter hero than the page's. */
+.alc-wsh .alc-ws__sky {
+  padding: 52px 24px 58px;
+}
+
+.alc-wsh .alc-ws__board {
+  width: min(400px, 70vw);
+}
+
+.alc-wsh .alc-ws__branch--l {
+  width: clamp(150px, 24vw, 340px);
+}
+
+.alc-wsh .alc-ws__branch--r {
+  width: clamp(140px, 22vw, 320px);
+}
+
+.alc-wsh .alc-ws__snowman {
+  left: clamp(24px, 9vw, 150px);
+  width: clamp(84px, 11vw, 170px);
+}
+
+.alc-wsh .alc-ws__decor .alc-ws__snowband {
+  height: clamp(84px, 7.6vw, 110px);
+}
+
+.alc-wsh .alc-ws__ground {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px 28px;
+  padding: 34px 24px 30px;
+}
+
+.alc-wsh .alc-ws__actions {
+  margin-top: 0;
+}
+
+.alc-wsh .alc-ws__cta {
+  min-height: 52px;
+  padding: 0 26px 0 30px;
+  font-size: 15px;
+}
+
+/* The hero products ------------------------------------------------------------------ */
+.alc-wsh__deals {
+  display: block;
+  padding: 26px 28px 30px;
+  background: linear-gradient(180deg, var(--ws-snow) 0%, #f7fafd 100%);
+}
+
+.alc-wsh__deals-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 6px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--ws-line);
+}
+
+.alc-ws .alc-wsh__deals-title {
+  margin: 0;
+  font-family: var(--alc-bf-display);
+  font-size: clamp(20px, 2vw, 26px);
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  color: var(--ws-navy);
+}
+
+.alc-ws .alc-wsh__deals-sub {
+  margin: 6px 0 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--ws-navy-muted);
+}
+
+.alc-wsh__tools {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+}
+
+.alc-wsh__track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 3 * 16px) / 4);
+  gap: 16px;
+  margin: 0;
+  padding: 22px 6px 10px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  list-style: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.alc-wsh__track::-webkit-scrollbar {
+  display: none;
+}
+
+.alc-wsh__track > li {
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+.alc-wsh__end .alc-bf__rail-all {
+  min-height: 100%;
+  border-radius: 22px;
+}
+
+/* Tablet ------------------------------------------------------------------------------ */
+@media screen and (max-width: 1099px) {
+  .alc-wsh__track {
+    grid-auto-columns: calc((100% - 2 * 14px) / 3);
+    gap: 14px;
+  }
+}
+
+@media screen and (max-width: 989px) {
+  .alc-wsh__deals {
+    padding: 22px 0 28px;
+  }
+
+  .alc-wsh__deals-head {
+    margin: 0 24px 4px;
+  }
+
+  .alc-wsh__track {
+    grid-auto-columns: calc((100% - 48px - 2 * 12px) / 2.6);
+    gap: 12px;
+    padding: 22px 24px 10px;
+    scroll-padding: 0 24px;
+  }
+}
+
+/* Phones: full bleed ------------------------------------------------------------------ */
+@media screen and (max-width: 749px) {
+  .alc-wsh-wrap {
+    padding: calc(var(--alc-wsh-pt, 24px) / 2) 0 calc(var(--alc-wsh-pb, 32px) / 2);
+  }
+
+  .alc-bf.alc-ws.alc-wsh {
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .alc-wsh .alc-ws__sky {
+    padding: 46px 0 50px;
+  }
+
+  .alc-wsh .alc-ws__board {
+    width: 66vw;
+    margin-left: 8vw;
+  }
+
+  .alc-wsh .alc-ws__snowman {
+    left: 2vw;
+    width: 20vw;
+  }
+
+  .alc-wsh .alc-ws__ground {
+    flex-direction: column;
+    gap: 14px;
+    padding: 30px 16px 24px;
+  }
+
+  .alc-wsh__deals {
+    padding: 18px 0 24px;
+  }
+
+  .alc-wsh__deals-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 0 16px 2px;
+  }
+
+  .alc-wsh__tools .alc-bf__arrow {
+    display: none;
+  }
+
+  .alc-wsh__tools .alc-bf__cat-link {
+    margin-right: 0;
+    font-size: 13px;
+  }
+
+  .alc-wsh__track {
+    grid-auto-columns: min(58vw, 240px);
+    gap: 12px;
+    padding: 20px 16px 8px;
+    scroll-padding: 0 16px;
+  }
+}

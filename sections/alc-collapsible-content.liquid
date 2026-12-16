@@ -1,0 +1,1172 @@
+{{ 'component-accordion.css' | asset_url | stylesheet_tag }}
+{{ 'collapsible-content.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'alc-collapsible-preview.js' | asset_url }}" defer="defer"></script>
+
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+<div class="alc-pdp-acc color-{{ section.settings.color_scheme }} gradient" style="font-family: var(--font-body-family);">
+  <div class="collapsible-content collapsible-{{ section.settings.layout }}-layout isolate{% if section.settings.layout == 'section' %} page-width{% elsif section.settings.layout == 'none' %} content-container content-container--full-width{% endif %}">
+    <div class="collapsible-content__wrapper section-{{ section.id }}-padding{% if section.settings.layout == 'section' %} content-container color-{{ section.settings.container_color_scheme }} gradient{% endif %}">
+      <div class="page-width">
+        <div
+          class="collapsible-content__header{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+          style="text-align: {{ section.settings.heading_alignment }};"
+        >
+          {%- if section.settings.caption != blank -%}
+            <p class="caption-with-letter-spacing">
+              {{ section.settings.caption | escape }}
+            </p>
+          {% endif %}
+          {%- if section.settings.heading != blank -%}
+            <h2 class="collapsible-content__heading inline-richtext {{ section.settings.heading_size }}">
+              {{ section.settings.heading }}
+            </h2>
+          {%- else -%}
+            <div class="visually-hidden alc-h2">{{ 'accessibility.collapsible_content_title' | t }}</div>
+          {% endif %}
+        </div>
+        <div class="grid grid--1-col grid--2-col-tablet collapsible-content__grid{% if section.settings.desktop_layout == 'image_second' %} collapsible-content__grid--reverse{% endif %}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}">
+          {%- if section.settings.image != blank -%}
+            <div class="grid__item collapsible-content__grid-item">
+              <div
+                class="collapsible-content__media collapsible-content__media--{{ section.settings.image_ratio }} media global-media-settings gradient"
+                {% if section.settings.image_ratio == 'adapt' %}
+                  style="padding-bottom: {{ 1 | divided_by: section.settings.image.aspect_ratio | times: 100 }}%;"
+                {% endif %}
+              >
+                {%- liquid
+                  assign padding_multiplier = 1
+                  if section.settings.layout == 'section'
+                    assign padding_multiplier = 2
+                  endif
+                  assign desktop_tablet_padding = 100 | times: padding_multiplier | append: 'px'
+                  assign mobile_padding = 30 | times: padding_multiplier | append: 'px'
+                -%}
+                {%- capture sizes -%}
+                  (min-width: {{ settings.page_width }}px) calc(({{ settings.page_width }}px - {{ desktop_tablet_padding }}) / 2),
+                  (min-width: 750px) calc((100vw - {{ desktop_tablet_padding }}) / 2),
+                  calc(100vw - {{ mobile_padding }})
+                {%- endcapture -%}
+                {{
+                  section.settings.image
+                  | image_url: width: 3200
+                  | image_tag:
+                    sizes: sizes,
+                    widths: '50, 75, 100, 150, 200, 300, 400, 500, 750, 1000, 1250, 1500, 1750, 2000, 2250, 2500, 2750, 3000, 3200'
+                }}
+              </div>
+            </div>
+          {% endif %}
+          <div class="grid__item">
+            {%- assign preview_block_count = 0 -%}
+            {%- for block in section.blocks -%}
+              {%- comment -%} Track preview-eligible blocks for open state {%- endcomment -%}
+              {%- if block.type == 'collapsible_row' or block.type == 'collapsible_metafields' -%}
+                {%- assign preview_block_count = preview_block_count | plus: 1 -%}
+                {%- assign should_open = false -%}
+                {%- if preview_block_count <= 2 -%}
+                  {%- assign should_open = true -%}
+                {%- endif -%}
+              {%- else -%}
+                {%- assign should_open = false -%}
+              {%- endif -%}
+
+              {% if block.type == 'collapsible_row' %}
+                <div
+                  class="accordion{% if section.settings.layout == 'row' %} content-container color-{{ section.settings.container_color_scheme }} gradient{% endif %}"
+                  {{ block.shopify_attributes }}
+                >
+                  <details
+                    id="Details-{{ block.id }}-{{ section.id }}"
+                    {% if should_open %}open{% endif %}
+                  >
+                    <summary id="Summary-{{ block.id }}-{{ section.id }}">
+                      {% render 'icon-accordion', icon: block.settings.icon %}
+                      <h3 class="accordion__title inline-richtext h4">
+                        {{ block.settings.heading | default: block.settings.page.title | escape }}
+                      </h3>
+                      {{- 'icon-caret.svg' | inline_asset_content -}}
+                    </summary>
+                    <alc-collapsible-preview>
+                      <div
+                        class="accordion__content-preview is-collapsed"
+                        id="CollapsibleAccordion-{{ block.id }}-{{ section.id }}"
+                        role="region"
+                        aria-labelledby="Summary-{{ block.id }}-{{ section.id }}"
+                      >
+                        <div class="accordion__content rte">
+                          {%- comment -%} Rendered here first so row_liquid sees the product, then made responsive {%- endcomment -%}
+                          {%- capture row_html -%}
+                            {% if block.settings.row_liquid != blank %}
+                              {{ block.settings.row_liquid }}
+                            {% elsif block.settings.row_content != blank %}
+                              {{ block.settings.row_content }}
+                            {% endif %}
+                            {{ block.settings.page.content }}
+                          {%- endcapture -%}
+                          {% render 'alc-rte-images', html: row_html %}
+                        </div>
+                        <div class="accordion__gradient-overlay" aria-hidden="true"></div>
+                      </div>
+                      <button
+                        type="button"
+                        class="accordion__see-more-btn"
+                        aria-expanded="false"
+                      >
+                        <span class="see-more-label">{{ 'products.facets.show_more' | t }}</span>
+                        <span class="see-less-label hidden">{{ 'products.facets.show_less' | t }}</span>
+                      </button>
+                    </alc-collapsible-preview>
+                  </details>
+                </div>
+              {% elsif block.type == 'collapsible_metafields' %}
+  <!-- New custom metafields block -->
+  <div class="accordion" {{ block.shopify_attributes }}>
+    <details id="Details-{{ block.id }}-{{ section.id }}" {% if should_open %}open{% endif %}>
+      <summary id="Summary-{{ block.id }}-{{ section.id }}">
+        {% render 'icon-accordion', icon: block.settings.icon %}
+        <h3 class="accordion__title inline-richtext h4">
+          {{ block.settings.heading }}
+        </h3>
+        {{- 'icon-caret.svg' | inline_asset_content -}}
+      </summary>
+      <alc-collapsible-preview>
+        <div
+          class="accordion__content-preview is-collapsed"
+          id="CollapsibleAccordion-{{ block.id }}-{{ section.id }}"
+          role="region"
+          aria-labelledby="Summary-{{ block.id }}-{{ section.id }}"
+        >
+          <div class="accordion__content rte">
+        {% if product.metafields.custom != blank %}
+          <!-- Force grid layout despite utility-class conflict -->
+          <div class="py-2 grid grid-cols-1 md:grid-cols-2 gap-4" style="display: grid;">
+            {%- comment -%}
+              A product sits in several collections that carry specification groups (incl. the catch-all
+              'Toate produsele'). Use the one whose groups have the most filled specs for this product;
+              ties go to the oldest collection (lowest id). product.collections is ordered differently per
+              locale, so "first" would give each storefront a different group order.
+            {%- endcomment -%}
+            {%- assign collection_with_specs = nil -%}
+            {%- assign best_spec_rows = -1 -%}
+            {%- for collection in product.collections -%}
+              {%- if collection.metafields.custom.specification_groups != blank -%}
+                {%- assign candidate_rows = 0 -%}
+                {%- for candidate_group in collection.metafields.custom.specification_groups.value -%}
+                  {%- assign candidate_group_obj = candidate_group | metaobject -%}
+                  {%- for candidate_spec in candidate_group_obj.specifications.value -%}
+                    {%- if candidate_spec contains '.' -%}
+                      {%- assign candidate_parts = candidate_spec | split: '.' -%}
+                      {%- assign candidate_mf = product.metafields[candidate_parts[0]][candidate_parts[1]] -%}
+                    {%- else -%}
+                      {%- capture candidate_key -%}{%- render 'alc-spec-key', product: product, spec: candidate_spec -%}{%- endcapture -%}
+                      {%- assign candidate_mf = product.metafields.custom[candidate_key] -%}
+                    {%- endif -%}
+                    {%- if candidate_mf and candidate_mf.value != blank -%}
+                      {%- assign candidate_rows = candidate_rows | plus: 1 -%}
+                    {%- endif -%}
+                  {%- endfor -%}
+                {%- endfor -%}
+                {%- assign take_candidate = false -%}
+                {%- if candidate_rows > best_spec_rows -%}
+                  {%- assign take_candidate = true -%}
+                {%- elsif candidate_rows == best_spec_rows and collection.id < collection_with_specs.id -%}
+                  {%- assign take_candidate = true -%}
+                {%- endif -%}
+                {%- if take_candidate -%}
+                  {%- assign best_spec_rows = candidate_rows -%}
+                  {%- assign collection_with_specs = collection -%}
+                {%- endif -%}
+              {%- endif -%}
+            {%- endfor -%}
+
+            {% if collection_with_specs %}
+              {% for spec_group in collection_with_specs.metafields.custom.specification_groups.value %}
+                {% assign spec_group_metaobj = spec_group | metaobject %}
+
+                  {%- comment -%}
+                    Group titles live in the locale files, keyed by the group handle: the specification_group
+                    metaobject is not translatable, so no translation app can overwrite its key list.
+                    The rows are captured first and the group is printed only when it has at least one, so a
+                    group the product fills nothing in (the lighting group on a kettle) shows no bare title.
+                  {%- endcomment -%}
+                  {%- assign group_t_key = 'products.metaobjects.specification_group_titles.' | append: spec_group_metaobj.system.handle | replace: '-', '_' -%}
+                  {%- assign group_title = group_t_key | t -%}
+                  {%- if group_title contains 'ranslation missing' -%}{%- assign group_title = spec_group_metaobj.name -%}{%- endif -%}
+                  {%- assign counter = 0 -%}
+                  {%- capture group_rows -%}
+                  {%- for spec in spec_group_metaobj.specifications.value -%}
+                      {%- if spec contains '.' -%}
+                        {%- assign spec_parts = spec | split: '.' -%}
+                        {%- assign spec_namespace = spec_parts[0] -%}
+                        {%- assign spec_key = spec_parts[1] -%}
+                        {%- assign mf = product.metafields[spec_namespace][spec_key] -%}
+                        {%- assign mf_key = spec -%}
+                      {%- else -%}
+                        {%- capture mf_key -%}{%- render 'alc-spec-key', product: product, spec: spec -%}{%- endcapture -%}
+                        {%- assign mf = product.metafields.custom[mf_key] -%}
+                      {%- endif -%}
+                      {% if mf %}
+                          {% assign is_even = counter | modulo: 2 %}
+
+                          <div class="alc-spec__row justify-between px-3 py-3 text-2xl flex flex-row{% if is_even == 0 %} is-alt{% endif %}">
+        <span class="spec-name w-2/3 font-normal">
+          {%- comment -%} Translation lookup: use Shopify's definition name for native metafields, manual for custom {%- endcomment -%}
+          {%- assign current_locale = request.locale.iso_code -%}
+          {%- assign translated_spec = '' -%}
+          {%- comment -%} Spec keys come with and without a trailing underscore (tip_bec_ / tip_bec); the per-language lists use the bare key. {%- endcomment -%}
+          {%- assign spec_base = spec -%}
+          {%- assign spec_last = spec | slice: -1 -%}
+          {%- if spec_last == '_' -%}
+            {%- assign spec_base_len = spec.size | minus: 1 -%}
+            {%- assign spec_base = spec | slice: 0, spec_base_len -%}
+          {%- endif -%}
+
+          {%- if spec contains '.' -%}
+            {%- if mf.definition.name != blank -%}
+              {%- assign translated_spec = mf.definition.name -%}
+            {%- else -%}
+              {%- comment -%} Fallback: format the key portion nicely {%- endcomment -%}
+              {%- assign translated_spec = spec_key | replace: '-', ' ' | capitalize -%}
+            {%- endif -%}
+            {%- comment -%} Shopify taxonomy metafields have no definition name in Liquid (the key fallback is English): local labels per market {%- endcomment -%}
+            {%- assign tax_lookup = current_locale | append: ':' | append: spec_key | append: '=' -%}
+            {%- assign tax_pairs = 'bg:bulb-cap-type=Тип цокъл|bg:color-pattern=Цвят|bg:light-temperature=Цветна температура|bg:shape=Форма|bg:material=Материал|bg:style=Стил|bg:mounting-type=Тип монтаж|pl:bulb-cap-type=Typ trzonka|pl:color-pattern=Kolor|pl:light-temperature=Temperatura barwowa|pl:shape=Kształt|pl:material=Materiał|pl:style=Styl|pl:mounting-type=Rodzaj montażu|hu:bulb-cap-type=Foglalat típusa|hu:color-pattern=Szín|hu:light-temperature=Színhőmérséklet|hu:shape=Forma|hu:material=Anyag|hu:style=Stílus|hu:mounting-type=Rögzítés típusa|cs:bulb-cap-type=Typ patice|cs:color-pattern=Barva|cs:light-temperature=Teplota světla|cs:shape=Tvar|cs:material=Materiál|cs:style=Styl|cs:mounting-type=Typ montáže|sk:bulb-cap-type=Typ pätice|sk:color-pattern=Farba|sk:light-temperature=Teplota svetla|sk:shape=Tvar|sk:material=Materiál|sk:style=Štýl|sk:mounting-type=Typ montáže|el:bulb-cap-type=Τύπος κάλυκα|el:color-pattern=Χρώμα|el:light-temperature=Θερμοκρασία φωτός|el:shape=Σχήμα|el:material=Υλικό|el:style=Στυλ|el:mounting-type=Τύπος τοποθέτησης|hr:bulb-cap-type=Vrsta grla|hr:color-pattern=Boja|hr:light-temperature=Temperatura svjetla|hr:shape=Oblik|hr:material=Materijal|hr:style=Stil|hr:mounting-type=Način montaže|ro:bulb-cap-type=Tip soclu|ro:color-pattern=Culoare|ro:light-temperature=Temperatura luminii|ro:shape=Formă|ro:material=Material|ro:style=Stil|ro:mounting-type=Tip montaj' | split: '|' -%}
+            {%- for tax_pair in tax_pairs -%}
+              {%- if tax_pair contains tax_lookup -%}{%- assign translated_spec = tax_pair | remove_first: tax_lookup -%}{%- break -%}{%- endif -%}
+            {%- endfor -%}
+          {%- else -%}
+            {%- comment -%} Labels live in the locale files (products.metaobjects.specification_groups.<key>); `x_` keys fall back to the bare `x` label. {%- endcomment -%}
+            {%- assign spec_label_key = 'products.metaobjects.specification_groups.' | append: spec -%}
+            {%- assign translated_spec = spec_label_key | t -%}
+            {%- if translated_spec contains 'ranslation missing' -%}
+              {%- assign spec_label_key = 'products.metaobjects.specification_groups.' | append: spec_base -%}
+              {%- assign translated_spec = spec_label_key | t -%}
+            {%- endif -%}
+            {%- if translated_spec contains 'ranslation missing' -%}
+              {%- assign translated_spec = spec_base | replace: '_', ' ' | capitalize -%}
+            {%- endif -%}
+          {%- endif -%}
+          {{ translated_spec | strip | remove_last: ':' }}
+        </span>
+
+                <span class="spec-value w-1/3 font-medium">
+                  {%- liquid
+                    comment
+                      Unit of the canonical key; printed after numbers, so the labels carry no unit.
+                    endcomment
+                    assign spec_unit = ''
+                    if spec == 'putere_w'
+                      assign spec_unit = 'W'
+                    elsif spec == 'autonomie_h'
+                      assign spec_unit = 'h'
+                    elsif spec == 'flux_de_lumina_lm_'
+                      assign spec_unit = 'lm'
+                    elsif spec contains '_cm'
+                      assign spec_unit = 'cm'
+                    endif
+                    comment
+                      Appliance specs (Zilan, specification group specificatii-zilan): language-neutral numbers in a fixed unit.
+                    endcomment
+                    case spec
+                      when 'greutate_kg'
+                        assign spec_unit = 'kg'
+                      when 'capacitate_l', 'rezervor_apa_l'
+                        assign spec_unit = 'L'
+                      when 'nivel_zgomot_db'
+                        assign spec_unit = 'dB'
+                      when 'lungime_cablu_m'
+                        assign spec_unit = 'm'
+                      when 'temperatura_max_c'
+                        assign spec_unit = '°C'
+                      when 'timer_min'
+                        assign spec_unit = 'min'
+                      when 'suprafata_recomandata_m2'
+                        assign spec_unit = 'm²'
+                      when 'debit_aer_m3h'
+                        assign spec_unit = 'm³/h'
+                    endcase
+                  -%}
+                  {% if mf.type == 'list.metaobject_reference' %}
+                    {%- if spec contains '.' -%}
+                      {%- comment -%} Shopify standard metaobject references - use label field {%- endcomment -%}
+                      {%- for metaobj_ref in mf.value -%}
+                        {%- assign metaobj = metaobj_ref | metaobject -%}
+                        {{ metaobj.label | default: metaobj.system.display_name }}
+                        {%- unless forloop.last -%}, {% endunless -%}
+                      {%- endfor -%}
+                    {%- else -%}
+                      {%- comment -%}
+                        Custom option metaobjects: `display` is the translated storefront label. The older list field
+                        named after the type (tip_produs: lustra_led) is only a fallback for entries without one.
+                      {%- endcomment -%}
+                      {%- assign legacy_field = mf_key | remove_last: '_' -%}
+                      {%- if mf_key == 'tip_produs_' -%}
+                        {%- assign legacy_field = 'lustra_led' -%}
+                      {%- endif -%}
+
+                      {% assign parsed = mf.value | parse_json %}
+                      {%- liquid
+                        comment
+                          Built as one string so no template whitespace lands before the commas.
+                          Kelvin values print in numeric order and light types warm → neutral → cool, whatever
+                          order the product's list was saved in; other types keep their saved order.
+                        endcomment
+                        assign spec_list = ''
+                        assign sort_mode = ''
+                        if spec_base == 'kelvin' or spec_base == 'tip_lumina'
+                          assign sort_mode = spec_base
+                        endif
+                        assign keyed_list = ''
+                        for entry in parsed
+                          assign entry_label = entry.display | append: '' | strip
+                          if entry_label == blank
+                            assign entry_label = entry[legacy_field] | join: ', ' | replace: '[', '' | replace: ']', '' | replace: '"', '' | strip
+                          endif
+                          if entry_label == blank
+                            continue
+                          endif
+                          if sort_mode != blank
+                            if sort_mode == 'kelvin'
+                              assign sort_key = entry_label | upcase | remove: 'K' | strip | plus: 0 | plus: 100000
+                            else
+                              assign light_rank = 4
+                              case entry.system.handle
+                                when 'calda'
+                                  assign light_rank = 1
+                                when 'neutra'
+                                  assign light_rank = 2
+                                when 'rece'
+                                  assign light_rank = 3
+                              endcase
+                              assign sort_key = light_rank | times: 1000 | plus: forloop.index | plus: 100000
+                            endif
+                            assign keyed_list = keyed_list | append: sort_key | append: '~' | append: entry_label | append: '^'
+                            continue
+                          endif
+                          if spec_list != blank
+                            assign spec_list = spec_list | append: ', '
+                          endif
+                          assign spec_list = spec_list | append: entry_label
+                        endfor
+                        if keyed_list != blank
+                          assign sorted_entries = keyed_list | split: '^' | sort
+                          for sorted_entry in sorted_entries
+                            assign entry_label = sorted_entry | split: '~' | last
+                            if spec_list != blank
+                              assign spec_list = spec_list | append: ', '
+                            endif
+                            assign spec_list = spec_list | append: entry_label
+                          endfor
+                        endif
+                        echo spec_list
+                      -%}
+                    {%- endif -%}
+                  {% elsif mf.type == 'boolean' %}
+                    {%- if mf.value == true -%}
+                      {{ 'products.metaobjects.specification_values.yes' | t }}
+                    {%- else -%}
+                      {{ 'products.metaobjects.specification_values.no' | t }}
+                    {%- endif -%}
+                  {% elsif mf.type == 'number_decimal' or mf.type == 'number_integer' %}
+                    {%- liquid
+                      comment
+                        One decimal, two for kg and litres (0.74 kg, 0.09 L). Only a trailing ".0" is dropped:
+                        a plain replace of '.0' would turn 10.05 into 105.
+                      endcomment
+                      assign num_precision = 1
+                      if spec_unit == 'kg' or spec_unit == 'L'
+                        assign num_precision = 2
+                      endif
+                      assign num_text = mf.value | round: num_precision | append: ''
+                      assign num_tail = num_text | slice: -2, 2
+                      if num_tail == '.0'
+                        assign num_text = num_text | remove_last: '.0'
+                      endif
+                    -%}
+                    {{ num_text }}{% if spec_unit != blank %} {{ spec_unit }}{% endif %}
+                  {% else %}
+                    {%- liquid
+                      assign spec_text = mf.value | join: ', ' | replace: '[', '' | replace: ']', '' | replace: '"', '' | strip
+                      comment
+                        Number lists (flux_de_lumina_lm_) and bare numbers in a free-text twin get the unit too.
+                      endcomment
+                      assign spec_number = spec_text | plus: 0 | append: ''
+                      assign show_unit = false
+                      if spec_unit != blank
+                        if mf.type contains 'number' or spec_number == spec_text
+                          assign show_unit = true
+                        endif
+                      endif
+                    -%}
+                    {{ spec_text }}{% if show_unit %} {{ spec_unit }}{% endif %}
+                  {% endif %}
+                </span>
+              </div>
+
+                          {%- assign counter = counter | plus: 1 -%}
+                      {% endif %}
+                  {%- endfor -%}
+                  {%- endcapture -%}
+                  {%- if counter > 0 -%}
+                    <div class="mb-16 w-100 md:w-50">
+                      <div class="alc-h3 alc-spec__group">{{ group_title }}</div>
+                      {{ group_rows }}
+                    </div>
+                  {%- endif -%}
+              {% endfor %}
+            {% endif %}
+          </div>
+        {% endif %}
+          </div>
+          <div class="accordion__gradient-overlay" aria-hidden="true"></div>
+        </div>
+        <button
+          type="button"
+          class="accordion__see-more-btn"
+          aria-expanded="false"
+        >
+          <span class="see-more-label">{{ 'products.facets.show_more' | t }}</span>
+          <span class="see-less-label hidden">{{ 'products.facets.show_less' | t }}</span>
+        </button>
+      </alc-collapsible-preview>
+    </details>
+  </div>
+              {% elsif block.type == 'collapsible_qa' %}
+                <!-- Questions and Answers block -->
+                <div class="accordion" {{ block.shopify_attributes }}>
+                  <details id="Details-{{ block.id }}-{{ section.id }}">
+                    <summary id="Summary-{{ block.id }}-{{ section.id }}">
+                      {% render 'icon-accordion', icon: block.settings.icon %}
+                      <span class="accordion__title inline-richtext h4">
+                        {{ block.settings.heading }}
+                      </span>
+                      {{- 'icon-caret.svg' | inline_asset_content -}}
+                    </summary>
+                    <div
+                      class="accordion__content rte"
+                      id="CollapsibleAccordion-{{ block.id }}-{{ section.id }}"
+                      role="region"
+                      aria-labelledby="Summary-{{ block.id }}-{{ section.id }}"
+                    >
+                      {% if product.metafields.custom.questions != blank %}
+                        <div class="space-y-6">
+                          {% for q in product.metafields.custom.questions.value %}
+                            <div class="bg-gray-50 rounded-lg p-6 md:p-6 p-4 border border-gray-200 hover:border-gray-300 transition-colors duration-200">
+                              <div class="question-header flex items-center gap-2 mb-3">
+                                <svg
+                                  class="w-6 h-6"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  viewBox="0 0 24 24"
+                                  aria-hidden="true"
+                                >
+                                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                                <p class="font-medium text-lg">{{ q.question }}</p>
+                              </div>
+
+                              <div class="asker-info text-sm text-gray-600 mb-4">
+                                {% if q.asker_name != blank %}
+                                  <span>{% render 'alc-i18n', key: 'asked_by' %} {{ q.asker_name }}</span>
+                                {% endif %}
+                              </div>
+
+                              <div class="bg-white rounded p-4 md:p-4 p-3 shadow-sm border border-gray-100">
+                                <div class="answer-header flex items-center gap-2 mb-2">
+                                  <svg
+                                    class="w-5 h-5"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    viewBox="0 0 24 24"
+                                    aria-hidden="true"
+                                  >
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                  </svg>
+                                  <span class="font-medium">{% render 'alc-i18n', key: 'answer' %}:</span>
+                                </div>
+
+                                <div class="answer-content ml-7">
+                                  <p>{{ q.answer }}</p>
+                                  {% if q.responder_name != blank %}
+                                    <p class="text-sm text-gray-600 mt-2">- {{ q.responder_name }}</p>
+                                  {% endif %}
+                                </div>
+                              </div>
+                            </div>
+                          {% endfor %}
+                        </div>
+
+                      {% else %}
+
+                        <p>{%- case request.locale.iso_code -%}{%- when 'ro' -%}Nu există încă întrebări pentru acest produs.{%- when 'bg' -%}Все още няма въпроси за този продукт.{%- when 'hu' -%}Ehhez a termékhez még nincsenek kérdések.{%- when 'pl' -%}Brak pytań dotyczących tego produktu.{%- when 'cs' -%}K tomuto produktu zatím nejsou žádné dotazy.{%- when 'sk' -%}K tomuto produktu zatiaľ nie sú žiadne otázky.{%- when 'el' -%}Δεν υπάρχουν ακόμη ερωτήσεις για αυτό το προϊόν.{%- when 'it' -%}Non ci sono ancora domande su questo prodotto.{%- when 'fr' -%}Aucune question pour ce produit pour le moment.{%- when 'hr' -%}Za ovaj proizvod još nema pitanja.{%- when 'de' -%}Zu diesem Produkt gibt es noch keine Fragen.{%- else -%}No questions about this product yet.{%- endcase -%}</p>
+                      {% endif %}
+                    </div>
+                  </details>
+                </div>
+              {% else %}
+                <div class="vitals-reviews-block">
+                  {{ block | block_tag }}
+                </div>
+              {% endif %}
+            {%- endfor -%}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "ALC Collapsible",
+  "tag": "section",
+  "class": "section",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "caption",
+      "label": "t:sections.collapsible_content.settings.caption.label"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "t:sections.collapsible_content.settings.heading.label",
+      "default": "t:sections.collapsible_content.settings.heading.default"
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "options": [
+        {
+          "value": "h2",
+          "label": "t:sections.all.heading_size.options__1.label"
+        },
+        {
+          "value": "h1",
+          "label": "t:sections.all.heading_size.options__2.label"
+        },
+        {
+          "value": "h0",
+          "label": "t:sections.all.heading_size.options__3.label"
+        },
+        {
+          "value": "hxl",
+          "label": "t:sections.all.heading_size.options__4.label"
+        },
+        {
+          "value": "hxxl",
+          "label": "t:sections.all.heading_size.options__5.label"
+        }
+      ],
+      "default": "h1",
+      "label": "t:sections.all.heading_size.label"
+    },
+    {
+      "type": "select",
+      "id": "heading_alignment",
+      "label": "t:sections.collapsible_content.settings.heading_alignment.label",
+      "options": [
+        {
+          "value": "left",
+          "label": "t:sections.collapsible_content.settings.heading_alignment.options__1.label"
+        },
+        {
+          "value": "center",
+          "label": "t:sections.collapsible_content.settings.heading_alignment.options__2.label"
+        },
+        {
+          "value": "right",
+          "label": "t:sections.collapsible_content.settings.heading_alignment.options__3.label"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "t:sections.collapsible_content.settings.layout.label",
+      "options": [
+        {
+          "value": "none",
+          "label": "t:sections.collapsible_content.settings.layout.options__1.label"
+        },
+        {
+          "value": "row",
+          "label": "t:sections.collapsible_content.settings.layout.options__2.label"
+        },
+        {
+          "value": "section",
+          "label": "t:sections.collapsible_content.settings.layout.options__3.label"
+        }
+      ],
+      "default": "none"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:sections.all.colors.label",
+      "default": "scheme-1"
+    },
+    {
+      "type": "color_scheme",
+      "id": "container_color_scheme",
+      "label": "t:sections.collapsible_content.settings.container_color_scheme.label",
+      "info": "t:sections.collapsible_content.settings.container_color_scheme.info",
+      "default": "scheme-2"
+    },
+    {
+      "type": "checkbox",
+      "id": "open_first_collapsible_row",
+      "default": false,
+      "label": "t:sections.collapsible_content.settings.open_first_collapsible_row.label"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.collapsible_content.settings.header.content"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:sections.collapsible_content.settings.image.label"
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "options": [
+        {
+          "value": "adapt",
+          "label": "t:sections.collapsible_content.settings.image_ratio.options__1.label"
+        },
+        {
+          "value": "small",
+          "label": "t:sections.collapsible_content.settings.image_ratio.options__2.label"
+        },
+        {
+          "value": "large",
+          "label": "t:sections.collapsible_content.settings.image_ratio.options__3.label"
+        }
+      ],
+      "default": "adapt",
+      "label": "t:sections.collapsible_content.settings.image_ratio.label"
+    },
+    {
+      "type": "select",
+      "id": "desktop_layout",
+      "options": [
+        {
+          "value": "image_first",
+          "label": "t:sections.collapsible_content.settings.desktop_layout.options__1.label"
+        },
+        {
+          "value": "image_second",
+          "label": "t:sections.collapsible_content.settings.desktop_layout.options__2.label"
+        }
+      ],
+      "default": "image_second",
+      "label": "t:sections.collapsible_content.settings.desktop_layout.label",
+      "info": "t:sections.collapsible_content.settings.desktop_layout.info"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.all.padding.section_padding_heading"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.all.padding.padding_top",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.all.padding.padding_bottom",
+      "default": 36
+    }
+  ],
+  "blocks": [
+    {
+      "type": "collapsible_metafields",
+      "name": "Metafields Specifications",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Section Heading",
+          "default": "Specificatii cheie"
+        },
+        {
+          "type": "select",
+          "id": "icon",
+          "options": [
+            {
+              "value": "none",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__1.label"
+            },
+            {
+              "value": "apple",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__2.label"
+            },
+            {
+              "value": "banana",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__3.label"
+            },
+            {
+              "value": "bottle",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__4.label"
+            },
+            {
+              "value": "box",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__5.label"
+            },
+            {
+              "value": "carrot",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__6.label"
+            },
+            {
+              "value": "chat_bubble",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__7.label"
+            },
+            {
+              "value": "check_mark",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__8.label"
+            },
+            {
+              "value": "clipboard",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__9.label"
+            },
+            {
+              "value": "dairy",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__10.label"
+            },
+            {
+              "value": "dairy_free",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__11.label"
+            },
+            {
+              "value": "dryer",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__12.label"
+            },
+            {
+              "value": "eye",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__13.label"
+            },
+            {
+              "value": "fire",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__14.label"
+            },
+            {
+              "value": "gluten_free",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__15.label"
+            },
+            {
+              "value": "heart",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__16.label"
+            },
+            {
+              "value": "iron",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__17.label"
+            },
+            {
+              "value": "leaf",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__18.label"
+            },
+            {
+              "value": "leather",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__19.label"
+            },
+            {
+              "value": "lightning_bolt",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__20.label"
+            },
+            {
+              "value": "lipstick",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__21.label"
+            },
+            {
+              "value": "lock",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__22.label"
+            },
+            {
+              "value": "map_pin",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__23.label"
+            },
+            {
+              "value": "nut_free",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__24.label"
+            },
+            {
+              "value": "pants",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__25.label"
+            },
+            {
+              "value": "paw_print",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__26.label"
+            },
+            {
+              "value": "pepper",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__27.label"
+            },
+            {
+              "value": "perfume",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__28.label"
+            },
+            {
+              "value": "plane",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__29.label"
+            },
+            {
+              "value": "plant",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__30.label"
+            },
+            {
+              "value": "price_tag",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__31.label"
+            },
+            {
+              "value": "question_mark",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__32.label"
+            },
+            {
+              "value": "recycle",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__33.label"
+            },
+            {
+              "value": "return",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__34.label"
+            },
+            {
+              "value": "ruler",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__35.label"
+            },
+            {
+              "value": "serving_dish",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__36.label"
+            },
+            {
+              "value": "shirt",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__37.label"
+            },
+            {
+              "value": "shoe",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__38.label"
+            },
+            {
+              "value": "silhouette",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__39.label"
+            },
+            {
+              "value": "snowflake",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__40.label"
+            },
+            {
+              "value": "star",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__41.label"
+            },
+            {
+              "value": "stopwatch",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__42.label"
+            },
+            {
+              "value": "truck",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__43.label"
+            },
+            {
+              "value": "washing",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__44.label"
+            }
+          ],
+          "default": "check_mark",
+          "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.label"
+        }
+      ]
+    },
+    {
+      "type": "collapsible_row",
+      "name": "t:sections.collapsible_content.blocks.collapsible_row.name",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "default": "t:sections.collapsible_content.blocks.collapsible_row.settings.heading.default",
+          "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.heading.label",
+          "info": "t:sections.collapsible_content.blocks.collapsible_row.settings.heading.info"
+        },
+        {
+          "type": "select",
+          "id": "icon",
+          "options": [
+            {
+              "value": "none",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__1.label"
+            },
+            {
+              "value": "apple",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__2.label"
+            },
+            {
+              "value": "banana",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__3.label"
+            },
+            {
+              "value": "bottle",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__4.label"
+            },
+            {
+              "value": "box",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__5.label"
+            },
+            {
+              "value": "carrot",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__6.label"
+            },
+            {
+              "value": "chat_bubble",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__7.label"
+            },
+            {
+              "value": "check_mark",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__8.label"
+            },
+            {
+              "value": "clipboard",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__9.label"
+            },
+            {
+              "value": "dairy",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__10.label"
+            },
+            {
+              "value": "dairy_free",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__11.label"
+            },
+            {
+              "value": "dryer",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__12.label"
+            },
+            {
+              "value": "eye",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__13.label"
+            },
+            {
+              "value": "fire",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__14.label"
+            },
+            {
+              "value": "gluten_free",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__15.label"
+            },
+            {
+              "value": "heart",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__16.label"
+            },
+            {
+              "value": "iron",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__17.label"
+            },
+            {
+              "value": "leaf",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__18.label"
+            },
+            {
+              "value": "leather",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__19.label"
+            },
+            {
+              "value": "lightning_bolt",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__20.label"
+            },
+            {
+              "value": "lipstick",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__21.label"
+            },
+            {
+              "value": "lock",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__22.label"
+            },
+            {
+              "value": "map_pin",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__23.label"
+            },
+            {
+              "value": "nut_free",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__24.label"
+            },
+            {
+              "value": "pants",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__25.label"
+            },
+            {
+              "value": "paw_print",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__26.label"
+            },
+            {
+              "value": "pepper",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__27.label"
+            },
+            {
+              "value": "perfume",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__28.label"
+            },
+            {
+              "value": "plane",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__29.label"
+            },
+            {
+              "value": "plant",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__30.label"
+            },
+            {
+              "value": "price_tag",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__31.label"
+            },
+            {
+              "value": "question_mark",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__32.label"
+            },
+            {
+              "value": "recycle",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__33.label"
+            },
+            {
+              "value": "return",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__34.label"
+            },
+            {
+              "value": "ruler",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__35.label"
+            },
+            {
+              "value": "serving_dish",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__36.label"
+            },
+            {
+              "value": "shirt",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__37.label"
+            },
+            {
+              "value": "shoe",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__38.label"
+            },
+            {
+              "value": "silhouette",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__39.label"
+            },
+            {
+              "value": "snowflake",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__40.label"
+            },
+            {
+              "value": "star",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__41.label"
+            },
+            {
+              "value": "stopwatch",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__42.label"
+            },
+            {
+              "value": "truck",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__43.label"
+            },
+            {
+              "value": "washing",
+              "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.options__44.label"
+            }
+          ],
+          "default": "check_mark",
+          "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.icon.label"
+        },
+        {
+          "type": "liquid",
+          "id": "row_content",
+          "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.row_content.label"
+        },
+        {
+          "type": "liquid",
+          "id": "row_liquid",
+          "label": "Liquid"
+        },
+        {
+          "type": "page",
+          "id": "page",
+          "label": "t:sections.collapsible_content.blocks.collapsible_row.settings.page.label"
+        }
+      ]
+    },
+    {
+      "type": "collapsible_qa",
+      "name": "Q&A Section",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Section Heading",
+          "default": "Questions & Answers"
+        },
+        {
+          "type": "select",
+          "id": "icon",
+          "options": [
+            {
+              "value": "chat_bubble",
+              "label": "Chat Bubble"
+            },
+            {
+              "value": "question_mark",
+              "label": "Question Mark"
+            }
+          ],
+          "default": "chat_bubble",
+          "label": "Icon"
+        }
+      ]
+    },
+    {
+      "type": "vitals_reviews",
+      "name": "Vitals Reviews"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.collapsible_content.presets.name",
+      "blocks": [
+        {
+          "type": "collapsible_row"
+        },
+        {
+          "type": "collapsible_row"
+        },
+        {
+          "type": "collapsible_row"
+        },
+        {
+          "type": "collapsible_row"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

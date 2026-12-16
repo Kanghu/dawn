@@ -1,0 +1,597 @@
+{% comment %}
+  Homepage Black Friday banner, in place of the campaign spotlight (sections/alc-campaign-spotlight):
+  the Black Friday page's hero (sections/alc-black-friday) on one rounded black-marble stage,
+  then its hottest deals as poster cards in a sideways row, with links to the running offer.
+
+  - Hero: "Starts today / BLACK FRIDAY" (the line above the title follows the start date),
+    "up to -X%" computed from the products shown, "From 23 October", the countdown while the
+    start is ahead (assets/alc-black-friday.js), the button to the campaign collection (each
+    market's own address) and the stock note. The ads' living room at the edges (desktop) or
+    underneath (phones).
+  - The Black Friday days themselves (theme settings "Black Friday peak", snippets/alc-bf-peak):
+    a red glow, a gold seal with the day's date, "Today is / Last days of / Last chance:"
+    above the title (the last day's title from the settings), a countdown to the last day and
+    no "From 23 October". The gold band runs above the header (sections/alc-bf-band).
+  - Deals: the editor's list (the page's "hottest deals"), else the collection's deepest
+    in-stock deals of the collection and the menu's categories, biggest discount first,
+    picked as on the page, as
+    snippets/alc-bf-poster cards, ending in a tile to all the deals.
+  - Keeps the matched-deals A/B test's visitor groups going (see the note at the end).
+
+  Built for phones first: two font files (Montserrat 900 and 800; the small lines use the
+  body font), the wide-screen photos only load on wide screens, the posters load lazily, and
+  the copy with its button fits the first screen.
+
+  Styles: assets/alc-black-friday.css (the page's tokens, type and posters) and
+  assets/alc-bf-spotlight.css (this layout). Texts have built-in translations for every
+  storefront language.
+{% endcomment %}
+{%- liquid
+  assign campaign = section.settings.collection
+  assign display_font = section.settings.display_font
+  assign font_bold = display_font | font_modify: 'weight', '800'
+
+  assign lang = request.locale.iso_code | downcase | slice: 0, 2
+  case lang
+    when 'en'
+      assign w = 'Coming soon|Starts today|It’s on|Up to|From {date}|Discover the deals|*While stocks last.|Popular products|You save|Previous|Next|All Black Friday deals|Starts in|day|days|hours|min|sec'
+      assign mw = 'January|February|March|April|May|June|July|August|September|October|November|December'
+      assign date_pat = 'd m'
+    when 'hu'
+      assign w = 'Hamarosan|Ma kezdődik a|Elkezdődött a|Akár|{date}|Fedezze fel az ajánlatokat|*A készlet erejéig.|Népszerű termékek|Megtakarítás:|Előző|Következő|Összes Black Friday ajánlat|Kezdésig|nap|nap|óra|perc|mp'
+      assign mw = 'január|február|március|április|május|június|július|augusztus|szeptember|október|november|december'
+      assign date_pat = 'hu'
+    when 'pl'
+      assign w = 'Już wkrótce|Dziś startuje|Trwa|Do|Od {date}|Odkryj oferty|*Do wyczerpania zapasów.|Popularne produkty|Oszczędzasz|Wstecz|Dalej|Wszystkie oferty Black Friday|Start za|dzień|dni|godz.|min|sek'
+      assign mw = 'stycznia|lutego|marca|kwietnia|maja|czerwca|lipca|sierpnia|września|października|listopada|grudnia'
+      assign date_pat = 'd m'
+    when 'el'
+      assign w = 'Έρχεται η|Ξεκινά σήμερα η|Ξεκίνησε η|Έως|Από {date}|Δείτε τις προσφορές|*Έως εξαντλήσεως των αποθεμάτων.|Δημοφιλή προϊόντα|Κερδίζετε|Προηγούμενα|Επόμενα|Όλες οι προσφορές Black Friday|Ξεκινά σε|ημέρα|ημέρες|ώρες|λεπτά|δευτ.'
+      assign mw = 'Ιανουαρίου|Φεβρουαρίου|Μαρτίου|Απριλίου|Μαΐου|Ιουνίου|Ιουλίου|Αυγούστου|Σεπτεμβρίου|Οκτωβρίου|Νοεμβρίου|Δεκεμβρίου'
+      assign date_pat = 'd m'
+    when 'bg'
+      assign w = 'Очаквайте|Днес започва|Започна|До|От {date}|Разгледайте офертите|*До изчерпване на количествата.|Популярни продукти|Спестявате|Назад|Напред|Всички оферти за Black Friday|Започва след|ден|дни|часа|мин|сек'
+      assign mw = 'януари|февруари|март|април|май|юни|юли|август|септември|октомври|ноември|декември'
+      assign date_pat = 'd m'
+    when 'it'
+      assign w = 'Sta arrivando il|Inizia oggi il|È iniziato il|Fino al|Dal {date}|Scopri le offerte|*Fino a esaurimento scorte.|Prodotti popolari|Risparmi|Precedenti|Successivi|Tutte le offerte Black Friday|Inizia tra|giorno|giorni|ore|min|sec'
+      assign mw = 'gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre'
+      assign date_pat = 'd m'
+    when 'fr'
+      assign w = 'Bientôt le|Aujourd’hui commence le|C’est parti pour le|Jusqu’à|Dès le {date}|Découvrir les offres|*Dans la limite des stocks disponibles.|Produits populaires|Vous économisez|Précédent|Suivant|Toutes les offres Black Friday|Début dans|jour|jours|h|min|s'
+      assign mw = 'janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre'
+      assign date_pat = 'd m'
+    when 'cs'
+      assign w = 'Již brzy|Dnes začíná|Právě probíhá|Až|Od {date}|Objevte nabídky|*Do vyprodání zásob.|Oblíbené produkty|Ušetříte|Předchozí|Další|Všechny nabídky Black Friday|Začíná za|den|dní|hod|min|s'
+      assign mw = 'ledna|února|března|dubna|května|června|července|srpna|září|října|listopadu|prosince'
+      assign date_pat = 'd. m'
+    when 'sk'
+      assign w = 'Už čoskoro|Dnes začína|Práve prebieha|Až|Od {date}|Objavte ponuky|*Do vypredania zásob.|Obľúbené produkty|Ušetríte|Predchádzajúce|Ďalšie|Všetky ponuky Black Friday|Začína o|deň|dní|hod|min|s'
+      assign mw = 'januára|februára|marca|apríla|mája|júna|júla|augusta|septembra|októbra|novembra|decembra'
+      assign date_pat = 'd. m'
+    when 'hr'
+      assign w = 'Uskoro|Danas počinje|U tijeku je|Do|Od {date}|Otkrijte ponude|*Do isteka zaliha.|Popularni proizvodi|Uštedite|Prethodno|Sljedeće|Sve Black Friday ponude|Počinje za|dan|dana|sati|min|sek'
+      assign mw = 'siječnja|veljače|ožujka|travnja|svibnja|lipnja|srpnja|kolovoza|rujna|listopada|studenoga|prosinca'
+      assign date_pat = 'd. m'
+    when 'de'
+      assign w = 'Demnächst|Heute startet der|Jetzt läuft der|Bis zu|Ab {date}|Angebote entdecken|*Solange der Vorrat reicht.|Beliebte Produkte|Sie sparen|Zurück|Weiter|Alle Black-Friday-Angebote|Start in|Tag|Tage|Std.|Min.|Sek.'
+      assign mw = 'Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember'
+      assign date_pat = 'd. m'
+    when 'nl'
+      assign w = 'Binnenkort|Vandaag begint|Nu bezig:|Tot|Vanaf {date}|Ontdek de aanbiedingen|*Zolang de voorraad strekt.|Populaire producten|U bespaart|Vorige|Volgende|Alle Black Friday-aanbiedingen|Begint over|dag|dagen|uur|min|sec'
+      assign mw = 'januari|februari|maart|april|mei|juni|juli|augustus|september|oktober|november|december'
+      assign date_pat = 'd m'
+    else
+      assign w = 'În curând|Azi a început|A început|Până la|Din {date}|Descoperă ofertele|*În limita stocului disponibil.|Produse populare|Economisești|Înapoi|Înainte|Toate ofertele Black Friday|Începe în|zi|zile|ore|min|sec'
+      assign mw = 'ianuarie|februarie|martie|aprilie|mai|iunie|iulie|august|septembrie|octombrie|noiembrie|decembrie'
+      assign date_pat = 'd m'
+  endcase
+  assign t = w | split: '|'
+  assign months = mw | split: '|'
+  assign date_token = '{' | append: 'date' | append: '}'
+
+  comment
+    The line above the title, as on the page: soon / starts today / running.
+  endcomment
+  assign start_date = section.settings.start_date | strip
+  assign today_str = 'now' | date: '%Y-%m-%d'
+  assign state = 'live'
+  if start_date != blank
+    if today_str < start_date
+      assign state = 'soon'
+    elsif today_str == start_date
+      assign state = 'today'
+    endif
+  endif
+  case state
+    when 'soon'
+      assign kicker = t[0]
+    when 'today'
+      assign kicker = t[1]
+    else
+      assign kicker = t[2]
+  endcase
+  assign kicker_off = kicker
+
+  comment
+    The Black Friday days, as on the page (snippets/alc-bf-peak).
+  endcomment
+  capture peak
+    render 'alc-bf-peak', get: 'phase'
+  endcapture
+  assign peak = peak | strip
+  capture peak_w
+    render 'alc-bf-peak', get: 'words'
+  endcapture
+  assign pw = peak_w | strip | split: '|'
+  assign peak_start = settings.bf_peak_start | strip
+  assign peak_end = settings.bf_peak_end | strip
+  assign peak_ahead = false
+  if peak_start != blank and peak_end != blank and today_str <= peak_end
+    assign peak_ahead = true
+  endif
+  assign title_1 = section.settings.title_1
+  assign title_2 = section.settings.title_2
+  assign last_words = settings.bf_peak_last_title | strip | split: ' '
+  assign last_1 = last_words.first | default: title_1
+  assign last_2 = last_words | slice: 1, 9 | join: ' ' | default: title_2
+  case peak
+    when 'day'
+      assign kicker = pw[0]
+    when 'mid'
+      assign kicker = pw[1]
+    when 'last'
+      assign kicker = pw[2]
+      assign title_1 = last_1
+      assign title_2 = last_2
+  endcase
+
+  comment
+    "From 23 October" in the page language (Hungarian: "október 23-tól").
+  endcomment
+  assign since_text = ''
+  if start_date != blank
+    assign s_day = start_date | date: '%-d' | plus: 0
+    assign s_month = start_date | date: '%-m' | plus: 0 | minus: 1
+    assign s_month_name = months[s_month]
+    case date_pat
+      when 'hu'
+        assign last_digit = s_day | modulo: 10
+        if last_digit == 0
+          assign tens = s_day | divided_by: 10
+          if tens == 1
+            assign sfx = 'től'
+          else
+            assign sfx = 'tól'
+          endif
+        elsif last_digit == 3 or last_digit == 6 or last_digit == 8
+          assign sfx = 'tól'
+        else
+          assign sfx = 'től'
+        endif
+        assign s_date = s_month_name | append: ' ' | append: s_day | append: '-' | append: sfx
+      when 'd. m'
+        assign s_date = s_day | append: '. ' | append: s_month_name
+      else
+        assign s_date = s_day | append: ' ' | append: s_month_name
+    endcase
+    assign since_text = t[4] | replace: date_token, s_date
+  endif
+
+  comment
+    Countdown to the start while it is ahead, and to the last of the Black Friday days during
+    them; the script hides it otherwise.
+  endcomment
+  assign show_clock = false
+  assign clock_end = ''
+  if peak != blank
+    assign clock_end = peak_end
+  endif
+  if state == 'soon' or peak != blank
+    assign show_clock = true
+    assign now_s = 'now' | date: '%s' | plus: 0
+    if state == 'soon'
+      assign target_s = start_date | append: ' 00:00:00 +0300' | date: '%s' | plus: 0
+    else
+      assign target_s = peak_end | append: ' 23:59:59 +0200' | date: '%s' | plus: 0
+    endif
+    assign left_s = target_s | minus: now_s | at_least: 0
+    assign c_d = left_s | divided_by: 86400
+    assign c_rest = left_s | modulo: 86400
+    assign c_h = c_rest | divided_by: 3600 | plus: 100 | append: '' | slice: 1, 2
+    assign c_rest = c_rest | modulo: 3600
+    assign c_m = c_rest | divided_by: 60 | plus: 100 | append: '' | slice: 1, 2
+    assign c_s = c_rest | modulo: 60 | plus: 100 | append: '' | slice: 1, 2
+  endif
+
+  assign cta_label = section.settings.cta_label | default: t[5]
+  assign link = section.settings.cta_link
+  if link == blank and campaign != blank
+    assign link = campaign.url
+  endif
+-%}
+
+{%- liquid
+  comment
+    The products: the editor's list (in stock only), else picked as on the Black Friday page
+    (sections/alc-black-friday) so both lead with the same ones (the page then keeps whole
+    rows of three): the in-stock deals of the collection (up to 250) and of the first 50
+    products of every category of the menu, each product once, biggest discount first,
+    one per model family. The Black Friday prices sit on the category products, so the
+    campaign collection alone can come up empty.
+  endcomment
+  assign no_products = '' | split: ','
+  assign picked_count = section.settings.products.size | default: 0
+  assign posters = no_products
+  if picked_count > 0
+    comment
+      Only products in stock that still have a discount. The list can hold spares: only the
+      first products_count are shown, so a poster that sells out or loses its discount is
+      replaced by the next one and the grid stays full.
+    endcomment
+    for picked in section.settings.products
+      if posters.size >= section.settings.products_count
+        break
+      endif
+      if picked.available and picked.compare_at_price > picked.price
+        assign found = section.settings.products | where: 'id', picked.id
+        assign posters = posters | concat: found
+      endif
+    endfor
+  endif
+-%}
+{%- if picked_count == 0 and campaign != blank -%}
+{%- paginate campaign.products by 250 -%}
+{%- liquid
+  comment
+    The categories, as on the page: every second-level collection of the menu, a
+    first-level item without children counting itself, campaign collections skipped.
+  endcomment
+  assign cat_handles = ''
+  assign cat_seen = ','
+  assign menu = linklists[section.settings.menu]
+  for top in menu.links
+    if top.object.metafields.custom.is_campaign
+      continue
+    endif
+    assign level_two = top.links
+    if level_two.size == 0
+      assign level_two = menu.links | where: 'handle', top.handle
+    endif
+    for link in level_two
+      if link.type != 'collection_link' or link.object == blank
+        continue
+      endif
+      if link.object.metafields.custom.is_campaign
+        continue
+      endif
+      assign handle_token = ',' | append: link.object.handle | append: ','
+      if cat_seen contains handle_token
+        continue
+      endif
+      assign cat_seen = cat_seen | append: link.object.handle | append: ','
+      assign cat_handles = cat_handles | append: link.object.handle | append: ','
+    endfor
+  endfor
+  assign cat_handles = cat_handles | split: ','
+
+  comment
+    Keys: "<100 - discount><order>~<category handle, empty for the collection>~<id>".
+  endcomment
+  assign keys = ''
+  assign pool_seen = ','
+  assign pool_n = 0
+  for p in campaign.products
+    if p.available and p.compare_at_price > p.price
+      assign pool_seen = pool_seen | append: p.id | append: ','
+      assign pct = p.compare_at_price | minus: p.price | times: 100.0 | divided_by: p.compare_at_price | round
+      assign inv = 100 | minus: pct | plus: 1000 | append: '' | slice: 1, 3
+      assign pool_n = pool_n | plus: 1
+      assign ord = pool_n | plus: 100000 | append: '' | slice: 1, 5
+      assign keys = keys | append: inv | append: ord | append: '~~' | append: p.id | append: ','
+    endif
+  endfor
+  for cat_handle in cat_handles
+    assign cat = collections[cat_handle]
+    if cat == blank
+      continue
+    endif
+    for p in cat.products
+      assign id_token = ',' | append: p.id | append: ','
+      if pool_seen contains id_token
+        continue
+      endif
+      if p.available and p.compare_at_price > p.price
+        assign pool_seen = pool_seen | append: p.id | append: ','
+        assign pct = p.compare_at_price | minus: p.price | times: 100.0 | divided_by: p.compare_at_price | round
+        assign inv = 100 | minus: pct | plus: 1000 | append: '' | slice: 1, 3
+        assign pool_n = pool_n | plus: 1
+        assign ord = pool_n | plus: 100000 | append: '' | slice: 1, 5
+        assign keys = keys | append: inv | append: ord | append: '~' | append: cat_handle | append: '~' | append: p.id | append: ','
+      endif
+    endfor
+  endfor
+  assign keys = keys | split: ',' | sort
+
+  assign families = ','
+  for key in keys
+    if posters.size >= section.settings.products_count
+      break
+    endif
+    assign key_parts = key | split: '~'
+    assign wanted_id = key_parts | last | plus: 0
+    if key_parts[1] == blank
+      assign found = campaign.products | where: 'id', wanted_id
+    else
+      assign found = collections[key_parts[1]].products | where: 'id', wanted_id
+    endif
+    if found.size == 0
+      continue
+    endif
+    assign family = wanted_id
+    assign words = found.first.title | replace: ',', ' ' | replace: '-', ' ' | split: ' '
+    for word in words
+      if word.size < 3 or word == 'LED' or word == 'RGB' or word == 'USB' or word == 'CCT'
+        continue
+      endif
+      assign word_up = word | upcase
+      assign word_down = word | downcase
+      assign letters = word | remove: '0' | remove: '1' | remove: '2' | remove: '3' | remove: '4' | remove: '5' | remove: '6' | remove: '7' | remove: '8' | remove: '9'
+      if word_up == word and word_down != word and letters == word
+        assign family = word
+        break
+      endif
+    endfor
+    assign family_token = ',' | append: family | append: ','
+    if families contains family_token
+      continue
+    endif
+    assign families = families | append: family | append: ','
+    assign posters = posters | concat: found
+  endfor
+-%}
+{%- endpaginate -%}
+{%- endif -%}
+
+{%- liquid
+  comment
+    "Up to X%": the campaign's figure from the editor, else the deepest discount shown here.
+  endcomment
+  assign max_pct = 0
+  for p in posters
+    if p.compare_at_price > p.price
+      assign p_pct = p.compare_at_price | minus: p.price | times: 100.0 | divided_by: p.compare_at_price | round
+      if p_pct > max_pct
+        assign max_pct = p_pct
+      endif
+    endif
+  endfor
+  if section.settings.up_to > 0
+    assign max_pct = section.settings.up_to | round
+  endif
+
+  comment
+    Price levels for the matched-deals test (see the end): the 10th and 65th percentile of
+    the products shown, zero-padded so the text sort orders them as numbers.
+  endcomment
+  assign low_price = 0
+  assign high_price = 0
+  if posters.size > 0
+    assign price_keys = ''
+    for p in posters
+      assign price_keys = p.price | plus: 10000000000 | append: ',' | prepend: price_keys
+    endfor
+    assign price_keys = price_keys | split: ',' | sort
+    assign mid = price_keys.size | divided_by: 10
+    assign low_price = price_keys[mid] | minus: 10000000000
+    assign mid = price_keys.size | times: 65 | divided_by: 100
+    assign high_price = price_keys[mid] | minus: 10000000000
+  endif
+
+  assign deals_words = t[7] | split: ' '
+  assign deals_last = deals_words | last
+  assign deals_lead = t[7] | remove_last: deals_last | strip
+-%}
+
+{%- if link == blank and posters.size == 0 -%}
+  {%- if request.design_mode -%}
+    <div class="page-width" style="padding: 24px 0;">Black Friday spotlight: pick the campaign collection or products.</div>
+  {%- endif -%}
+{%- else -%}
+<link rel="preload" href="{{ display_font | font_url }}" as="font" type="font/woff2" crossorigin>
+{{ 'alc-black-friday.css' | asset_url | stylesheet_tag }}
+{{ 'alc-bf-spotlight.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'alc-black-friday.js' | asset_url }}" defer="defer"></script>
+<script src="{{ 'product-form.js' | asset_url }}" defer="defer"></script>
+<style>
+  {{ display_font | font_face: font_display: 'swap' }}
+  {%- if font_bold %}{{ font_bold | font_face: font_display: 'swap' }}{% endif %}
+  .alc-bfh-{{ section.id }} {
+    --alc-bf-display: {{ display_font.family }}, 'Arial Black', 'Helvetica Neue', Arial, sans-serif;
+    --alc-bf-foil-img: url({{ 'alc-bf-foil.jpg' | asset_img_url: '320x' }});
+    --alc-bf-marble-img: url({{ 'alc-bf-marble.jpg' | asset_img_url: '1300x' }});
+    --alc-bf-marble-img-sm: url({{ 'alc-bf-marble.jpg' | asset_img_url: '900x' }});
+    --alc-bf-room-l: url({{ 'alc-bf-room-left.jpg' | asset_img_url: '495x' }});
+    --alc-bf-room-r: url({{ 'alc-bf-room-right.jpg' | asset_img_url: '495x' }});
+    --alc-bf-room-m: url({{ 'alc-bf-room-mobile.jpg' | asset_img_url: '720x' }});
+    --alc-bfh-pt: {{ section.settings.padding_top }}px;
+    --alc-bfh-pb: {{ section.settings.padding_bottom }}px;
+  }
+</style>
+
+<div class="alc-bfh-wrap alc-bfh-{{ section.id }}">
+  <div
+    class="alc-of alc-bf alc-bfh"
+    data-state="{{ state }}"
+    {%- if peak_ahead %} data-bf-peak data-peak-start="{{ peak_start }}" data-peak-end="{{ peak_end }}"{% endif -%}
+    {%- if peak != blank %} data-peak="{{ peak }}"{% endif -%}
+  >
+    {%- if peak_ahead -%}
+      <script src="{{ 'alc-bf-peak.js' | asset_url }}" defer="defer"></script>
+    {%- endif -%}
+    <div class="alc-bfh__hero">
+      <div class="alc-bfh__scene" aria-hidden="true">
+        <span class="alc-bfh__room alc-bfh__room--l"></span>
+        <span class="alc-bfh__room alc-bfh__room--r"></span>
+        <span class="alc-bfh__room alc-bfh__room--m"></span>
+        <span class="alc-bfh__lights"></span>
+        {%- if peak_ahead %}<span class="alc-bf__embers"></span>{% endif -%}
+      </div>
+
+      <div class="alc-bfh__copy">
+        <p class="alc-bf__brand alc-bf__rise"><span>Alessandro Design</span></p>
+        <h2 class="alc-bf__title">
+          {%- if peak_ahead -%}
+            {%- assign seal_title = title_1 | append: ' ' | append: title_2 -%}
+            {%- render 'alc-bf-peak', get: 'seal', title: seal_title, pct: max_pct -%}
+          {%- endif -%}
+          <span
+            class="alc-bf__kicker alc-bf__rise"
+            data-kicker
+            data-today="{{ t[1] | escape }}"
+            data-live="{{ t[2] | escape }}"
+            {%- if peak_ahead %}
+              data-peak-text-day="{{ pw[0] | escape }}" data-peak-text-mid="{{ pw[1] | escape }}" data-peak-text-last="{{ pw[2] | escape }}" data-peak-text-off="{{ kicker_off | escape }}"
+            {%- endif -%}
+          >{{ kicker }}</span>
+          <span
+            class="alc-bf__t1 alc-bf__rise"
+            {%- if peak_ahead %} data-peak-text-day="{{ section.settings.title_1 | escape }}" data-peak-text-mid="{{ section.settings.title_1 | escape }}" data-peak-text-last="{{ last_1 | escape }}" data-peak-text-off="{{ section.settings.title_1 | escape }}"{% endif -%}
+          >{{ title_1 | escape }}</span>
+          <span class="alc-bf__t2 alc-bf__rise"><span
+            class="alc-bf__t2-text"
+            {%- if peak_ahead %} data-peak-text-day="{{ section.settings.title_2 | escape }}" data-peak-text-mid="{{ section.settings.title_2 | escape }}" data-peak-text-last="{{ last_2 | escape }}" data-peak-text-off="{{ section.settings.title_2 | escape }}"{% endif -%}
+          >{{ title_2 | escape }}</span></span>
+        </h2>
+
+        {%- if max_pct > 0 -%}
+          <p class="alc-bf__upto alc-bf__rise">
+            <span class="alc-bf__upto-pre">{{ t[3] }}</span>
+            <span class="alc-bf__upto-pct">-{{ max_pct }}%</span>
+          </p>
+        {%- endif -%}
+
+        {%- if since_text != blank -%}
+          <p class="alc-bf__since alc-bf__rise"><span>{{ since_text }}</span></p>
+        {%- endif -%}
+
+        {%- if start_date != blank -%}
+          <alc-bf-countdown
+            class="alc-bf__clock alc-bf__rise"
+            data-start="{{ start_date | escape }}"
+            data-end="{{ clock_end }}"
+            data-label-start="{{ t[12] | escape }}"
+            data-label-end="{{ pw[3] | escape }}"
+            data-day="{{ t[13] | escape }}"
+            data-days="{{ t[14] | escape }}"
+            {% unless show_clock %}hidden{% endunless %}
+          >
+            <span class="alc-bf__clock-label" data-label>{% if state == 'soon' %}{{ t[12] }}{% else %}{{ pw[3] }}{% endif %}</span>
+            <span class="alc-bf__clock-units" role="timer" aria-live="off">
+              <span class="alc-bf__unit" data-d-unit{% if c_d == 0 %} hidden{% endif %}><b data-d>{{ c_d | default: 0 }}</b><small data-d-label>{% if c_d == 1 %}{{ t[13] }}{% else %}{{ t[14] }}{% endif %}</small></span>
+              <span class="alc-bf__unit"><b data-h>{{ c_h | default: '00' }}</b><small>{{ t[15] }}</small></span>
+              <span class="alc-bf__unit"><b data-m>{{ c_m | default: '00' }}</b><small>{{ t[16] }}</small></span>
+              <span class="alc-bf__unit"><b data-s>{{ c_s | default: '00' }}</b><small>{{ t[17] }}</small></span>
+            </span>
+          </alc-bf-countdown>
+        {%- endif -%}
+
+        {%- if link != blank -%}
+          <div class="alc-bf__actions alc-bf__rise">
+            <a class="alc-bf__cta" href="{{ link }}">
+              <span class="alc-bf__cta-text">{{ cta_label | escape }}</span>
+              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>
+            </a>
+          </div>
+        {%- endif -%}
+        <p class="alc-bf__fine alc-bf__rise">{{ t[6] }}</p>
+      </div>
+    </div>
+
+    {%- if posters.size > 0 -%}
+      <alc-bf-scroller class="alc-bfh__deals">
+        <div class="alc-bfh__deals-head">
+          <h3 class="alc-bfh__deals-title">
+            {%- if deals_lead != blank %}<span>{{ deals_lead }}</span> {% endif -%}
+            <span class="alc-bf__gold">{{ deals_last }}</span>
+          </h3>
+          <div class="alc-bfh__tools">
+            {%- if link != blank -%}
+              <a class="alc-bf__cat-link" href="{{ link }}">
+                {{- t[11] -}}
+                <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </a>
+            {%- endif -%}
+            <button type="button" class="alc-bf__arrow" data-prev aria-label="{{ t[9] | escape }}" disabled>
+              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>
+            </button>
+            <button type="button" class="alc-bf__arrow" data-next aria-label="{{ t[10] | escape }}">
+              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+            </button>
+          </div>
+        </div>
+        <ul class="alc-bfh__track" role="list" data-track>
+          {%- for p in posters -%}
+            {%- render 'alc-bf-poster', product: p, position: forloop.index0, section_id: section.id, save_label: t[8], reveal: false, eager: false, widths: '280, 420, 560, 700', sizes: '(min-width: 1100px) 290px, (min-width: 750px) 34vw, 46vw' -%}
+          {%- endfor -%}
+          {%- if link != blank -%}
+            <li class="alc-bf__rail-end alc-bfh__end">
+              <a class="alc-bf__rail-all" href="{{ link }}">
+                <span class="alc-bf__rail-all-name">{{ t[11] }}</span>
+                <span class="alc-bf__rail-all-text">{{ cta_label | escape }}</span>
+                <span class="alc-bf__rail-all-go" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
+                </span>
+              </a>
+            </li>
+          {%- endif -%}
+        </ul>
+      </alc-bf-scroller>
+    {%- endif -%}
+
+    {%- comment -%}
+      Matched deals A/B test (snippets/alc-cs-personal, read with seo/personal-deals): the
+      campaign banner this section replaces gave every new visitor their group and price
+      level, which the homepage product sections (assets/alc-pz-sections.js) and the order
+      attribute _alc_pz rely on. An empty, hidden grid keeps that going; there are no tiles
+      to swap here, so the posters stay the same for everybody.
+    {%- endcomment -%}
+    {%- if section.settings.personalize and request.design_mode == false -%}
+      <div class="alc-bfh__pz" hidden>
+        <ul class="alc-cs__grid" data-count="12" data-low="{{ low_price }}" data-high="{{ high_price }}" data-cat-cap="2" data-share="{{ section.settings.personalize_share }}" data-currency="{{ cart.currency.iso_code }}"></ul>
+        {%- render 'alc-cs-personal' -%}
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Black Friday spotlight",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    { "type": "paragraph", "content": "Homepage banner in the look of the Black Friday page, with its hottest deals and a button to the offer. \"Up to X%\" is computed from the products shown." },
+    { "type": "collection", "id": "collection", "label": "Black Friday collection", "info": "The button and the last tile link here." },
+    { "type": "url", "id": "cta_link", "label": "Link", "info": "Empty: the collection's page (each market's own address)" },
+    { "type": "text", "id": "cta_label", "label": "Button", "info": "Empty: built-in text in every language" },
+    { "type": "text", "id": "start_date", "label": "Start date", "default": "2026-10-23", "info": "YYYY-MM-DD, as on the Black Friday page" },
+    { "type": "text", "id": "title_1", "label": "Title, first line (ivory)", "default": "Black" },
+    { "type": "text", "id": "title_2", "label": "Title, second line (gold)", "default": "Friday" },
+    { "type": "number", "id": "up_to", "label": "Up to (%)", "info": "The campaign's deepest discount, e.g. 80. A product in stock must have it. Empty: the deepest discount among the products shown." },
+    { "type": "font_picker", "id": "display_font", "label": "Title font", "default": "montserrat_n9" },
+    { "type": "header", "content": "Products" },
+    { "type": "product_list", "id": "products", "label": "Products", "limit": 12, "info": "The Black Friday page's \"hottest deals\". Sold-out products and those without a discount are skipped and the next ones in the list take their place, so keep a few spares. Leave it filled: empty, the section scans about 3,000 products of the menu's categories on every render." },
+    { "type": "range", "id": "products_count", "min": 3, "max": 12, "step": 1, "label": "Products shown", "default": 9, "info": "How many of the list above, or of the automatic deals when the list is empty" },
+    { "type": "link_list", "id": "menu", "label": "Categories menu", "default": "main-menu", "info": "Automatic products also come from every second-level collection of this menu, as on the Black Friday page." },
+    { "type": "header", "content": "Matched deals test" },
+    { "type": "checkbox", "id": "personalize", "label": "Keep assigning test groups", "default": true, "info": "The homepage product sections match their products to half of the visitors; this banner gives new visitors their group, as the campaign banner did." },
+    { "type": "range", "id": "personalize_share", "min": 0, "max": 100, "step": 10, "unit": "%", "label": "Visitors in the matched group", "default": 50 },
+    { "type": "header", "content": "Spacing" },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 60, "step": 4, "unit": "px", "label": "Top padding", "default": 24, "info": "Half on phones" },
+    { "type": "range", "id": "padding_bottom", "min": 0, "max": 60, "step": 4, "unit": "px", "label": "Bottom padding", "default": 32, "info": "Half on phones" }
+  ],
+  "presets": [{ "name": "Black Friday spotlight" }]
+}
+{% endschema %}

@@ -1,0 +1,79 @@
+/* Campaign Urgency Styles - Enhanced visual elements for campaign products */
+
+/* Global campaign urgency animations */
+@keyframes urgentPulse {
+  0% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.85; transform: scale(1.02); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes urgentShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-2px); }
+  75% { transform: translateX(2px); }
+}
+
+/* Enhanced Buy Button Urgency
+   Note: These styles are only applied if section settings don't already define button colors.
+   If button_bg_start/button_bg_end are set in main-product section settings, those take precedence.
+*/
+.campaign-product .alc-buy-buttons button[name="add"]:not([style*="background"]),
+.campaign-product .product-form__buttons button[name="add"]:not([style*="background"]) {
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  position: relative;
+  overflow: hidden;
+}
+
+.campaign-product .alc-buy-buttons button[name="add"]:not([style*="background"]):hover,
+.campaign-product .product-form__buttons button[name="add"]:not([style*="background"]):hover {
+  transform: translateY(-2px);
+}
+
+/* Stock level urgency */
+.product__inventory.campaign-urgent {
+  background: linear-gradient(135deg, rgba(255, 23, 68, 0.1), rgba(213, 43, 54, 0.05));
+  border: 1px solid rgba(255, 23, 68, 0.3);
+  padding: 0.75rem;
+  border-radius: 8px;
+  animation: urgentPulse 3s infinite;
+}
+
+.product__inventory.campaign-urgent .svg-wrapper {
+  animation: urgentShake 2s infinite;
+}
+
+/* Enhanced product title for campaigns */
+.campaign-product .product__title {
+  position: relative;
+  margin-bottom: 1.5rem !important;
+}
+
+/* Limited offer text is now controlled via theme editor - removed hardcoded ::after pseudo-element */
+
+/* Progress bars for campaigns */
+.progress-bar {
+  background: rgba(255, 23, 68, 0.2);
+  height: 8px;
+  border-radius: 10px;
+  overflow: hidden;
+  position: relative;
+}
+
+/* Accessibility improvements */
+@media (prefers-reduced-motion: reduce) {
+  .campaign-product *,
+  .campaign-product *::before,
+  .campaign-product *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  .campaign-discount-badge,
+  .campaign-featured-badge {
+    border: 2px solid white;
+  }
+}

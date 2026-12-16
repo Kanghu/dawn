@@ -1,0 +1,115 @@
+{%- comment -%}
+  Renders ItemList (carousel) + CollectionPage structured data for a product
+  listing page.
+
+  Two linked JSON-LD blocks are emitted:
+  - a top-level ItemList, the shape Google's carousel documentation asks for
+    (https://developers.google.com/search/docs/appearance/structured-data/carousel)
+  - a CollectionPage that points at it through mainEntity/@id, so the list is
+    described once and referenced, never duplicated.
+
+  Only the products actually rendered on the current page are included, so the
+  markup always matches the visible content (pagination + active filters).
+
+  Accepts:
+  - products: {Array} the products rendered on the current page (already paginated)
+  - handles: {Array} alternative to `products` - the product handles rendered, in display order
+  - names: {Array} optional, used together with `handles` - the product titles, same order
+  - list_name: {String} optional name of the list. Default: collection.title
+  - list_url: {String} optional canonical URL of the list page. Default: canonical_url
+  - description: {String} optional description of the page. Default: collection.description
+
+  Usage:
+  {% render 'alc-collection-itemlist-schema', products: collection.products, list_name: collection.title %}
+{%- endcomment -%}
+
+{%- liquid
+  assign root_url = routes.root_url | remove_last: '/'
+  assign item_count = 0
+
+  if products != blank
+    assign item_count = products.size
+  elsif handles != blank
+    assign item_count = handles.size
+  endif
+
+  unless list_name
+    assign list_name = collection.title
+  endunless
+
+  unless list_url
+    assign list_url = canonical_url
+  endunless
+
+  unless description
+    assign description = collection.description
+  endunless
+  assign description = description | strip_html | strip_newlines | strip | truncate: 500
+
+  assign list_id = list_url | append: '#itemlist'
+  assign page_id = list_url | append: '#collectionpage'
+  assign clean_list_name = list_name | strip_html
+-%}
+
+{%- if item_count > 0 -%}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "ItemList",
+      "@id": {{ list_id | json }},
+      "name": {{ clean_list_name | json }},
+      "url": {{ list_url | json }},
+      "mainEntityOfPage": { "@id": {{ page_id | json }} },
+      "itemListOrder": "https://schema.org/ItemListOrderAscending",
+      "numberOfItems": {{ item_count }},
+      "itemListElement": [
+        {%- if products != blank -%}
+          {%- for item in products -%}
+            {
+              "@type": "ListItem",
+              "position": {{ forloop.index }},
+              "url": {{ item.url | prepend: request.origin | json }},
+              "name": {{ item.title | strip_html | json }}
+            }{%- unless forloop.last -%},{%- endunless -%}
+          {%- endfor -%}
+        {%- else -%}
+          {%- for handle in handles -%}
+            {%- assign name_index = forloop.index0 -%}
+            {
+              "@type": "ListItem",
+              "position": {{ forloop.index }},
+              "url": {{ handle | prepend: '/products/' | prepend: root_url | prepend: request.origin | json }}
+              {%- if names != blank and names[name_index] != blank -%}
+              , "name": {{ names[name_index] | strip_html | json }}
+              {%- endif -%}
+            }{%- unless forloop.last -%},{%- endunless -%}
+          {%- endfor -%}
+        {%- endif -%}
+      ]
+    }
+  </script>
+
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      "@id": {{ page_id | json }},
+      "url": {{ list_url | json }},
+      "name": {{ clean_list_name | json }},
+      {%- if description != blank %}
+      "description": {{ description | json }},
+      {%- endif %}
+      {%- if collection.image %}
+      "image": {{ collection.image | image_url: width: 1200 | prepend: 'https:' | json }},
+      {%- endif %}
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": {{ shop.name | json }},
+        "url": {{ request.origin | json }}
+      },
+      "mainEntity": {
+        "@id": {{ list_id | json }}
+      }
+    }
+  </script>
+{%- endif -%}

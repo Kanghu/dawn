@@ -1,0 +1,184 @@
+{%- comment -%}
+  The Winter Sale hero, in the look of the ads (D:\craft\WINTERSALE): a pale blue winter sky
+  with snowy branches, a wooden sign hung on chains with the campaign name ("Reduceri" in
+  script, "DE IARNĂ" in capitals), the white brush circle "Ofertă / PÂNĂ LA / -80%", a
+  snowman and fir trees on the snow; under it the dates, the countdown and the button.
+  The pictures are the ads' own layers (assets/alc-ws-*.png); the words are live text in the
+  page language (snippets/alc-ws-words), so every market reads its own.
+
+  Accepts:
+  - t: {Array} the texts from snippets/alc-ws-words
+  - months: {Array} month names in the page language, date_pat: {String}
+  - up_to: {Number} the figure in the circle (0: no circle)
+  - start_date, end_date: {String} YYYY-MM-DD
+  - cta_href: {String}, cta_text: {String} (default t[7])
+  - variant: {String} 'page' (default) or 'home' (shorter)
+  - heading_tag: {String} 'h1' (default) or 'h2'
+  - eager: {Boolean} the sign is the LCP candidate: true on the page and the homepage
+{%- endcomment -%}
+{%- liquid
+  assign variant = variant | default: 'page'
+  assign heading_tag = heading_tag | default: 'h1'
+  assign cta_text = cta_text | default: t[7]
+  assign up_to = up_to | default: 0
+
+  comment
+    The script line shrinks when the word is longer than "Reduceri" (8 letters); the capitals
+    past 8 letters drop to about three quarters, like the Polish ad (WYPRZEDAŻ 42.6 px where
+    DE IARNĂ is 56), so they stay clear of the circle.
+  endcomment
+  assign t1_len = t[20] | size
+  assign t1_size = 22
+  if t1_len > 8
+    assign t1_size = 176.0 | divided_by: t1_len | round: 1
+  endif
+  assign t2_len = t[21] | size
+  assign t2_size = 9.8
+  if t2_len > 8
+    assign t2_size = 67.4 | divided_by: t2_len | round: 1
+  endif
+
+  comment
+    "1–31 decembrie" in the page language, from the two dates.
+  endcomment
+  assign dates_text = ''
+  if start_date != blank and end_date != blank
+    assign d1 = start_date | date: '%-d'
+    assign d2 = end_date | date: '%-d'
+    assign m1 = start_date | date: '%-m' | plus: 0 | minus: 1
+    assign m2 = end_date | date: '%-m' | plus: 0 | minus: 1
+    if m1 == m2
+      case date_pat
+        when 'hu'
+          assign dates_text = months[m1] | capitalize | append: ' ' | append: d1 | append: '–' | append: d2 | append: '.'
+        when 'd. m'
+          assign dates_text = d1 | append: '.–' | append: d2 | append: '. ' | append: months[m1]
+        else
+          assign dates_text = d1 | append: '–' | append: d2 | append: ' ' | append: months[m1]
+      endcase
+    else
+      case date_pat
+        when 'hu'
+          assign dates_text = months[m1] | capitalize | append: ' ' | append: d1 | append: '. – ' | append: months[m2] | append: ' ' | append: d2 | append: '.'
+        when 'd. m'
+          assign dates_text = d1 | append: '. ' | append: months[m1] | append: ' – ' | append: d2 | append: '. ' | append: months[m2]
+        else
+          assign dates_text = d1 | append: ' ' | append: months[m1] | append: ' – ' | append: d2 | append: ' ' | append: months[m2]
+      endcase
+    endif
+  endif
+
+  comment
+    Countdown: to the start while it is ahead, then to 23:59:59 of the end date (Bucharest).
+    The server's numbers are a first paint; assets/alc-black-friday.js recomputes them.
+  endcomment
+  assign today_str = 'now' | date: '%Y-%m-%d'
+  assign clock_mode = ''
+  assign now_s = 'now' | date: '%s' | plus: 0
+  if start_date != blank and today_str < start_date
+    assign clock_mode = 'start'
+    assign target_s = start_date | append: ' 00:00:00 +0200' | date: '%s' | plus: 0
+  elsif end_date != blank
+    assign target_s = end_date | append: ' 23:59:59 +0200' | date: '%s' | plus: 0
+    if target_s > now_s
+      assign clock_mode = 'end'
+    endif
+  endif
+  if clock_mode != ''
+    assign left_s = target_s | minus: now_s | at_least: 0
+    assign c_d = left_s | divided_by: 86400
+    assign c_rest = left_s | modulo: 86400
+    assign c_h = c_rest | divided_by: 3600 | plus: 100 | append: '' | slice: 1, 2
+    assign c_rest = c_rest | modulo: 3600
+    assign c_m = c_rest | divided_by: 60 | plus: 100 | append: '' | slice: 1, 2
+    assign c_s = c_rest | modulo: 60 | plus: 100 | append: '' | slice: 1, 2
+  endif
+
+  if eager
+    assign art_loading = 'eager'
+  else
+    assign art_loading = 'lazy'
+  endif
+-%}
+<section class="alc-ws__hero alc-ws__hero--{{ variant }}">
+  <div class="alc-ws__sky">
+    <div class="alc-ws__decor" aria-hidden="true">
+      <img class="alc-ws__flakes" src="{{ 'alc-ws-flakes.png' | asset_img_url: '1058x' }}" width="1058" height="1350" alt="" loading="{{ art_loading }}" decoding="async">
+      <img class="alc-ws__branch alc-ws__branch--l" src="{{ 'alc-ws-branch-l.png' | asset_img_url: '432x' }}" width="432" height="200" alt="" loading="{{ art_loading }}" decoding="async">
+      <img class="alc-ws__branch alc-ws__branch--r" src="{{ 'alc-ws-branch-r.png' | asset_img_url: '411x' }}" width="411" height="180" alt="" loading="{{ art_loading }}" decoding="async">
+      <img class="alc-ws__tree alc-ws__tree--l" src="{{ 'alc-ws-tree-edge.png' | asset_img_url: '127x' }}" width="127" height="227" alt="" loading="{{ art_loading }}" decoding="async">
+      <img class="alc-ws__tree alc-ws__tree--r" src="{{ 'alc-ws-tree.png' | asset_img_url: '162x' }}" width="162" height="216" alt="" loading="{{ art_loading }}" decoding="async">
+      <img class="alc-ws__snowband" src="{{ 'alc-ws-snowband.png' | asset_img_url: '1405x' }}" width="1405" height="191" alt="" loading="{{ art_loading }}" decoding="async">
+      <img class="alc-ws__snowman" src="{{ 'alc-ws-snowman.png' | asset_img_url: '259x' }}" width="259" height="257" alt="" loading="{{ art_loading }}" decoding="async">
+    </div>
+
+    <div class="alc-ws__board">
+      <img class="alc-ws__chain alc-ws__chain--l" src="{{ 'alc-ws-chain.png' | asset_img_url: '55x' }}" width="55" height="377" alt="" aria-hidden="true" loading="{{ art_loading }}" decoding="async">
+      <img class="alc-ws__chain alc-ws__chain--r" src="{{ 'alc-ws-chain.png' | asset_img_url: '55x' }}" width="55" height="377" alt="" aria-hidden="true" loading="{{ art_loading }}" decoding="async">
+      <div class="alc-ws__sign" style="--ws-t1: {{ t1_size }}cqw; --ws-t2: {{ t2_size }}cqw;">
+        <img
+          class="alc-ws__sign-img"
+          src="{{ 'alc-ws-sign.png' | asset_img_url: '713x' }}"
+          srcset="{{ 'alc-ws-sign.png' | asset_img_url: '480x' }} 480w, {{ 'alc-ws-sign.png' | asset_img_url: '713x' }} 713w"
+          sizes="(min-width: 990px) 500px, 80vw"
+          width="713"
+          height="450"
+          alt=""
+          aria-hidden="true"
+          {% if eager %}fetchpriority="high"{% else %}loading="lazy"{% endif %}
+          decoding="async"
+        >
+        <{{ heading_tag }} class="alc-ws__title">
+          <span class="alc-ws__t1">{{ t[20] }}</span>
+          <span class="alc-ws__t2">{{ t[21] }}</span>
+        </{{ heading_tag }}>
+      </div>
+      {%- if up_to > 0 -%}
+        <p class="alc-ws__badge">
+          <img class="alc-ws__badge-img" src="{{ 'alc-ws-badge.png' | asset_img_url: '346x' }}" width="346" height="346" alt="" aria-hidden="true" loading="{{ art_loading }}" decoding="async">
+          <span class="alc-ws__badge-word">{{ t[22] }}</span>
+          <span class="alc-ws__badge-pre">{{ t[23] }}</span>
+          <span class="alc-ws__badge-pct">-{{ up_to }}%</span>
+        </p>
+      {%- endif -%}
+    </div>
+  </div>
+
+  <div class="alc-ws__ground">
+    <div class="alc-ws__meta">
+      {%- if dates_text != blank -%}
+        <p class="alc-ws__dates">{{ dates_text }}</p>
+      {%- endif -%}
+
+      {%- if clock_mode != '' -%}
+        <alc-bf-countdown
+          class="alc-ws__clock"
+          data-start="{{ start_date | escape }}"
+          data-end="{{ end_date | escape }}"
+          data-label-start="{{ t[0] | escape }}"
+          data-label-end="{{ t[1] | escape }}"
+          data-day="{{ t[2] | escape }}"
+          data-days="{{ t[3] | escape }}"
+        >
+          <span class="alc-ws__clock-label" data-label>{% if clock_mode == 'start' %}{{ t[0] }}{% else %}{{ t[1] }}{% endif %}</span>
+          <span class="alc-ws__units" role="timer" aria-live="off">
+            <span class="alc-ws__unit" data-d-unit{% if c_d == 0 %} hidden{% endif %}><b data-d>{{ c_d | default: 0 }}</b><small data-d-label>{% if c_d == 1 %}{{ t[2] }}{% else %}{{ t[3] }}{% endif %}</small></span>
+            <span class="alc-ws__unit"><b data-h>{{ c_h | default: '00' }}</b><small>{{ t[4] }}</small></span>
+            <span class="alc-ws__unit"><b data-m>{{ c_m | default: '00' }}</b><small>{{ t[5] }}</small></span>
+            <span class="alc-ws__unit"><b data-s>{{ c_s | default: '00' }}</b><small>{{ t[6] }}</small></span>
+          </span>
+        </alc-bf-countdown>
+      {%- endif -%}
+    </div>
+
+    <div class="alc-ws__actions">
+      <a class="alc-ws__cta" href="{{ cta_href }}">
+        <span>{{ cta_text }}</span>
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>
+      </a>
+    </div>
+    {%- if variant == 'page' -%}
+      <p class="alc-ws__fine">{{ t[8] }}</p>
+    {%- endif -%}
+  </div>
+</section>

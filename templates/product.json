@@ -1,17 +1,28 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
+    "alc_breadcrumbs_h7ztXa": {
+      "type": "alc-breadcrumbs",
+      "name": "Breadcrumbs",
+      "settings": {
+        "separator_symbol": "/",
+        "background": "#ffffff"
+      }
+    },
     "main": {
       "type": "main-product",
       "blocks": {
-        "vendor": {
-          "type": "text",
-          "settings": {
-            "text": "{{ product.vendor }}",
-            "text_style": "uppercase"
-          }
-        },
         "title": {
-          "type": "title"
+          "type": "title",
+          "settings": {}
         },
         "caption": {
           "type": "text",
@@ -20,96 +31,256 @@
             "text_style": "subtitle"
           }
         },
-        "price": {
-          "type": "price"
+        "alc_price_8PqTaF": {
+          "type": "alc_price",
+          "settings": {
+            "price_layout": "side_by_side",
+            "bold_current_price": true,
+            "normal_price_color": "#f01188",
+            "compare_price_color": "#414042",
+            "difference_price_color": "#03bad6",
+            "badge_sale_color": "#c0a05b",
+            "difference_price_text_color": "#ffffff",
+            "badge_sale_text_color": "#ffffff",
+            "sale_badge_text": "",
+            "difference_display_style": "text"
+          }
+        },
+        "alc_product_benefits_kj4nTE": {
+          "type": "alc_product_benefits",
+          "settings": {
+            "show_stock_status": true,
+            "show_delivery": true,
+            "show_price_info": true,
+            "show_return_policy": true,
+            "show_warranty": true,
+            "high_stock_threshold": 15,
+            "medium_stock_threshold": 5,
+            "low_stock_threshold": 1
+          }
+        },
+        "custom_liquid_XqrR3A": {
+          "type": "custom_liquid",
+          "settings": {
+            "custom_liquid": "<!-- Elfsight Google Reviews | Untitled Google Reviews 3 -->\n<script src=\"https://elfsightcdn.com/platform.js\" async></script>\n<div class=\"elfsight-app-270b3c99-b1cf-4c1e-b470-aa9d662768a9\" data-elfsight-app-lazy></div>"
+          }
+        },
+        "alc_buy_buttons_kb47Ba": {
+          "type": "alc_buy_buttons",
+          "settings": {
+            "show_dynamic_checkout": false,
+            "show_gift_card_recipient": true,
+            "button_color": ""
+          }
+        },
+        "related_variants_T9dRaW": {
+          "type": "related_variants",
+          "settings": {
+            "custom_text": "Alege dintre",
+            "picker_style": "buttons"
+          }
         },
         "variant_picker": {
           "type": "variant_picker",
           "settings": {
-            "picker_type": "button"
+            "picker_type": "button",
+            "swatch_shape": "circle"
           }
         },
-        "quantity_selector": {
-          "type": "quantity_selector"
-        },
-        "buy_buttons": {
-          "type": "buy_buttons",
+        "custom_liquid_EeQGgT": {
+          "type": "custom_liquid",
+          "disabled": true,
           "settings": {
-            "show_dynamic_checkout": true,
-            "show_gift_card_recipient": true
+            "custom_liquid": "<span style=\"\n    font-family: Roboto, 'Segoe UI', Helvetica, Arial, sans-serif;\n    font-weight: 400; font-size:1.33rem;\"> \n{{ product.metafields.custom.long_description }}\n</span>"
           }
         },
-        "description": {
-          "type": "description"
-        },
-        "collapsible-row-0": {
-          "type": "collapsible_tab",
+        "complementary_jKHL39": {
+          "type": "complementary",
           "settings": {
-            "heading": "Materials",
-            "icon": "leather",
-            "content": "",
-            "page": ""
-          }
-        },
-        "collapsible-row-1": {
-          "type": "collapsible_tab",
-          "settings": {
-            "heading": "Shipping & Returns",
-            "icon": "truck",
-            "content": "",
-            "page": ""
-          }
-        },
-        "collapsible-row-2": {
-          "type": "collapsible_tab",
-          "settings": {
-            "heading": "Dimensions",
-            "icon": "ruler",
-            "content": "",
-            "page": ""
-          }
-        },
-        "collapsible-row-3": {
-          "type": "collapsible_tab",
-          "settings": {
-            "heading": "Care Instructions",
-            "icon": "heart",
-            "content": "",
-            "page": ""
-          }
-        },
-        "share": {
-          "type": "share",
-          "settings": {
-            "share_label": "Share"
+            "block_heading": "Recomandam impreuna cu",
+            "make_collapsible_row": true,
+            "icon": "price_tag",
+            "product_list_limit": 6,
+            "products_per_page": 4,
+            "pagination_style": "counter",
+            "image_ratio": "square",
+            "enable_quick_add": true
           }
         }
       },
       "block_order": [
-        "vendor",
         "title",
         "caption",
-        "price",
+        "alc_price_8PqTaF",
+        "related_variants_T9dRaW",
         "variant_picker",
-        "quantity_selector",
-        "buy_buttons",
-        "description",
-        "collapsible-row-0",
-        "collapsible-row-1",
-        "collapsible-row-2",
-        "collapsible-row-3",
-        "share"
+        "alc_buy_buttons_kb47Ba",
+        "alc_product_benefits_kj4nTE",
+        "custom_liquid_XqrR3A",
+        "complementary_jKHL39",
+        "custom_liquid_EeQGgT"
+      ],
+      "custom_css": [
+        "h1,.h1 {font-size: calc(var(--font-heading-scale) * 1.85rem);}",
+        "@media only screen and (min-width: 750px) {h1, .h1 {font-size: calc(var(--font-heading-scale) * 2.25rem); }}",
+        ".product__title {margin-top: 0.5rem !important;}",
+        ".kFQSYN {padding: 0 0 !important;}",
+        ".dBeHBg {border: 0 !important;}",
+        ".bcQWZl {border: 0 !important;}"
       ],
       "settings": {
         "enable_sticky_info": true,
-        "gallery_layout": "stacked",
-        "media_size": "large",
+        "color_scheme": "scheme-1",
+        "media_size": "medium",
         "constrain_to_viewport": true,
-        "mobile_thumbnails": "hide",
+        "media_fit": "contain",
+        "gallery_layout": "thumbnail",
+        "media_position": "left",
+        "image_zoom": "lightbox",
+        "mobile_thumbnails": "show",
         "hide_variants": true,
         "enable_video_looping": false,
+        "padding_top": 12,
+        "padding_bottom": 12,
+        "campaign_badge_bg_start": "#00bad7",
+        "campaign_badge_bg_end": "#00bad7",
+        "campaign_badge_text": "#ffffff",
+        "discount_badge_bg_start": "#ff0000",
+        "discount_badge_bg_end": "#000000",
+        "discount_badge_text": "#ffffff",
+        "enable_enhanced_price": false,
+        "price_bg_start": "#ffffff",
+        "price_bg_end": "#fee6b5",
+        "enable_price_border": false,
+        "price_border_color": "#f0cd78",
+        "enable_super_price_badge": false,
+        "super_price_badge_text": "💸 SUPER PREȚ!",
+        "limited_offer_text": "",
+        "super_badge_bg_start": "#ff6b00",
+        "super_badge_bg_end": "#e65100",
+        "super_badge_text_color": "#ffffff",
+        "enable_price_timer": true,
+        "enable_sale_badge_gradient": false,
+        "sale_badge_bg_start": "#d11c0c",
+        "sale_badge_bg_end": "#410904",
+        "sale_badge_text": "#ffffff",
+        "enable_discount_glow": false,
+        "discount_glow_color": "#eb0000",
+        "discount_badge_corner_size": 150,
+        "campaign_banner_height": 110,
+        "enable_free_shipping_badge": false,
+        "free_shipping_threshold": 0,
+        "free_shipping_badge_bg_start": "#cb9c2a",
+        "free_shipping_badge_bg_end": "#cb9c2a",
+        "free_shipping_badge_text": "#ffffff",
+        "free_shipping_badge_position": "top-left",
+        "button_bg_start": "#151515",
+        "button_bg_end": "#151515",
+        "button_text_color": "#ffffff",
+        "button_gradient": false
+      }
+    },
+    "related-products": {
+      "type": "related-products",
+      "disabled": true,
+      "settings": {
+        "heading": "Alte produse din gama",
+        "heading_size": "h2",
+        "products_to_show": 6,
+        "columns_desktop": 6,
+        "color_scheme": "scheme-1",
+        "image_ratio": "square",
+        "image_shape": "default",
+        "show_secondary_image": true,
+        "show_vendor": false,
+        "show_rating": false,
+        "columns_mobile": "2",
         "padding_top": 36,
-        "padding_bottom": 12
+        "padding_bottom": 28
+      }
+    },
+    "alc_metafield_collection_slider_NfJjNq": {
+      "type": "alc-metafield-collection-slider",
+      "settings": {
+        "title": "Vezi alte produse din gama {{ product.metafields.custom.collection | metafield_text }}",
+        "heading_size": "h2",
+        "products_to_show": 6,
+        "columns_desktop": 6,
+        "image_ratio": "square",
+        "image_shape": "default",
+        "show_secondary_image": true,
+        "show_vendor": false,
+        "show_rating": false,
+        "columns_mobile": "2",
+        "use_mobile_card": false,
+        "padding_top": 36,
+        "padding_bottom": 36,
+        "color_scheme": ""
+      }
+    },
+    "alc_collapsible_content_qgxhx4": {
+      "type": "alc-collapsible-content",
+      "blocks": {
+        "collapsible_row_aiagCC": {
+          "type": "collapsible_row",
+          "settings": {
+            "heading": "Descriere",
+            "icon": "check_mark",
+            "row_content": "",
+            "row_liquid": "{{ product.description }}",
+            "page": ""
+          }
+        },
+        "collapsible_metafields_xfKYrj": {
+          "type": "collapsible_metafields",
+          "settings": {
+            "heading": "Specificatii",
+            "icon": "clipboard"
+          }
+        },
+        "collapsible_qa_ecDGG4": {
+          "type": "collapsible_qa",
+          "settings": {
+            "heading": "Intrebari frecvente (FAQ)",
+            "icon": "chat_bubble"
+          }
+        }
+      },
+      "block_order": [
+        "collapsible_row_aiagCC",
+        "collapsible_metafields_xfKYrj",
+        "collapsible_qa_ecDGG4"
+      ],
+      "settings": {
+        "caption": "",
+        "heading": "",
+        "heading_size": "h1",
+        "heading_alignment": "center",
+        "layout": "none",
+        "color_scheme": "",
+        "container_color_scheme": "",
+        "open_first_collapsible_row": false,
+        "image_ratio": "adapt",
+        "desktop_layout": "image_second",
+        "padding_top": 36,
+        "padding_bottom": 36
+      }
+    },
+    "17347064802c9f17aa": {
+      "type": "apps",
+      "blocks": {
+        "vitals_product_reviews_XaVEAf": {
+          "type": "shopify://apps/vitals/blocks/product-reviews/aeb48102-2a5a-4f39-bdbd-d8d49f4e20b8",
+          "settings": {
+            "hide_mock_data": false
+          }
+        }
+      },
+      "block_order": [
+        "vitals_product_reviews_XaVEAf"
+      ],
+      "settings": {
+        "include_margins": true
       }
     },
     "image-with-text": {
@@ -118,14 +289,14 @@
         "image-with-text-0": {
           "type": "heading",
           "settings": {
-            "heading": "Image with text",
-            "heading_size": "h1"
+            "heading": "Atat de ieftin?",
+            "heading_size": "h2"
           }
         },
         "image-with-text-1": {
           "type": "text",
           "settings": {
-            "text": "<p>Pair text with an image to focus on your chosen product, collection, or blog post. Add details on availability, style, or even provide a review.<\/p>",
+            "text": "<p>Chiar DA! Nu suntem revanzatori, ci direct importatori si detinatori ale brand-urilor comercializate.</p><p>Asadar, cand achizitionezi un produs Alessandro Design, poti fii sigur ca intri in posesia unui produs de calitate oferit catre tine la cel mai competitiv pret din piata, datorita politicilor comerciale echitabile practicate.</p>",
             "text_style": "body"
           }
         }
@@ -135,82 +306,374 @@
         "image-with-text-1"
       ],
       "settings": {
+        "image": "shopify://shop_images/metal-warehouse.jpg",
         "height": "small",
-        "desktop_image_width": "medium",
-        "layout": "text_first",
+        "desktop_image_width": "small",
+        "layout": "image_first",
         "desktop_content_position": "top",
         "desktop_content_alignment": "left",
         "content_layout": "no-overlap",
+        "section_color_scheme": "",
         "color_scheme": "scheme-2",
+        "image_behavior": "none",
         "mobile_content_alignment": "left",
         "padding_top": 36,
         "padding_bottom": 36
       }
     },
-    "multicolumn": {
-      "type": "multicolumn",
+    "17344485676cd9137d": {
+      "type": "apps",
+      "settings": {
+        "include_margins": true
+      }
+    },
+    "1734705383ce5c5048": {
+      "type": "apps",
       "blocks": {
-        "column-0": {
-          "type": "column",
+        "vitals_product_reviews_XXiFQy": {
+          "type": "shopify://apps/vitals/blocks/product-reviews/aeb48102-2a5a-4f39-bdbd-d8d49f4e20b8",
           "settings": {
-            "title": "Free Shipping",
-            "text": "<p>Pair text with an image to focus on your chosen product, collection, or blog post. Add details on availability, style, or even provide a review.<\/p>",
-            "link_label": "",
-            "link": ""
-          }
-        },
-        "column-1": {
-          "type": "column",
-          "settings": {
-            "title": "Hassle-Free Exchanges",
-            "text": "<p>Pair text with an image to focus on your chosen product, collection, or blog post. Add details on availability, style, or even provide a review.<\/p>",
-            "link_label": "",
-            "link": ""
+            "hide_mock_data": false
           }
         }
       },
       "block_order": [
-        "column-0",
-        "column-1"
+        "vitals_product_reviews_XXiFQy"
       ],
       "settings": {
-        "title": "",
-        "heading_size": "h1",
-        "image_width": "full",
-        "image_ratio": "adapt",
-        "columns_desktop": 2,
-        "column_alignment": "left",
-        "background_style": "none",
-        "button_label": "",
-        "button_link": "",
-        "swipe_on_mobile": false,
-        "color_scheme": "scheme-1",
-        "columns_mobile": "1",
-        "padding_top": 36,
-        "padding_bottom": 36
+        "include_margins": true
       }
     },
-    "related-products": {
-      "type": "related-products",
+    "1734705789523688e8": {
+      "type": "apps",
       "settings": {
-        "heading": "You may also like",
+        "include_margins": true
+      }
+    },
+    "alc_related_products_dynamic": {
+      "type": "alc-related-products-dynamic",
+      "settings": {
+        "title": "",
         "heading_size": "h2",
+        "eyebrow_text": "",
+        "subtitle_text": "[count] produse în stoc, alese din aceeași categorie și gamă ca produsul de mai sus.",
+        "view_all_text": "",
+        "show_category": true,
+        "show_subtitle": false,
+        "show_reason_labels": false,
+        "reason_manual": "Recomandarea noastră",
+        "reason_collection_type": "Aceeași categorie",
+        "reason_collection": "Din aceeași gamă",
+        "reason_fallback": "Îți mai recomandăm",
+        "enable_json_ld": true,
+        "products_to_show": 8,
+        "scan_limit": 30,
         "columns_desktop": 4,
-        "color_scheme": "scheme-1",
+        "columns_mobile": "2",
         "image_ratio": "square",
+        "image_shape": "default",
         "show_secondary_image": true,
         "show_vendor": false,
         "show_rating": false,
-        "columns_mobile": "2",
-        "padding_top": 36,
-        "padding_bottom": 28
+        "use_mobile_card": false,
+        "accent_color": "#03bad6",
+        "color_scheme": "scheme-1",
+        "padding_top": 48,
+        "padding_bottom": 48
+      }
+    },
+    "alc_recently_viewed": {
+      "type": "alc-recently-viewed",
+      "settings": {
+        "eyebrow_text": "",
+        "title": "",
+        "heading_size": "h2",
+        "subtitle_text": "",
+        "clear_text": "",
+        "show_reason_labels": false,
+        "reason_latest": "Ultimul vizualizat",
+        "reason_recent": "Vizualizat recent",
+        "products_to_show": 8,
+        "columns_desktop": 4,
+        "accent_color": "#03bad6",
+        "color_scheme": "scheme-1",
+        "padding_top": 48,
+        "padding_bottom": 48
+      }
+    },
+    "1738240867ea0a657c": {
+      "type": "apps",
+      "blocks": {
+        "vitals_recently_viewed_tNLaUb": {
+          "type": "shopify://apps/vitals/blocks/recently-viewed/aeb48102-2a5a-4f39-bdbd-d8d49f4e20b8",
+          "settings": {
+            "hide_mock_data": false
+          }
+        }
+      },
+      "block_order": [
+        "vitals_recently_viewed_tNLaUb"
+      ],
+      "disabled": true,
+      "settings": {
+        "include_margins": true
+      }
+    },
+    "alc_reviews": {
+      "type": "alc-reviews",
+      "blocks": {
+        "review_01": {
+          "type": "review",
+          "settings": {
+            "author": "Mihaela",
+            "text": "Am cumpărat în urmă cu doi ani acest model de oglindă dar dimensiunea mai mică . Funcționează perfect, arată impecabil. Sunt foarte mulțumită de alegere. \nRecomand!",
+            "rating": 5,
+            "date": "2026-07-31",
+            "verified": false,
+            "product": "oglinda-led-rectangulara-120x80cm-venezia-senzor-motionglow-marcello-sistem-dezaburire-ceas-termometru-dimabila",
+            "locales": "ro"
+          }
+        },
+        "review_02": {
+          "type": "review",
+          "settings": {
+            "author": "Madalina",
+            "text": "Este a doua oara cand comand,sunt foarte mulțumită de produsele voastre.Am o lustra cu telecomanda de 3 ani si funcționează si acum.",
+            "rating": 5,
+            "date": "2025-10-31",
+            "verified": false,
+            "product": "lustra-led-pulsaris-40w-3-patrate-lumina-neutra-negru",
+            "locales": "ro"
+          }
+        },
+        "review_03": {
+          "type": "review",
+          "settings": {
+            "author": "Roxana D.",
+            "text": "Am achizitionat lustre led pentru intreaga casa si suntem foarte multumiti. Recomandam pentru calitate si durabilitate.",
+            "rating": 5,
+            "date": "2025-03-17",
+            "verified": false,
+            "product": "lustra-led-cu-telecomanda-balans-44w-2-patrate-lumina-rece-calda-neutra-dimabila-alb",
+            "locales": "ro"
+          }
+        },
+        "review_04": {
+          "type": "review",
+          "settings": {
+            "author": "Alexandra",
+            "text": "Superbă, vine ambalată foarte bine și este mult mai frumoasă decât în poze!",
+            "rating": 5,
+            "date": "2025-06-27",
+            "verified": false,
+            "product": "oglinda-led-rectangulara-100x80cm-precision-motionglow-marcello-sistem-dezaburire-ceas-termometru-lupa-cosmetica-dimabila",
+            "locales": "ro"
+          }
+        },
+        "review_05": {
+          "type": "review",
+          "settings": {
+            "author": "Diana P.",
+            "text": "Foarte aspectuoasă este lustra, usor de montat și de calitate, luminează super bine. Momentan sunt mulțumită",
+            "rating": 5,
+            "date": "2026-06-26",
+            "verified": true,
+            "product": "lustra-led-cu-telecomanda-betty-40w-3-cercuri-lumina-rece-calda-neutra-dimabila-alb",
+            "locales": "ro"
+          }
+        },
+        "review_06": {
+          "type": "review",
+          "settings": {
+            "author": "Andreea G.",
+            "text": "O surpriza foarte placuta, un alt mod de ilumimare. Consum minim. Recomand!",
+            "rating": 5,
+            "date": "2026-09-03",
+            "verified": true,
+            "product": "lustra-led-cu-telecomanda-lotus-91w-9-petale-lumina-rece-calda-neutra-dimabila-alb",
+            "locales": "ro"
+          }
+        },
+        "review_07": {
+          "type": "review",
+          "settings": {
+            "author": "Adrian S.",
+            "text": "Vă mulțumesc mult pentru promptitudinea și profesionalismul de care dați dovada.\nSunt foarte mulțumit de produsele achiziționate.",
+            "rating": 5,
+            "date": "2026-08-29",
+            "verified": true,
+            "product": "baterie-sanitara-de-perete-crom-lmx105",
+            "locales": "ro"
+          }
+        },
+        "review_08": {
+          "type": "review",
+          "settings": {
+            "author": "Mella",
+            "text": "Este un produs foarte drăguț, de o calitate neașteptat de bună, ținând cont de prețul redus. Recomand !",
+            "rating": 5,
+            "date": "2026-07-29",
+            "verified": false,
+            "product": "lustra-modernist-hexa-6x-e27-negru",
+            "locales": "ro"
+          }
+        },
+        "review_09": {
+          "type": "review",
+          "settings": {
+            "author": "Izabela I.",
+            "text": "Cele mai frumoase si calitative corpuri de iluminat.",
+            "rating": 5,
+            "date": "2026-08-27",
+            "verified": true,
+            "product": "lustra-led-cu-telecomanda-suspendata-71w-3-elemente-lumina-rece-calda-neutra-dimabila-inaltime-reglabila-auriu",
+            "locales": "ro"
+          }
+        },
+        "review_10": {
+          "type": "review",
+          "settings": {
+            "author": "Ramona B.",
+            "text": "Multumesc frumos!\nDe foarte buna calitate produsele.\nRecomand",
+            "rating": 5,
+            "date": "2026-08-12",
+            "verified": true,
+            "product": "lustra-suspendata-elias-1x-e27-negru-inaltime-reglabila",
+            "locales": "ro"
+          }
+        },
+        "review_11": {
+          "type": "review",
+          "settings": {
+            "author": "Andrea H.",
+            "text": "Nagyon meg vagyok elégedve. Nagyon nagyon tetszik. Nagyon nagyon szép!!! IMÁDOM 😍",
+            "rating": 5,
+            "date": "2026-08-07",
+            "verified": true,
+            "product": "oglinda-led-rectangulara-60x80cm-venezia-senzor-motionglow-marcello-sistem-dezaburire-ceas-termometru-dimabila",
+            "locales": "hu"
+          }
+        },
+        "review_12": {
+          "type": "review",
+          "settings": {
+            "author": "Imre S.",
+            "text": "Üdvözlöm! Meg vagyok elégedve a termékekkel. A távirányító feltanítása nem volt egyértelmű,de megoldottam. A fényerejük és a funkciói rendben vannak. Reméljük sokáig élvezzük a használatuk.",
+            "rating": 5,
+            "date": "2026-09-07",
+            "verified": true,
+            "product": "lustra-led-cu-telecomanda-betty-27w-2-cercuri-lumina-rece-calda-neutra-dimabila-negru",
+            "locales": "hu"
+          }
+        },
+        "review_13": {
+          "type": "review",
+          "settings": {
+            "author": "Gabriella D.",
+            "text": "Ugyan még nincs összeszerelve,de az anyagminősége nagyon jó...",
+            "rating": 5,
+            "date": "2026-08-07",
+            "verified": true,
+            "product": "lustra-led-cu-telecomanda-orchid-66w-5-petale-lumina-rece-calda-neutra-dimabila-alb",
+            "locales": "hu"
+          }
+        },
+        "review_14": {
+          "type": "review",
+          "settings": {
+            "author": "Tímea Z.",
+            "text": "Wonderful mirror, quality material, beautiful craftsmanship, and super LED icons. Fast and secure delivery (Hungary).",
+            "rating": 5,
+            "date": "2026-09-07",
+            "verified": true,
+            "product": "oglinda-led-poligon-70cm-judith-senzor-motionglow-marcello-sistem-dezaburire-ceas-termometru-dimabila",
+            "locales": "en"
+          }
+        },
+        "review_15": {
+          "type": "review",
+          "settings": {
+            "author": "Gergely C.",
+            "text": "Very good value for money product. Clean, good quality!",
+            "rating": 5,
+            "date": "2026-09-04",
+            "verified": true,
+            "product": "oglinda-led-rectangulara-60x80cm-frame-basic-touch",
+            "locales": "en"
+          }
+        },
+        "review_16": {
+          "type": "review",
+          "settings": {
+            "author": "Anna O.",
+            "text": "Fantastyczna. Już przed zamontowaniem mogę stwierdzić, że to jest prysznic, który chciałam mieć. Pięknie współgra z innymi elementami, antabą w drzwiach itp. Jestem wdzięczna, że zaufałam zagranicznej stronie i firmie i zakupiłam idealny prysznic. Jestem z Polski",
+            "rating": 5,
+            "date": "2026-08-19",
+            "verified": true,
+            "product": "coloana-dus-inox-sus304-satinat-n-ly001",
+            "locales": "pl"
+          }
+        },
+        "review_17": {
+          "type": "review",
+          "settings": {
+            "author": "Μαρία Μ.",
+            "text": "Ο πολυέλαιος είναι υπέροχος!!! Θα χρειαζόμουν 2. Θα επαναληφθεί το σχέδιο αυτό; Παρακαλώ πολύ ενημερώστε με. Ευχαριστω",
+            "rating": 5,
+            "date": "2026-06-28",
+            "verified": false,
+            "product": "candelabru-cristal-sanssouci-magno-8xe27-diametru-68cm-alb",
+            "locales": "el"
+          }
+        }
+      },
+      "block_order": [
+        "review_01",
+        "review_02",
+        "review_03",
+        "review_04",
+        "review_05",
+        "review_06",
+        "review_07",
+        "review_08",
+        "review_09",
+        "review_10",
+        "review_11",
+        "review_12",
+        "review_13",
+        "review_14",
+        "review_15",
+        "review_16",
+        "review_17"
+      ],
+      "settings": {
+        "eyebrow": "",
+        "heading": "",
+        "subheading": "",
+        "rating_value": "4.9",
+        "rating_count": 250,
+        "verified_label": "",
+        "link_label": "",
+        "link_url": "shopify://pages/testimoniale",
+        "padding_top": 56,
+        "padding_bottom": 56
       }
     }
   },
   "order": [
+    "alc_breadcrumbs_h7ztXa",
     "main",
+    "related-products",
+    "alc_metafield_collection_slider_NfJjNq",
+    "alc_collapsible_content_qgxhx4",
+    "17347064802c9f17aa",
     "image-with-text",
-    "multicolumn",
-    "related-products"
+    "17344485676cd9137d",
+    "1734705383ce5c5048",
+    "1734705789523688e8",
+    "alc_related_products_dynamic",
+    "alc_reviews",
+    "alc_recently_viewed",
+    "1738240867ea0a657c"
   ]
 }

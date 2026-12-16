@@ -1,0 +1,466 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "alc_breadcrumbs_Bd8j7D": {
+      "type": "alc-breadcrumbs",
+      "name": "Breadcrumbs",
+      "settings": {
+        "separator_symbol": "/",
+        "background": "#ffffff"
+      }
+    },
+    "custom_liquid_fKNUgr": {
+      "type": "custom-liquid",
+      "custom_css": [
+        ".banner-img {display: block; width: 100%; height: auto;}",
+        "@media (min-width: 768px) {.banner-img {max-width: 1300px; margin: auto; }}"
+      ],
+      "name": "t:sections.custom-liquid.presets.name",
+      "settings": {
+        "custom_liquid": "{%- assign locale_code = request.locale.iso_code \n  | default: localization.language.iso_code \n  | default: 'ro' \n  | downcase -%}\n\n{%- assign lang = 'ENG' -%}\n{%- assign tld = 'ro' -%}\n\n{%- if locale_code == 'ro' -%}\n  {%- assign lang = 'RO' -%}\n  {%- assign tld = 'ro' -%}\n{%- elsif locale_code == 'hu' -%}\n  {%- assign lang = 'HU' -%}\n  {%- assign tld = 'hu' -%}\n{%- elsif locale_code == 'bg' -%}\n  {%- assign lang = 'BG' -%}\n  {%- assign tld = 'bg' -%}\n{%- elsif locale_code == 'pl' -%}\n  {%- assign lang = 'PL' -%}\n  {%- assign tld = 'pl' -%}\n{%- endif -%}\n\n{%- assign base_url = 'https://cdn.shopify.com/s/files/1/0782/5175/3739/files/' -%}\n{%- assign desktop_img = base_url | append: 'OUTLET_' | append: lang | append: '_DESKTOP.png' -%}\n{%- assign mobile_img  = base_url | append: 'OUTLET_' | append: lang | append: '_MOBILE.png' -%}\n\n{%- assign target_url = 'https://www.alessandrodesign.' | append: tld | append: '/collections/outlet' -%}\n\n<a class=\"outlet-banner-link\" href=\"{{ target_url }}\" aria-label=\"Outlet Banner\">\n\n  <picture class=\"outlet-banner\">\n    <source media=\"(min-width: 769px)\" srcset=\"{{ desktop_img }}\">\n    <img\n      src=\"{{ mobile_img }}\"\n      alt=\"Outlet Banner\"\n      loading=\"lazy\"\n      decoding=\"async\"\n      class=\"outlet-banner__img\"\n      width=\"1920\"\n      height=\"1080\">\n  </picture>\n\n</a>\n\n<style>\n.outlet-banner-link {\n  display:block;\n  text-decoration:none;\n  width:100%;\n}\n\n.outlet-banner {\n  display:block;\n  width:100%;\n  line-height:0;\n}\n\n.outlet-banner__img {\n  display:block;\n  width:100%;\n  height:auto;\n}\n\n@media (min-width: 769px) {\n  .outlet-banner-link {\n    max-width:1300px;\n    margin:0 auto;\n  }\n}\n</style>",
+        "color_scheme": "",
+        "padding_top": 16,
+        "padding_bottom": 0
+      }
+    },
+    "alc_collection_list_campaign_GLLQYi": {
+      "type": "alc-collection-list-campaign",
+      "blocks": {
+        "custom_image_caYwrT": {
+          "type": "custom_image",
+          "name": "ENG 400 RON",
+          "settings": {
+            "image": "shopify://shop_images/400RON_ENG.jpg",
+            "alt_text": "discount volum aplice",
+            "action_type": "popup",
+            "link_url": "",
+            "popup_message": "<p><br/>Add products worth 400 lei to your cart and get a FREE wall LED lamp. Claim your gift directly in the cart!<br/><br/></p>",
+            "locale_codes": "sk,cz,hr,fr,gr"
+          }
+        },
+        "custom_image_EpUnF8": {
+          "type": "custom_image",
+          "name": "ENG 700 RON",
+          "settings": {
+            "image": "shopify://shop_images/700RON_ENG.jpg",
+            "alt_text": "discount volum aplice",
+            "action_type": "popup",
+            "link_url": "",
+            "popup_message": "<p><br/>Add products worth 700 lei to your cart and get a FREE LED chandelier. Claim your gift directly in the cart!<br/><br/></p>",
+            "locale_codes": "sk,cz,hr,fr,gr"
+          }
+        },
+        "custom_image_BtiL7M": {
+          "type": "custom_image",
+          "name": "ENG 1000 RON",
+          "settings": {
+            "image": "shopify://shop_images/1000RON_ENG.jpg",
+            "alt_text": "mobilier cadou orice baterie",
+            "action_type": "url",
+            "link_url": "shopify://collections/mobilier-baie",
+            "popup_message": "<p><br/>Add products worth 1000 lei to your cart and get a FREE LED chandelier with remote control. Claim your gift directly in the cart!<br/><br/></p>",
+            "locale_codes": "sk,cz,hr,fr,gr"
+          }
+        },
+        "custom_image_Kcw9gj": {
+          "type": "custom_image",
+          "name": "ENG MOBILIER",
+          "settings": {
+            "image": "shopify://shop_images/MOBILIER.png",
+            "alt_text": "mobilier cadou orice baterie",
+            "action_type": "url",
+            "link_url": "shopify://collections/mobilier-baie",
+            "popup_message": "",
+            "locale_codes": "sk,cz,hr,fr,gr"
+          }
+        },
+        "custom_image_Uk4m88": {
+          "type": "custom_image",
+          "name": "ENG LAVOAR",
+          "settings": {
+            "image": "shopify://shop_images/LAVOAR_ENG.png",
+            "alt_text": "cadou lavoar",
+            "action_type": "popup",
+            "link_url": "",
+            "popup_message": "<p><br/>Buy a washbasin sink now and get a FREE compatible faucet! Claim your gift directly in the cart!<br/><br/></p>",
+            "locale_codes": "sk,cz,hr,fr,gr"
+          }
+        },
+        "custom_image_3Lwqaq": {
+          "type": "custom_image",
+          "name": "ENG VOLUM",
+          "settings": {
+            "image": "shopify://shop_images/VOLUM_ENG.png",
+            "alt_text": "cadou lavoar",
+            "action_type": "popup",
+            "link_url": "",
+            "popup_message": "<p><br/>Buy more outdoor LED wall lights and enjoy increasing discounts. Claim your gift directly in the cart!<br/><br/></p>",
+            "locale_codes": "sk,cz,hr,fr,gr"
+          }
+        }
+      },
+      "block_order": [
+        "custom_image_caYwrT",
+        "custom_image_EpUnF8",
+        "custom_image_BtiL7M",
+        "custom_image_Kcw9gj",
+        "custom_image_Uk4m88",
+        "custom_image_3Lwqaq"
+      ],
+      "disabled": true,
+      "name": "ALC - Campaign List (ENG)",
+      "settings": {
+        "section_locale_codes": "",
+        "title": "",
+        "heading_size": "h1",
+        "image_ratio": "square",
+        "columns_desktop": 6,
+        "color_scheme": "",
+        "show_view_all": false,
+        "see_all_button_text": "See all products",
+        "see_all_url": "",
+        "columns_mobile": "2",
+        "swipe_on_mobile": true,
+        "padding_top": 0,
+        "padding_bottom": 12
+      }
+    },
+    "alc_collection_list_campaign_gFjNRH": {
+      "type": "alc-collection-list-campaign",
+      "blocks": {
+        "custom_image_pPeD6G": {
+          "type": "custom_image",
+          "name": "PL 400RON",
+          "settings": {
+            "image": "shopify://shop_images/400RON_PL.png",
+            "alt_text": "cadou 400 ron aplica led cheia sol",
+            "action_type": "popup",
+            "link_url": "",
+            "popup_message": "<p><br/>Tegyél a kosárba 700 lej értékű terméket, és AJÁNDÉKBA kapsz egy LED csillárt. Igényeld az ajándékot közvetlenül a kosárban!<br/><br/></p>",
+            "locale_codes": "pl"
+          }
+        },
+        "custom_image_3VyACV": {
+          "type": "custom_image",
+          "name": "HU 400RON",
+          "settings": {
+            "image": "shopify://shop_images/400RON_HU.png",
+            "alt_text": "cadou 400 ron aplica led cheia sol",
+            "action_type": "popup",
+            "link_url": "",
+            "popup_message": "<p><br/>Tegyél a kosárba 400 lej értékű terméket, és AJÁNDÉKBA kapsz egy fali LED lámpát. Igényeld az ajándékot közvetlenül a kosárban!<br/><br/></p>",
+            "locale_codes": "hu"
+          }
+        },
+        "custom_image_b8dzB6": {
+          "type": "custom_image",
+          "name": "PL 700 RON",
+          "settings": {
+            "image": "shopify://shop_images/700RON_PL.png",
+            "alt_text": "cadou 700 ron lustra led cerc",
+            "action_type": "popup",
+            "link_url": "",
+            "popup_message": "<p><br/>Dodaj do koszyka produkty za 700 lei i otrzymasz w PREZENCIE żyrandol LED. Odbierz prezent bezpośrednio w koszyku!<br/><br/></p>",
+            "locale_codes": "pl"
+          }
+        },
+        "custom_image_An7ipT": {
+          "type": "custom_image",
+          "name": "HU 700 RON",
+          "settings": {
+            "image": "shopify://shop_images/700RON_HU.png",
+            "alt_text": "cadou 700 ron lustra led cerc",
+            "action_type": "popup",
+            "link_url": "",
+            "popup_message": "<p><br/>Tegyél a kosárba 700 lej értékű terméket, és AJÁNDÉKBA kapsz egy LED csillárt. Igényeld az ajándékot közvetlenül a kosárban!<br/><br/></p>",
+            "locale_codes": "hu"
+          }
+        },
+        "custom_image_jXYNbd": {
+          "type": "custom_image",
+          "name": "PL 1000 RON",
+          "settings": {
+            "image": "shopify://shop_images/1000RON_PL.png",
+            "alt_text": "Campaign image",
+            "action_type": "popup",
+            "link_url": "",
+            "popup_message": "<p><br/>Dodaj do koszyka produkty za 1000 lei i otrzymasz w PREZENCIE żyrandol LED z pilotem. Odbierz prezent bezpośrednio w koszyku!<br/><br/></p>",
+            "locale_codes": "pl"
+          }
+        },
+        "custom_image_nPDF8i": {
+          "type": "custom_image",
+          "name": "HU 1000 RON",
+          "settings": {
+            "image": "shopify://shop_images/1000RON_HU.png",
+            "alt_text": "Campaign image",
+            "action_type": "popup",
+            "link_url": "",
+            "popup_message": "<p><br/>Tegyél a kosárba 1000 lej értékű terméket, és AJÁNDÉKBA kapsz egy távirányítós LED csillárt. Igényeld az ajándékot közvetlenül a kosárban!<br/><br/></p>",
+            "locale_codes": "hu"
+          }
+        },
+        "custom_image_LzAw3p": {
+          "type": "custom_image",
+          "name": "PL VOLUM",
+          "settings": {
+            "image": "shopify://shop_images/VOLUM_PL.png",
+            "alt_text": "discount volum aplice",
+            "action_type": "popup",
+            "link_url": "",
+            "popup_message": "<p><br/>Kup więcej zewnętrznych kinkietów LED i korzystaj z coraz większego rabatu. Odbierz prezent bezpośrednio w koszyku!<br/><br/></p>",
+            "locale_codes": "pl"
+          }
+        },
+        "custom_image_4zTmNJ": {
+          "type": "custom_image",
+          "name": "HU VOLUM",
+          "settings": {
+            "image": "shopify://shop_images/VOLUM_HU.png",
+            "alt_text": "discount volum aplice",
+            "action_type": "popup",
+            "link_url": "",
+            "popup_message": "<p><br/>Vásárolj több kültéri LED fali lámpát, és részesülj egyre nagyobb kedvezményben. Igényeld az ajándékot közvetlenül a kosárban!<br/><br/></p>",
+            "locale_codes": "hu"
+          }
+        },
+        "custom_image_VrNxwd": {
+          "type": "custom_image",
+          "name": "PL MOBILIER",
+          "settings": {
+            "image": "shopify://shop_images/MOBILIER_PL.png",
+            "alt_text": "mobilier cadou orice baterie",
+            "action_type": "popup",
+            "link_url": "shopify://collections/mobilier-baie",
+            "popup_message": "",
+            "locale_codes": "pl"
+          }
+        },
+        "custom_image_ddDj8H": {
+          "type": "custom_image",
+          "name": "HU MOBILIER",
+          "settings": {
+            "image": "shopify://shop_images/MOBILIER_HU.png",
+            "alt_text": "mobilier cadou orice baterie",
+            "action_type": "url",
+            "link_url": "shopify://collections/mobilier-baie",
+            "popup_message": "",
+            "locale_codes": "hu"
+          }
+        },
+        "custom_image_UUfgYy": {
+          "type": "custom_image",
+          "name": "PL LAVOAR",
+          "settings": {
+            "image": "shopify://shop_images/LAVOAR_PL.png",
+            "alt_text": "cadou lavoar",
+            "action_type": "popup",
+            "link_url": "",
+            "popup_message": "<p><br/>Kup teraz umywalkę i otrzymasz w PREZENCIE kompatybilną baterię! Odbierz prezent bezpośrednio w koszyku!<br/><br/></p>",
+            "locale_codes": "pl"
+          }
+        },
+        "custom_image_tJLxWj": {
+          "type": "custom_image",
+          "name": "HU LAVOAR",
+          "settings": {
+            "image": "shopify://shop_images/LAVOAR_HU.png",
+            "alt_text": "cadou lavoar",
+            "action_type": "popup",
+            "link_url": "",
+            "popup_message": "<p><br/>Vásárolj most egy mosdókagylót, és AJÁNDÉKBA kapsz egy kompatibilis csaptelepet! Igényeld az ajándékot közvetlenül a kosárban!<br/><br/></p>",
+            "locale_codes": "hu"
+          }
+        }
+      },
+      "block_order": [
+        "custom_image_pPeD6G",
+        "custom_image_3VyACV",
+        "custom_image_b8dzB6",
+        "custom_image_An7ipT",
+        "custom_image_jXYNbd",
+        "custom_image_nPDF8i",
+        "custom_image_LzAw3p",
+        "custom_image_4zTmNJ",
+        "custom_image_VrNxwd",
+        "custom_image_ddDj8H",
+        "custom_image_UUfgYy",
+        "custom_image_tJLxWj"
+      ],
+      "disabled": true,
+      "name": "ALC - Campaign List (PL & HU)",
+      "settings": {
+        "section_locale_codes": "",
+        "title": "",
+        "heading_size": "h1",
+        "image_ratio": "square",
+        "columns_desktop": 6,
+        "color_scheme": "",
+        "show_view_all": false,
+        "see_all_button_text": "See all products",
+        "see_all_url": "",
+        "columns_mobile": "2",
+        "swipe_on_mobile": true,
+        "padding_top": 0,
+        "padding_bottom": 12
+      }
+    },
+    "banner": {
+      "type": "alc-main-collection-banner",
+      "disabled": true,
+      "settings": {
+        "show_collection_description": true,
+        "show_collection_image": false,
+        "color_scheme": "scheme-15b3ebfc-72e7-42d0-af22-57c8d007abe9",
+        "show_collection_slider": true,
+        "slider_columns_desktop": 5,
+        "slider_enable_desktop": true,
+        "slider_columns_mobile": "2",
+        "slider_enable_mobile": true,
+        "slider_image_ratio": "square"
+      }
+    },
+    "alc_category_links_PiyAYB": {
+      "type": "alc-category-links",
+      "blocks": {
+        "category_link_3yDwg6": {
+          "type": "category_link",
+          "settings": {
+            "link_text": "Iluminat",
+            "locale_key": "",
+            "link_url": "shopify://collections/promo-lustre-led"
+          }
+        },
+        "category_link_fHMxTw": {
+          "type": "category_link",
+          "settings": {
+            "link_text": "Oglinzi LED",
+            "locale_key": "",
+            "link_url": "shopify://collections/promo-oglinzi-led"
+          }
+        },
+        "category_link_Ltrc87": {
+          "type": "category_link",
+          "settings": {
+            "link_text": "Outlet BF",
+            "locale_key": "",
+            "link_url": "shopify://collections/outlet"
+          }
+        },
+        "category_link_WMErAX": {
+          "type": "category_link",
+          "settings": {
+            "link_text": "Chiuvete",
+            "locale_key": "",
+            "link_url": "shopify://collections/chiuvete-cazi-cadite"
+          }
+        },
+        "category_link_CH8nUt": {
+          "type": "category_link",
+          "settings": {
+            "link_text": "Baterii & Coloane",
+            "locale_key": "",
+            "link_url": "shopify://collections/baterii-baie-bucatarie-coloane-de-dus"
+          }
+        },
+        "category_link_KyaANg": {
+          "type": "category_link",
+          "settings": {
+            "link_text": "Mobilier",
+            "locale_key": "",
+            "link_url": "shopify://collections/mobilier-de-baie-uscatoare-de-maini"
+          }
+        }
+      },
+      "block_order": [
+        "category_link_3yDwg6",
+        "category_link_fHMxTw",
+        "category_link_Ltrc87",
+        "category_link_WMErAX",
+        "category_link_CH8nUt",
+        "category_link_KyaANg"
+      ],
+      "disabled": true,
+      "name": "ALC - Category Links",
+      "settings": {
+        "alignment": "center",
+        "pill_bg_color": "#00adff",
+        "pill_text_color": "#ffffff",
+        "pill_border_color": "rgba(0,0,0,0)",
+        "pill_border_width": 0,
+        "padding_top": 24,
+        "padding_bottom": 36
+      }
+    },
+    "product-grid": {
+      "type": "alc-tw-product-grid",
+      "disabled": true,
+      "custom_css": [
+        ".rating-star {--color-rating-star: #fecf07; letter-spacing: 0.03em;}"
+      ],
+      "settings": {
+        "products_per_page": 20,
+        "image_ratio": "square",
+        "image_shape": "default",
+        "show_secondary_image": true,
+        "show_vendor": false,
+        "show_rating": true,
+        "quick_add": true,
+        "hide_out_of_stock": false,
+        "header_button_color": "#00adff",
+        "header_text_color": "#ffffff",
+        "header_background_style": "solid",
+        "header_bg_opacity": 100,
+        "see_all_button_text": "",
+        "grid_bg_color": "#ffffff"
+      }
+    },
+    "featured_collection_xYUGzc": {
+      "type": "featured-collection",
+      "name": "t:sections.featured-collection.presets.name",
+      "settings": {
+        "title": "",
+        "heading_size": "h1",
+        "description": "",
+        "show_description": false,
+        "description_style": "body",
+        "collection": "outlet",
+        "products_to_show": 25,
+        "columns_desktop": 4,
+        "full_width": false,
+        "show_view_all": true,
+        "view_all_style": "solid",
+        "enable_desktop_slider": false,
+        "color_scheme": "",
+        "image_ratio": "adapt",
+        "image_shape": "default",
+        "show_secondary_image": true,
+        "show_vendor": false,
+        "show_rating": true,
+        "quick_add": "standard",
+        "columns_mobile": "2",
+        "swipe_on_mobile": false,
+        "padding_top": 36,
+        "padding_bottom": 36
+      }
+    }
+  },
+  "order": [
+    "alc_breadcrumbs_Bd8j7D",
+    "custom_liquid_fKNUgr",
+    "alc_collection_list_campaign_GLLQYi",
+    "alc_collection_list_campaign_gFjNRH",
+    "banner",
+    "alc_category_links_PiyAYB",
+    "product-grid",
+    "featured_collection_xYUGzc"
+  ]
+}

@@ -1,0 +1,638 @@
+{% comment %}
+  Campaign version of product media gallery with overlay badges
+  Based on product-media-gallery.liquid with added campaign badges
+
+  Accepts:
+  - product: {Object} Product liquid object
+  - variant_images: {Array} Product images associated with a variant
+  - section: {Object} Section object for accessing settings
+  - limit: {Number} (optional) When passed, limits the number of media items to render
+
+  Usage:
+  {% render 'product-media-gallery-campaign', section: section %}
+{% endcomment %}
+
+{%- liquid
+  if section.settings.hide_variants and variant_images.size == product.media.size
+    assign single_media_visible = true
+  endif
+
+  if limit == 1
+    assign single_media_visible = true
+  endif
+
+  assign media_count = product.media.size
+  if section.settings.hide_variants and media_count > 1 and variant_images.size > 0
+    assign media_count = media_count | minus: variant_images.size | plus: 1
+  endif
+
+  if media_count == 1 or single_media_visible
+    assign single_media_visible_mobile = true
+  endif
+
+  if media_count == 0 or single_media_visible_mobile or section.settings.mobile_thumbnails == 'show' or section.settings.mobile_thumbnails == 'columns' and media_count < 3
+    assign hide_mobile_slider = true
+  endif
+
+  if section.settings.media_size == 'large'
+    assign media_width = 0.65
+  elsif section.settings.media_size == 'medium'
+    assign media_width = 0.55
+  elsif section.settings.media_size == 'small'
+    assign media_width = 0.45
+  endif
+
+  # Campaign badge data
+  assign featured_campaign = product.metafields.custom.featured_campaign.value
+  assign compare_at_price = product.selected_or_first_available_variant.compare_at_price
+  assign current_price = product.selected_or_first_available_variant.price
+  assign discount_percentage = 0
+
+  if compare_at_price and compare_at_price > current_price
+    assign discount_amount = compare_at_price | minus: current_price
+    assign discount_percentage = discount_amount | times: 100.0 | divided_by: compare_at_price | round
+  endif
+
+  # Configurable colors from section settings
+  assign campaign_bg_start = section.settings.campaign_badge_bg_start | default: '#d52b36'
+  assign campaign_bg_end = section.settings.campaign_badge_bg_end | default: '#aa1c2a'
+  assign campaign_text = section.settings.campaign_badge_text | default: '#ffffff'
+  assign discount_bg_start = section.settings.discount_badge_bg_start | default: '#ff1744'
+  assign discount_bg_end = section.settings.discount_badge_bg_end | default: '#d50000'
+  assign discount_text = section.settings.discount_badge_text | default: '#ffffff'
+
+  # Badge sizing and effects
+  assign enable_discount_glow = section.settings.enable_discount_glow | default: true
+  assign discount_glow_color = section.settings.discount_glow_color | default: '#ff1744'
+  assign discount_badge_corner_size = section.settings.discount_badge_corner_size | default: 100
+  assign campaign_banner_height = section.settings.campaign_banner_height | default: 100
+
+  # Free shipping badge settings
+  assign enable_free_shipping_badge = section.settings.enable_free_shipping_badge | default: false
+  assign free_shipping_threshold = section.settings.free_shipping_threshold | default: 0
+  assign free_shipping_badge_bg_start = section.settings.free_shipping_badge_bg_start | default: '#4caf50'
+  assign free_shipping_badge_bg_end = section.settings.free_shipping_badge_bg_end | default: '#2e7d32'
+  assign free_shipping_badge_text = section.settings.free_shipping_badge_text | default: '#ffffff'
+  assign free_shipping_badge_position = section.settings.free_shipping_badge_position | default: 'top-left'
+
+  # Check if product qualifies for free shipping
+  assign show_free_shipping_badge = false
+  if enable_free_shipping_badge
+    assign product_price_in_currency = current_price | divided_by: 100.0
+    if product_price_in_currency >= free_shipping_threshold
+      assign show_free_shipping_badge = true
+    endif
+  endif
+-%}
+
+<media-gallery
+  id="MediaGallery-{{ section.id }}"
+  role="region"
+  {% if section.settings.enable_sticky_info %}
+    class="product__column-sticky"
+  {% endif %}
+  aria-label="{{ 'products.product.media.gallery_viewer' | t }}"
+  data-desktop-layout="{{ section.settings.gallery_layout }}"
+  style="--campaign-bg-start: {{ campaign_bg_start }}; --campaign-bg-end: {{ campaign_bg_end }}; --campaign-text: {{ campaign_text }}; --discount-bg-start: {{ discount_bg_start }}; --discount-bg-end: {{ discount_bg_end }}; --discount-text: {{ discount_text }}; --discount-glow-color: {{ discount_glow_color }}; --badge-corner-scale: {{ discount_badge_corner_size | times: 0.01 }}; --banner-height-scale: {{ campaign_banner_height | times: 0.01 }}; --free-shipping-bg-start: {{ free_shipping_badge_bg_start }}; --free-shipping-bg-end: {{ free_shipping_badge_bg_end }}; --free-shipping-text: {{ free_shipping_badge_text }};"
+>
+  <div id="GalleryStatus-{{ section.id }}" class="visually-hidden" role="status"></div>
+  <slider-component id="GalleryViewer-{{ section.id }}" class="slider-mobile-gutter campaign-media-gallery">
+    <a class="skip-to-content-link button visually-hidden quick-add-hidden" href="#ProductInfo-{{ section.id }}">
+      {{ 'accessibility.skip_to_product_info' | t }}
+    </a>
+    <ul
+      id="Slider-Gallery-{{ section.id }}"
+      class="product__media-list contains-media grid grid--peek list-unstyled slider slider--mobile"
+      role="list"
+    >
+      {%- if product.selected_or_first_available_variant.featured_media != null -%}
+        {%- assign featured_media = product.selected_or_first_available_variant.featured_media -%}
+        <li
+          id="Slide-{{ section.id }}-{{ featured_media.id }}"
+          class="product__media-item grid__item slider__slide is-active{% if single_media_visible %} product__media-item--single{% endif %}{% if featured_media.media_type != 'image' %} product__media-item--full{% endif %}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}"
+          data-media-id="{{ section.id }}-{{ featured_media.id }}"
+        >
+          {%- assign media_position = 1 -%}
+
+          {% render 'product-thumbnail',
+            media: featured_media,
+            media_count: media_count,
+            position: media_position,
+            desktop_layout: section.settings.gallery_layout,
+            mobile_layout: section.settings.mobile_thumbnails,
+            loop: section.settings.enable_video_looping,
+            modal_id: section.id,
+            xr_button: true,
+            media_width: media_width,
+            media_fit: section.settings.media_fit,
+            constrain_to_viewport: section.settings.constrain_to_viewport,
+            lazy_load: false
+          %}
+        </li>
+      {%- endif -%}
+      {%- for media in product.media -%}
+        {% if media_position >= limit
+          or media_position >= 1
+          and section.settings.hide_variants
+          and variant_images contains media.src
+        %}
+          {% continue %}
+        {% endif %}
+
+        {%- unless media.id == product.selected_or_first_available_variant.featured_media.id -%}
+          <li
+            id="Slide-{{ section.id }}-{{ media.id }}"
+            class="product__media-item grid__item slider__slide{% if single_media_visible %} product__media-item--single{% endif %}{% if product.selected_or_first_available_variant.featured_media == nil and forloop.index == 1 %} is-active{% endif %}{% if media.media_type != 'image' %} product__media-item--full{% endif %}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}"
+            data-media-id="{{ section.id }}-{{ media.id }}"
+          >
+            {%- liquid
+              assign media_position = media_position | default: 0 | plus: 1
+              assign lazy_load = false
+              if media_position > 1
+                assign lazy_load = true
+              endif
+            -%}
+
+            {% render 'product-thumbnail',
+              media: media,
+              media_count: media_count,
+              position: media_position,
+              desktop_layout: section.settings.gallery_layout,
+              mobile_layout: section.settings.mobile_thumbnails,
+              loop: section.settings.enable_video_looping,
+              modal_id: section.id,
+              xr_button: true,
+              media_width: media_width,
+              media_fit: section.settings.media_fit,
+              constrain_to_viewport: section.settings.constrain_to_viewport,
+              lazy_load: lazy_load
+            %}
+          </li>
+        {%- endunless -%}
+      {%- endfor -%}
+    </ul>
+
+    <!-- Campaign Badges - Fixed position on gallery container -->
+    <!-- Free Shipping Badge -->
+    {%- if show_free_shipping_badge -%}
+      <div class="campaign-gallery-badge free-shipping-badge free-shipping-{{ free_shipping_badge_position }}">
+        <span class="free-shipping-icon">🚚</span>
+        <span class="free-shipping-text">{{ 'alc-benefits.free_shipping' | t }}</span>
+      </div>
+    {%- endif -%}
+
+    <!-- Discount Badge (Top Right Corner) -->
+    {%- if discount_percentage > 0 -%}
+      <div class="campaign-gallery-badge campaign-discount-badge">
+        <span class="discount-percentage">-{{ discount_percentage }}%</span>
+        <span class="discount-text">{{ 'products.product.on_sale' | t }}</span>
+      </div>
+    {%- endif -%}
+
+    <!-- Featured Campaign Badge (Bottom Banner) -->
+    {%- if featured_campaign.title != blank -%}
+      <div class="campaign-gallery-badge campaign-featured-badge">
+        <div class="featured-badge-content">
+          <span class="featured-badge-icon">🔥</span>
+          <span class="featured-badge-text">{{ featured_campaign.title | upcase }}</span>
+          <span class="featured-badge-icon">🔥</span>
+        </div>
+      </div>
+    {%- endif -%}
+    <div class="slider-buttons quick-add-hidden{% if hide_mobile_slider %} small-hide{% endif %}">
+      <button
+        type="button"
+        class="slider-button slider-button--prev"
+        name="previous"
+        aria-label="{{ 'general.slider.previous_slide' | t }}"
+      >
+        <span class="svg-wrapper">
+          {{- 'icon-caret.svg' | inline_asset_content -}}
+        </span>
+      </button>
+      <div class="slider-counter caption">
+        <span class="slider-counter--current">1</span>
+        <span aria-hidden="true"> / </span>
+        <span class="visually-hidden">{{ 'general.slider.of' | t }}</span>
+        <span class="slider-counter--total">{{ media_count }}</span>
+      </div>
+      <button
+        type="button"
+        class="slider-button slider-button--next"
+        name="next"
+        aria-label="{{ 'general.slider.next_slide' | t }}"
+      >
+        <span class="svg-wrapper">
+          {{- 'icon-caret.svg' | inline_asset_content -}}
+        </span>
+      </button>
+    </div>
+  </slider-component>
+  {%- if product.media.size > 1
+    and section.settings.gallery_layout contains 'thumbnail'
+    or section.settings.mobile_thumbnails == 'show'
+  -%}
+    <slider-component
+      id="GalleryThumbnails-{{ section.id }}"
+      class="thumbnail-slider slider-mobile-gutter quick-add-hidden{% unless section.settings.gallery_layout contains 'thumbnail' %} medium-hide large-up-hide{% endunless %}{% if section.settings.mobile_thumbnails != 'show' %} small-hide{% endif %}{% if media_count <= 3 %} thumbnail-slider--no-slide{% endif %}"
+    >
+      <button
+        type="button"
+        class="slider-button slider-button--prev{% if media_count <= 3 %} small-hide{% endif %}{% if media_count <= 4 %} medium-hide large-up-hide{% endif %}"
+        name="previous"
+        aria-label="{{ 'general.slider.previous_slide' | t }}"
+        aria-controls="GalleryThumbnails-{{ section.id }}"
+        data-step="3"
+      >
+        <span class="svg-wrapper">
+          {{- 'icon-caret.svg' | inline_asset_content -}}
+        </span>
+      </button>
+      <ul
+        id="Slider-Thumbnails-{{ section.id }}"
+        class="thumbnail-list list-unstyled slider slider--mobile"
+      >
+        {%- capture sizes -%}
+          (min-width: {{ settings.page_width }}px) calc(({{ settings.page_width | minus: 100 | times: media_width | round }} - 4rem) / 4),
+          (min-width: 990px) calc(({{ media_width | times: 100 }}vw - 4rem) / 4),
+          (min-width: 750px) calc((100vw - 15rem) / 8),
+          calc((100vw - 8rem) / 3)
+        {%- endcapture -%}
+        {%- if product.selected_or_first_available_variant.featured_media != null -%}
+          {%- assign featured_media = product.selected_or_first_available_variant.featured_media -%}
+          <li
+            id="Slide-Thumbnails-{{ section.id }}-0"
+            class="thumbnail-list__item slider__slide{% if section.settings.hide_variants and variant_images contains featured_media.src %} thumbnail-list_item--variant{% endif %}"
+            data-target="{{ section.id }}-{{ featured_media.id }}"
+            data-media-position="1"
+          >
+            {%- capture thumbnail_id -%}
+              Thumbnail-{{ section.id }}-0
+            {%- endcapture -%}
+            <button
+              class="thumbnail global-media-settings global-media-settings--no-shadow"
+              aria-label="{%- if featured_media.media_type == 'image' -%}{{ 'products.product.media.load_image' | t: index: media_position }}{%- elsif featured_media.media_type == 'model' -%}{{ 'products.product.media.load_model' | t: index: media_position }}{%- elsif featured_media.media_type == 'video' or featured_media.media_type == 'external_video' -%}{{ 'products.product.media.load_video' | t: index: media_position }}{%- endif -%}"
+              aria-current="true"
+              aria-controls="GalleryViewer-{{ section.id }}"
+              aria-describedby="{{ thumbnail_id }}"
+            >
+              {%- if featured_media.media_type == 'model' -%}
+                <span class="thumbnail__badge" aria-hidden="true">
+                  <span class="svg-wrapper">
+                    {{- 'icon-3d-model.svg' | inline_asset_content -}}
+                  </span>
+                </span>
+              {%- elsif featured_media.media_type == 'video' or featured_media.media_type == 'external_video' -%}
+                <span class="thumbnail__badge" aria-hidden="true">
+                  <span class="svg-wrapper">
+                    {{- 'icon-play.svg' | inline_asset_content -}}
+                  </span>
+                </span>
+              {%- endif -%}
+              {{
+                featured_media.preview_image
+                | image_url: width: 416
+                | image_tag:
+                  loading: 'lazy',
+                  sizes: sizes,
+                  widths: '54, 74, 104, 162, 208, 324, 416',
+                  id: thumbnail_id,
+                  alt: featured_media.alt
+                | escape
+              }}
+            </button>
+          </li>
+        {%- endif -%}
+        {%- for media in product.media -%}
+          {%- unless media.id == product.selected_or_first_available_variant.featured_media.id -%}
+            <li
+              id="Slide-Thumbnails-{{ section.id }}-{{ media.position }}"
+              class="thumbnail-list__item slider__slide{% if section.settings.hide_variants and variant_images contains media.src %} thumbnail-list_item--variant{% endif %}"
+              data-target="{{ section.id }}-{{ media.id }}"
+              data-media-position="{{ media.position }}"
+            >
+              {%- capture thumbnail_id -%}
+                Thumbnail-{{ section.id }}-{{ forloop.index }}
+              {%- endcapture -%}
+              <button
+                class="thumbnail global-media-settings global-media-settings--no-shadow"
+                aria-label="{%- if media.media_type == 'image' -%}{{ 'products.product.media.load_image' | t: index: media.position }}{%- elsif media.media_type == 'model' -%}{{ 'products.product.media.load_model' | t: index: media.position }}{%- elsif media.media_type == 'video' or media.media_type == 'external_video' -%}{{ 'products.product.media.load_video' | t: index: media.position }}{%- endif -%}"
+                {% if media == product.selected_or_first_available_variant.featured_media
+                  or product.selected_or_first_available_variant.featured_media == null
+                  and forloop.index == 1
+                %}
+                  aria-current="true"
+                {% endif %}
+                aria-controls="GalleryViewer-{{ section.id }}"
+                aria-describedby="{{ thumbnail_id }}"
+              >
+                {%- if media.media_type == 'model' -%}
+                  <span class="thumbnail__badge" aria-hidden="true">
+                    <span class="svg-wrapper">
+                      {{- 'icon-3d-model.svg' | inline_asset_content -}}
+                    </span>
+                  </span>
+                {%- elsif media.media_type == 'video' or media.media_type == 'external_video' -%}
+                  <span class="thumbnail__badge" aria-hidden="true">
+                    <span class="svg-wrapper">
+                      {{- 'icon-play.svg' | inline_asset_content -}}
+                    </span>
+                  </span>
+                {%- endif -%}
+                {{
+                  media.preview_image
+                  | image_url: width: 416
+                  | image_tag:
+                    loading: 'lazy',
+                    sizes: sizes,
+                    widths: '54, 74, 104, 162, 208, 324, 416',
+                    id: thumbnail_id,
+                    alt: media.alt
+                  | escape
+                }}
+              </button>
+            </li>
+          {%- endunless -%}
+        {%- endfor -%}
+      </ul>
+      <button
+        type="button"
+        class="slider-button slider-button--next{% if media_count <= 3 %} small-hide{% endif %}{% if media_count <= 4 %} medium-hide large-up-hide{% endif %}"
+        name="next"
+        aria-label="{{ 'general.slider.next_slide' | t }}"
+        aria-controls="GalleryThumbnails-{{ section.id }}"
+        data-step="3"
+      >
+        <span class="svg-wrapper">
+          {{- 'icon-caret.svg' | inline_asset_content -}}
+        </span>
+      </button>
+    </slider-component>
+  {%- endif -%}
+</media-gallery>
+
+<style>
+  /* Campaign badges - positioned on slider-component container */
+  .campaign-media-gallery {
+    position: relative;
+  }
+
+  /* Ensure the image list has no bottom margin that creates gap */
+  .campaign-media-gallery .product__media-list {
+    margin-bottom: 0;
+  }
+
+  /* Add gap between main gallery and thumbnails on desktop */
+  @media (min-width: 750px) {
+    .campaign-media-gallery {
+      margin-bottom: 2rem;
+    }
+  }
+
+  /* Base styles for all gallery badges */
+  .campaign-gallery-badge {
+    position: absolute;
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  /* Discount badge (top right corner) */
+  .campaign-discount-badge {
+    top: calc(1rem * var(--badge-corner-scale, 1));
+    right: calc(1rem * var(--badge-corner-scale, 1));
+    background: linear-gradient(135deg, var(--discount-bg-start), var(--discount-bg-end));
+    color: var(--discount-text);
+    padding: calc(0.5rem * var(--badge-corner-scale, 1)) calc(0.75rem * var(--badge-corner-scale, 1));
+    border-radius: calc(8px * var(--badge-corner-scale, 1));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: calc(4rem * var(--badge-corner-scale, 1));
+    transform: rotate(-5deg) scale(var(--badge-corner-scale, 1));
+    transform-origin: top right;
+    animation: discountBounce 2s infinite alternate;
+    font-family: var(--font-heading-family, inherit);
+  }
+
+  /* Conditional glow */
+  media-gallery[style*="--discount-glow-color"] .campaign-discount-badge {
+    box-shadow: 0 4px 12px color-mix(in srgb, var(--discount-glow-color) 40%, transparent);
+  }
+
+  .discount-percentage {
+    font-size: 1.25rem;
+    font-weight: 900;
+    line-height: 1;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+  }
+
+  .discount-text {
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    margin-top: 0.1rem;
+    text-transform: uppercase;
+  }
+
+  @keyframes discountBounce {
+    0% { transform: rotate(-5deg) scale(1); }
+    100% { transform: rotate(-5deg) scale(1.05); }
+  }
+
+  /* Featured campaign badge (bottom banner) */
+  .campaign-featured-badge {
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--campaign-bg-start) 95%, transparent), color-mix(in srgb, var(--campaign-bg-end) 95%, transparent));
+    backdrop-filter: blur(4px);
+    border-top: 2px solid rgba(255, 255, 255, 0.2);
+    transform: scaleY(var(--banner-height-scale, 1));
+    transform-origin: bottom;
+  }
+
+  .featured-badge-content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: calc(0.75rem * var(--banner-height-scale, 1)) calc(1rem * var(--banner-height-scale, 1));
+    gap: calc(0.5rem * var(--banner-height-scale, 1));
+  }
+
+  .featured-badge-text {
+    font-size: calc(0.875rem * var(--banner-height-scale, 1));
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--campaign-text);
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+    font-family: var(--font-heading-family, inherit);
+  }
+
+  .featured-badge-icon {
+    font-size: calc(1rem * var(--banner-height-scale, 1));
+    animation: flameFlicker 1s infinite alternate;
+  }
+
+  /* Free shipping badge */
+  .free-shipping-badge {
+    z-index: 3;
+    background: linear-gradient(135deg, var(--free-shipping-bg-start), var(--free-shipping-bg-end));
+    color: var(--free-shipping-text);
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    box-shadow: 0 4px 12px rgba(76, 175, 80, 0.4);
+    animation: freeShippingPulse 2s infinite alternate;
+    font-family: var(--font-heading-family, inherit);
+  }
+
+  .free-shipping-top-left {
+    top: 1rem;
+    left: 1rem;
+  }
+
+  .free-shipping-top-center {
+    top: 1rem;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .free-shipping-bottom-center {
+    bottom: 3.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .free-shipping-icon {
+    font-size: 1.25rem;
+    line-height: 1;
+  }
+
+  .free-shipping-text {
+    font-size: 0.875rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
+  }
+
+  @keyframes freeShippingPulse {
+    0% {
+      box-shadow: 0 4px 12px rgba(76, 175, 80, 0.4);
+      transform: scale(1);
+    }
+    100% {
+      box-shadow: 0 6px 16px rgba(76, 175, 80, 0.6);
+      transform: scale(1.03);
+    }
+  }
+
+  /* Adjust animation for positioned badges */
+  .free-shipping-top-center {
+    animation: freeShippingPulseCenter 2s infinite alternate;
+  }
+
+  .free-shipping-bottom-center {
+    animation: freeShippingPulseCenter 2s infinite alternate;
+  }
+
+  @keyframes freeShippingPulseCenter {
+    0% {
+      box-shadow: 0 4px 12px rgba(76, 175, 80, 0.4);
+      transform: translateX(-50%) scale(1);
+    }
+    100% {
+      box-shadow: 0 6px 16px rgba(76, 175, 80, 0.6);
+      transform: translateX(-50%) scale(1.03);
+    }
+  }
+
+  @keyframes campaignPulse {
+    0%, 100% { background: linear-gradient(90deg, rgba(213, 43, 54, 0.95), rgba(170, 28, 42, 0.95)); }
+    50% { background: linear-gradient(90deg, rgba(255, 23, 68, 0.95), rgba(213, 43, 54, 0.95)); }
+  }
+
+  @keyframes flameFlicker {
+    0% { transform: scale(1) rotate(-2deg); }
+    100% { transform: scale(1.1) rotate(2deg); }
+  }
+
+  /* Mobile responsive */
+  @media (max-width: 749px) {
+    .campaign-discount-badge {
+      top: calc(0.5rem * var(--badge-corner-scale, 1));
+      right: calc(0.5rem * var(--badge-corner-scale, 1));
+      padding: calc(0.4rem * var(--badge-corner-scale, 1)) calc(0.6rem * var(--badge-corner-scale, 1));
+      min-width: calc(3rem * var(--badge-corner-scale, 1));
+    }
+
+    .discount-percentage {
+      font-size: 1rem;
+    }
+
+    .discount-text {
+      font-size: 0.55rem;
+    }
+
+    .featured-badge-content {
+      padding: calc(0.5rem * var(--banner-height-scale, 1)) calc(0.75rem * var(--banner-height-scale, 1));
+      gap: calc(0.25rem * var(--banner-height-scale, 1));
+    }
+
+    .featured-badge-text {
+      font-size: calc(0.75rem * var(--banner-height-scale, 1));
+    }
+
+    .featured-badge-icon {
+      font-size: calc(0.875rem * var(--banner-height-scale, 1));
+    }
+
+    .free-shipping-badge {
+      padding: 0.4rem 0.75rem;
+    }
+
+    .free-shipping-top-left {
+      top: 0.5rem;
+      left: 0.5rem;
+    }
+
+    .free-shipping-top-center {
+      top: 0.5rem;
+    }
+
+    .free-shipping-bottom-center {
+      bottom: 3rem;
+    }
+
+    .free-shipping-icon {
+      font-size: 1rem;
+    }
+
+    .free-shipping-text {
+      font-size: 0.7rem;
+    }
+  }
+
+  /* Urgent state styles */
+  .campaign-urgent .campaign-discount-badge {
+    background: linear-gradient(135deg, #ff6b00, #e65100);
+    animation: urgentFlash 0.8s infinite alternate;
+  }
+
+  .campaign-urgent .campaign-featured-badge {
+    background: linear-gradient(90deg, rgba(255, 107, 0, 0.95), rgba(230, 81, 0, 0.95));
+  }
+
+  @keyframes urgentFlash {
+    0% {
+      box-shadow: 0 4px 12px color-mix(in srgb, var(--discount-glow-color, #ff6b00) 60%, transparent);
+      transform: rotate(-5deg) scale(var(--badge-corner-scale, 1));
+    }
+    100% {
+      box-shadow: 0 6px 20px color-mix(in srgb, var(--discount-glow-color, #ff6b00) 80%, transparent);
+      transform: rotate(-5deg) scale(calc(var(--badge-corner-scale, 1) * 1.05));
+    }
+  }
+</style>

@@ -62,11 +62,6 @@
     rgba(var(--color-shadow), var(--shadow-opacity));
 }
 
-/* Needed for gradient continuity with or without animation, the transform scopes the gradient to its container which happens already when animation are turned on */
-.card--card.gradient,
-.card__inner.gradient {
-  transform: perspective(0);
-}
 
 /* Needed for gradient continuity with or without animation so that transparent PNG images come up as we would expect */
 .card__inner.color-scheme-1 {
@@ -125,9 +120,10 @@
 .card__content {
   display: grid;
   grid-template-rows: minmax(0, 1fr) max-content minmax(0, 1fr);
-  padding: 1rem;
+  padding: 0.5rem;
   width: 100%;
   flex-grow: 1;
+  border-radius: 0px 0px 5px 5px;
 }
 
 .card__content--auto-margins {
@@ -136,7 +132,7 @@
 
 .card__information {
   grid-row-start: 2;
-  padding: 1.3rem 1rem;
+  padding-top: 0.5rem;
 }
 
 .card:not(.ratio) > .card__content {
@@ -265,8 +261,8 @@
 
 @media screen and (min-width: 750px) {
   .card__information {
-    padding-bottom: 1.7rem;
-    padding-top: 1.7rem;
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
   }
 }
 
@@ -495,7 +491,7 @@
 }
 
 .card-information > *:not(.visually-hidden:first-child) + *:not(.rating):not(.card__information-volume-pricing-note) {
-  margin-top: 0.7rem;
+  margin-top: 0.5rem;
 }
 
 .card-information .caption {
