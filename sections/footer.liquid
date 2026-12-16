@@ -65,6 +65,15 @@
 .footer .justify-content-center { justify-content: center !important; }
 .footer .text-center { text-align: center !important; }
 .footer .mt-2 { margin-top: .5rem !important; }
+
+.footer-icon { display: inline-flex; flex-shrink: 0; width: 1.4rem; height: 1.4rem; margin-right: .4rem; }
+.footer-icon svg { width: 100%; height: 100%; }
+/* Let long text (the e-mail address) wrap inside its column instead of running into the next one. */
+.footer li.d-flex > :not(.footer-icon) { min-width: 0; overflow-wrap: anywhere; }
+.footer .social-links { display: flex; justify-content: center; gap: 2rem; padding-bottom: 2rem; }
+.footer .social-link { display: inline-flex; color: rgb(252, 252, 252); }
+.footer .social-link:hover { color: #fff; opacity: .7; }
+.footer .social-link .footer-icon { width: 2.2rem; height: 2.2rem; margin-right: 0; }
 </style>
 
 <footer class="footer" data-section-id="{{ section.id }}" data-section-type="footer">
@@ -149,20 +158,17 @@
                 <h4 class="widget-title">Contact</h4>
                 <ul class="widget-body">
                   <li class="d-flex align-items-center">
-                    <!-- phone icon -->
-                    <svg width="18px" height="18px" class="mr-1" ...>...</svg>
+                    <span class="footer-icon" aria-hidden="true">{{- 'icon-phone.svg' | inline_asset_content -}}</span>
                     <a href="tel:021 555 7252">021 555 7252</a>
                   </li>
                   <li class="d-flex align-items-center">
-                    <!-- whatsapp icon -->
-                    <svg width="24px" height="24px" class="mr-1" ...>...</svg>
+                    <span class="footer-icon" aria-hidden="true">{{- 'icon-whatsapp.svg' | inline_asset_content -}}</span>
                     <a href="https://api.whatsapp.com/send?phone=40723029676&amp;text=Salut" target="_blank"
                       >0723029676</a
                     >
                   </li>
                   <li class="d-flex align-items-center">
-                    <!-- email icon -->
-                    <svg width="20px" height="20px" class="mr-1" ...>...</svg>
+                    <span class="footer-icon" aria-hidden="true">{{- 'icon-email.svg' | inline_asset_content -}}</span>
                     <a href="mailto:contact@alessandrodesign.ro" style="word-wrap: break-word"
                       >contact@alessandrodesign.ro</a
                     >
@@ -177,13 +183,11 @@
               <div class="widget widget-info">
                 <ul class="widget-body">
                   <li class="d-flex align-items-center">
-                    <!-- schedule icon -->
-                    <svg width="20px" height="20px" class="mr-1" ...>...</svg>
+                    <span class="footer-icon" aria-hidden="true">{{- 'icon-clock.svg' | inline_asset_content -}}</span>
                     <div>Program Relatii Clienti: L-V: 10-18</div>
                   </li>
                   <li class="d-flex align-items-center">
-                    <!-- location icon -->
-                    <svg width="24px" height="24px" class="mr-1" ...>...</svg>
+                    <span class="footer-icon" aria-hidden="true">{{- 'icon-location.svg' | inline_asset_content -}}</span>
                     <div>Showroom Voluntari: L-V: 9-18; S: 9-15; Showroom Vulcanescu: L-V: 10-19; S: 10-16;</div>
                   </li>
                 </ul>
@@ -234,21 +238,18 @@
         </p>
       </div>
       <div class="social-links">
-        <a
-          href="https://www.facebook.com/alessandrodesign.ro"
-          target="_blank"
-          class="social-link social-facebook fab fa-facebook-f"
-        ></a>
-        <a
-          href="https://www.instagram.com/alessandrodesign.ro/"
-          target="_blank"
-          class="social-link social-instagram fab fa-instagram"
-        ></a>
-        <a
-          href="https://www.youtube.com/channel/UCIhyazE1pBVcDZZlf-_JeSg"
-          target="_blank"
-          class="social-link social-youtube fab fa-youtube"
-        ></a>
+        <a href="https://www.facebook.com/alessandrodesign.ro" target="_blank" class="social-link social-facebook">
+          <span class="footer-icon" aria-hidden="true">{{- 'icon-facebook.svg' | inline_asset_content -}}</span>
+          <span class="visually-hidden">Facebook</span>
+        </a>
+        <a href="https://www.instagram.com/alessandrodesign.ro/" target="_blank" class="social-link social-instagram">
+          <span class="footer-icon" aria-hidden="true">{{- 'icon-instagram.svg' | inline_asset_content -}}</span>
+          <span class="visually-hidden">Instagram</span>
+        </a>
+        <a href="https://www.youtube.com/channel/UCIhyazE1pBVcDZZlf-_JeSg" target="_blank" class="social-link social-youtube">
+          <span class="footer-icon" aria-hidden="true">{{- 'icon-youtube.svg' | inline_asset_content -}}</span>
+          <span class="visually-hidden">YouTube</span>
+        </a>
       </div>
     </div>
     <!-- End FooterBottom -->
