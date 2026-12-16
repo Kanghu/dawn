@@ -197,7 +197,8 @@
       {%- assign words_key = title_key | split: ' ' -%}
       {%- capture title_html -%}
         {%- for word in words -%}
-          {%- unless forloop.first %} {% endunless -%}
+          {%- comment -%} An output tag, not a bare space: Shopify drops a block that holds only whitespace. {%- endcomment -%}
+          {%- unless forloop.first -%}{{ ' ' }}{%- endunless -%}
           {%- assign word_key = words_key[forloop.index0] | default: '' -%}
           {%- assign last_char = word | slice: -1 -%}
           {%- if word contains '/' and last_char != '/' -%}
