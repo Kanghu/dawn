@@ -1521,6 +1521,16 @@
         "default": false,
         "label": "t:settings_schema.search_input.settings.predictive_search_show_price.label",
         "info": "t:settings_schema.search_input.settings.predictive_search_show_price.info"
+      },
+      {
+        "type": "range",
+        "id": "predictive_search_products_limit",
+        "min": 3,
+        "max": 10,
+        "step": 1,
+        "default": 6,
+        "label": "Products in search suggestions",
+        "info": "Three per row on desktop, one per row on phones. Popular searches and categories for the empty field are set on the header section."
       }
     ]
   },
