@@ -1,8 +1,16 @@
 {% comment %}
-  Renders a header search form directly in the header (styles: assets/alc-header.css).
-  One magnifier on the left doubles as the submit button; the clear button shows while
-  there is text. Dawn's predictive-search.js reads the input[type=search] and the
-  button[type=reset], so both keep their types.
+  Renders a header search form directly in the header (styles: assets/alc-header.css for the
+  field, assets/component-predictive-search.css for the drop-down). One magnifier on the left
+  doubles as the submit button; the clear button shows while there is text.
+
+  With predictive search on (theme settings > Search behaviour), the field opens a drop-down
+  driven by assets/predictive-search.js:
+  - empty field: the visitor's recent searches (kept in their browser), the popular searches
+    and the popular categories set on the header section; without categories set there, the
+    collections at the top of the header menu;
+  - while typing: sections/predictive-search.liquid, fetched from Shopify, goes in
+    [data-ps-results]; when nothing is found the popular blocks show under the message.
+  The header renders this snippet once per breakpoint, so every id starts with input_id.
 
   Accepts:
   - input_id: {String} Id for the search input element (required, unique per page)
@@ -10,9 +18,31 @@
   Usage:
   {% render 'alc-header-search', input_id: 'My-Id'%}
 {% endcomment %}
+{%- liquid
+  assign ps_on = settings.predictive_search_enabled
+  assign ps_id = input_id | append: '-ps'
+
+  if ps_on
+    assign popular_terms = section.settings.search_popular_terms | default: '' | split: ','
+
+    assign ps_collections = section.settings.search_collections
+    if ps_collections == blank
+      assign ps_menu = section.settings.menu
+      if ps_menu == blank
+        assign ps_menu = linklists['main-menu']
+      endif
+      assign ps_collections = ps_menu.links | where: 'type', 'collection_link' | map: 'object'
+    endif
+
+    assign show_recent = true
+    if section.settings.search_show_recent == false
+      assign show_recent = false
+    endif
+  endif
+-%}
 
 <div class="alc-hd-search">
-  {%- if settings.predictive_search_enabled -%}
+  {%- if ps_on -%}
     <predictive-search class="alc-hd-search__predictive" data-loading-text="{{ 'accessibility.loading' | t }}">
   {%- endif -%}
   <form action="{{ routes.search_url }}" method="get" role="search" class="alc-hd-search__form">
@@ -29,11 +59,10 @@
         value="{{ search.terms | escape }}"
         placeholder="{{ 'general.search.search' | t }}"
         enterkeyhint="search"
-        {%- if settings.predictive_search_enabled -%}
+        {%- if ps_on -%}
           role="combobox"
           aria-expanded="false"
-          aria-owns="predictive-search-results"
-          aria-controls="predictive-search-results"
+          aria-controls="{{ ps_id }}-idle"
           aria-haspopup="listbox"
           aria-autocomplete="list"
           autocorrect="off"
@@ -50,15 +79,116 @@
         {%- render 'alc-header-icon', name: 'close' -%}
       </button>
     </div>
+    <input type="hidden" name="options[prefix]" value="last">
 
-    {%- if settings.predictive_search_enabled -%}
-      <div class="predictive-search alc-hd-search__results" tabindex="-1" data-predictive-search>
-        {%- render 'loading-spinner', class: 'predictive-search__loading-state hidden' -%}
+    {%- if ps_on -%}
+      <div class="predictive-search alc-hd-search__results alc-ps" id="{{ ps_id }}" tabindex="-1" data-predictive-search>
+        <div
+          class="alc-ps__idle"
+          id="{{ ps_id }}-idle"
+          role="listbox"
+          aria-label="{{ 'general.search.search' | t }}"
+          data-ps-idle
+        >
+          {%- if show_recent -%}
+            <div class="alc-ps__block alc-ps__block--recent" data-ps-recent hidden>
+              <div class="alc-ps__head">
+                <p class="alc-ps__heading" id="{{ ps_id }}-heading-recent">
+                  {%- render 'alc-search-i18n', key: 'recent_searches' -%}
+                </p>
+                <button type="button" class="alc-ps__text-btn" data-ps-recent-clear>
+                  {%- render 'alc-search-i18n', key: 'clear' -%}
+                </button>
+              </div>
+              <ul
+                class="alc-ps__chips"
+                role="group"
+                aria-labelledby="{{ ps_id }}-heading-recent"
+                data-ps-recent-list
+                data-remove-label="{% render 'alc-search-i18n', key: 'remove' %}"
+              ></ul>
+            </div>
+          {%- endif -%}
+
+          {%- capture popular_items -%}
+            {%- for term in popular_terms limit: 10 -%}
+              {%- comment -%} A new name: assigning to the loop variable would not change it. {%- endcomment -%}
+              {%- assign popular_term = term | strip -%}
+              {%- if popular_term == blank -%}{%- continue -%}{%- endif -%}
+              <li class="alc-ps__chip-item" id="{{ ps_id }}-popular-{{ forloop.index }}" role="option" aria-selected="false">
+                <a
+                  class="alc-ps__chip"
+                  href="{{ routes.search_url }}?q={{ popular_term | url_encode }}&options%5Bprefix%5D=last"
+                  tabindex="-1"
+                  data-ps-query="{{ popular_term | escape }}"
+                >
+                  <svg class="alc-ps__icon" aria-hidden="true" focusable="false" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 16.5 6-6 4 4 7-7"/><path d="M15 7.5h5.5V13"/></svg>
+                  <span>{{ popular_term | escape }}</span>
+                </a>
+              </li>
+            {%- endfor -%}
+          {%- endcapture -%}
+          {%- if popular_items != blank -%}
+            <div class="alc-ps__block alc-ps__block--popular" data-ps-popular>
+              <p class="alc-ps__heading" id="{{ ps_id }}-heading-popular">
+                {%- render 'alc-search-i18n', key: 'popular_searches' -%}
+              </p>
+              <ul class="alc-ps__chips" role="group" aria-labelledby="{{ ps_id }}-heading-popular">
+                {{- popular_items -}}
+              </ul>
+            </div>
+          {%- endif -%}
+
+          {%- if ps_collections.size > 0 -%}
+            <div class="alc-ps__block alc-ps__block--categories" data-ps-categories>
+              <p class="alc-ps__heading" id="{{ ps_id }}-heading-categories">
+                {%- render 'alc-search-i18n', key: 'popular_categories' -%}
+              </p>
+              <ul class="alc-ps__tiles" role="group" aria-labelledby="{{ ps_id }}-heading-categories">
+                {%- for collection in ps_collections limit: 8 -%}
+                  <li class="alc-ps__tile-item" id="{{ ps_id }}-category-{{ forloop.index }}" role="option" aria-selected="false">
+                    <a class="alc-ps__tile" href="{{ collection.url }}" tabindex="-1">
+                      <span class="alc-ps__tile-media">
+                        {%- if collection.featured_image != blank -%}
+                          {{-
+                            collection.featured_image
+                            | image_url: width: 240
+                            | image_tag:
+                              widths: '120, 180, 240',
+                              sizes: '(min-width: 750px) 120px, 30vw',
+                              loading: 'lazy',
+                              alt: '',
+                              class: 'alc-ps__tile-img'
+                          -}}
+                        {%- else -%}
+                          <span class="alc-ps__tile-letter" aria-hidden="true">{{ collection.title | slice: 0 | upcase }}</span>
+                        {%- endif -%}
+                      </span>
+                      <span class="alc-ps__tile-title">{{ collection.title | escape }}</span>
+                    </a>
+                  </li>
+                {%- endfor -%}
+              </ul>
+            </div>
+          {%- endif -%}
+        </div>
+
+        <div class="alc-ps__results" data-ps-results></div>
+
+        <div class="alc-ps__skeleton" aria-hidden="true">
+          <div class="alc-ps__skeleton-side">
+            <span></span><span></span><span></span><span></span>
+          </div>
+          <div class="alc-ps__skeleton-main">
+            <span></span><span></span><span></span><span></span><span></span><span></span>
+          </div>
+        </div>
       </div>
+
       <span class="predictive-search-status visually-hidden" role="status" aria-hidden="true"></span>
     {%- endif -%}
   </form>
-  {%- if settings.predictive_search_enabled -%}
+  {%- if ps_on -%}
     </predictive-search>
   {%- endif -%}
 </div>

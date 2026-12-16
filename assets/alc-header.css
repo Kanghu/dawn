@@ -176,18 +176,35 @@
   outline-offset: 2px;
 }
 
-/* Predictive results drop below the field as a card. */
+/* The search drop-down: a card below the field, hidden until it opens. Its contents are
+   styled in component-predictive-search.css, which loads after the first paint; these
+   rules live here so the panel never shows unstyled. On desktop assets/predictive-search.js
+   sets a wider width and centres it under the field. */
 .alc-hd-search__results {
   position: absolute;
   top: calc(100% + 8px);
   right: 0;
   left: 0;
-  z-index: 30;
-  overflow: hidden;
+  z-index: 105; /* above the menu bar and the sticky header's neighbours */
+  display: none;
+  flex-direction: column;
+  max-height: var(--ps-max-height, 70vh);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   border: 1px solid var(--alc-hd-line, rgba(21, 21, 21, 0.08));
   border-radius: 18px;
   background: #fff;
-  box-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.35), 0 2px 6px -2px rgba(0, 0, 0, 0.08);
+  outline: 0;
+}
+
+.alc-hd-search__results > * {
+  flex: none;
+}
+
+predictive-search[open] .alc-hd-search__results {
+  display: flex;
 }
 
 /* Actions: country, account, bag ------------------------------------------ */

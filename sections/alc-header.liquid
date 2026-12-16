@@ -328,7 +328,6 @@
 
       this.currentScrollTop = 0;
       this.preventReveal = false;
-      this.predictiveSearch = this.querySelector('predictive-search');
 
       this.onScrollHandler = this.onScroll.bind(this);
       this.hideHeaderOnScrollUp = () => this.preventReveal = true;
@@ -362,7 +361,8 @@
     onScroll() {
       const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
 
-      if (this.predictiveSearch && this.predictiveSearch.isOpen) return;
+      // Either search field (desktop or phone) with its drop-down open keeps the header in place.
+      if (this.querySelector('predictive-search[open]')) return;
       
 
       if (scrollTop > this.currentScrollTop && scrollTop > this.headerBounds.bottom) {
@@ -623,6 +623,34 @@
         "default": true,
         "label": "t:sections.header.settings.enable_customer_avatar.label",
         "info": "t:sections.header.settings.enable_customer_avatar.info"
+      },
+      {
+        "type": "header",
+        "content": "Search drop-down"
+      },
+      {
+        "type": "paragraph",
+        "content": "Shown when a visitor clicks into the empty search field, and under the message when a search finds nothing. Results while typing are set in Theme settings > Search behaviour."
+      },
+      {
+        "type": "checkbox",
+        "id": "search_show_recent",
+        "label": "Show the visitor's recent searches",
+        "info": "Kept in the visitor's own browser.",
+        "default": true
+      },
+      {
+        "type": "text",
+        "id": "search_popular_terms",
+        "label": "Popular searches",
+        "info": "Separate them with commas, e.g. lustre LED, oglinda baie rotunda. Translate them per language in Translate & Adapt. Empty hides the block."
+      },
+      {
+        "type": "collection_list",
+        "id": "search_collections",
+        "label": "Popular categories",
+        "info": "Up to 8. Empty uses the collections at the top of the header menu.",
+        "limit": 8
       },
       {
         "type": "header",
