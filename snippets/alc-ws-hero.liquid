@@ -103,7 +103,8 @@
 <section class="alc-ws__hero alc-ws__hero--{{ variant }}">
   <div class="alc-ws__sky">
     <div class="alc-ws__decor" aria-hidden="true">
-      <img class="alc-ws__flakes" src="{{ 'alc-ws-flakes.png' | asset_img_url: '1058x' }}" width="1058" height="1350" alt="" loading="{{ art_loading }}" decoding="async">
+      {%- comment -%} The flakes are the page's largest element (its LCP): fetch them first when the hero is at the top. {%- endcomment -%}
+      <img class="alc-ws__flakes" src="{{ 'alc-ws-flakes.png' | asset_img_url: '1058x' }}" width="1058" height="1350" alt="" loading="{{ art_loading }}"{% if eager %} fetchpriority="high"{% endif %} decoding="async">
       <img class="alc-ws__branch alc-ws__branch--l" src="{{ 'alc-ws-branch-l.png' | asset_img_url: '432x' }}" width="432" height="200" alt="" loading="{{ art_loading }}" decoding="async">
       <img class="alc-ws__branch alc-ws__branch--r" src="{{ 'alc-ws-branch-r.png' | asset_img_url: '411x' }}" width="411" height="180" alt="" loading="{{ art_loading }}" decoding="async">
       <img class="alc-ws__tree alc-ws__tree--l" src="{{ 'alc-ws-tree-edge.png' | asset_img_url: '127x' }}" width="127" height="227" alt="" loading="{{ art_loading }}" decoding="async">

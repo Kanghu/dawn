@@ -24,6 +24,10 @@
               <img
                 src="{{ 'logo-footer.webp' | file_url }}"
                 alt="logo-footer"
+                width="154"
+                height="40"
+                loading="lazy"
+                decoding="async"
                 class="max-h-16 object-contain" />
             </a>
           </div>
@@ -309,29 +313,66 @@
             title="Stripe Payments"
             src="{{ 'np-svg.svg' | file_url }}"
             alt="Stripe payment"
+            width="418"
+            height="75"
+            loading="lazy"
+            decoding="async"
             class="w-25 cursor-pointer h-auto" />
         </div>
 
         <!-- ANPC icons (Romanian consumer authority: Romanian storefront only) -->
+        {%- comment -%} images['…'] is the file in Content > Files, so the pictograms come resized from Shopify's image CDN. {%- endcomment -%}
         {%- if request.locale.iso_code == 'ro' -%}
         <div class="flex items-center justify-center space-x-4">
           <a
             href="https://anpc.ro/ce-este-sal/"
             rel="nofollow"
             target="_blank">
-            <img
-              src="{{ 'anpc-sal.webp' | file_url }}"
-              alt="anpc"
-              class="max-h-14" />
+            {%- assign anpc_image = images['anpc-sal.webp'] -%}
+            {%- if anpc_image != blank -%}
+              {%- assign anpc_width = anpc_image.aspect_ratio | times: 35 | round -%}
+              <img
+                src="{{ anpc_image | image_url: height: 35 }}"
+                srcset="{{ anpc_image | image_url: height: 35 }} 1x, {{ anpc_image | image_url: height: 70 }} 2x"
+                alt="anpc"
+                width="{{ anpc_width }}"
+                height="35"
+                loading="lazy"
+                decoding="async"
+                class="max-h-14" />
+            {%- else -%}
+              <img
+                src="{{ 'anpc-sal.webp' | file_url }}"
+                alt="anpc"
+                loading="lazy"
+                decoding="async"
+                class="max-h-14" />
+            {%- endif -%}
           </a>
           <a
             href="https://ec.europa.eu/consumers/odr/main/index.cfm?event=main.home2.show&amp;lng=RO"
             rel="nofollow"
             target="_blank">
-            <img
-              src="{{ 'anpc-sol.webp' | file_url }}"
-              alt="anpc"
-              class="max-h-14" />
+            {%- assign anpc_image = images['anpc-sol.webp'] -%}
+            {%- if anpc_image != blank -%}
+              {%- assign anpc_width = anpc_image.aspect_ratio | times: 35 | round -%}
+              <img
+                src="{{ anpc_image | image_url: height: 35 }}"
+                srcset="{{ anpc_image | image_url: height: 35 }} 1x, {{ anpc_image | image_url: height: 70 }} 2x"
+                alt="anpc"
+                width="{{ anpc_width }}"
+                height="35"
+                loading="lazy"
+                decoding="async"
+                class="max-h-14" />
+            {%- else -%}
+              <img
+                src="{{ 'anpc-sol.webp' | file_url }}"
+                alt="anpc"
+                loading="lazy"
+                decoding="async"
+                class="max-h-14" />
+            {%- endif -%}
           </a>
  
         </div>
