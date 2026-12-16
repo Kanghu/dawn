@@ -25,9 +25,46 @@
     border-bottom: 1px solid #333;
 }
 
-.footer h4, h5 {
+.footer h4, .footer h5 {
   color:rgb(252, 252, 252);
 }
+
+/* The parts of Bootstrap 5.3 this footer uses (Bootstrap itself is no longer loaded).
+   Values are Bootstrap's, in this theme's units: 1rem = 10px. */
+.footer ul { margin-top: 0; margin-bottom: 1rem; padding-left: 2rem; }
+.footer p { margin-top: 0; margin-bottom: 1rem; }
+.footer h4 { margin-top: 0; }
+.footer img, .footer svg { vertical-align: middle; }
+.footer a { color: #0d6efd; }
+.footer a:hover { color: #0a58ca; }
+
+.footer .container { width: 100%; padding-right: .75rem; padding-left: .75rem; margin-right: auto; margin-left: auto; }
+.footer .row { display: flex; flex-wrap: wrap; margin-right: -.75rem; margin-left: -.75rem; }
+.footer .row > * { flex-shrink: 0; width: 100%; max-width: 100%; padding-right: .75rem; padding-left: .75rem; }
+@media (min-width: 576px) {
+  .footer .container { max-width: 540px; }
+  .footer .col-sm-12 { flex: 0 0 auto; width: 100%; }
+}
+@media (min-width: 768px) {
+  .footer .container { max-width: 720px; }
+  .footer .col-md-6 { flex: 0 0 auto; width: 50%; }
+  .footer .col-md-12 { flex: 0 0 auto; width: 100%; }
+}
+@media (min-width: 992px) {
+  .footer .container { max-width: 960px; }
+  .footer .col-lg-2 { flex: 0 0 auto; width: 16.66666667%; }
+  .footer .col-lg-3 { flex: 0 0 auto; width: 25%; }
+  .footer .col-lg-9 { flex: 0 0 auto; width: 75%; }
+  .footer .col-lg-12 { flex: 0 0 auto; width: 100%; }
+}
+@media (min-width: 1200px) { .footer .container { max-width: 1140px; } }
+@media (min-width: 1400px) { .footer .container { max-width: 1320px; } }
+
+.footer .d-flex { display: flex !important; }
+.footer .align-items-center { align-items: center !important; }
+.footer .justify-content-center { justify-content: center !important; }
+.footer .text-center { text-align: center !important; }
+.footer .mt-2 { margin-top: .5rem !important; }
 </style>
 
 <footer class="footer" data-section-id="{{ section.id }}" data-section-type="footer">
