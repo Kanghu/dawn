@@ -132,15 +132,21 @@
     },
     "ws_band": {
       "type": "alc-ws-band",
+      "disabled": true,
       "settings": {
         "collection": "winter-sale",
         "start_date": "2026-12-01",
         "end_date": "2026-12-31",
         "up_to": 80
       }
+    },
+    "holiday_band": {
+      "type": "alc-holiday-band",
+      "settings": {}
     }
   },
   "order": [
+    "holiday_band",
     "ws_band",
     "bf_band",
     "announcement_bar_nHa8X9",

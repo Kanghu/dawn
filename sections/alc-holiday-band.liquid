@@ -1,0 +1,92 @@
+{% comment %}
+  The holiday running band above the header, in place of the Winter Sale one
+  (sections/alc-ws-band): "Sărbători fericite! ✦ Relații clienți: închis 24 decembrie –
+  3 ianuarie ✦ Revenim pe 4 ianuarie ✦ Crăciun fericit și La mulți ani! ✦", deep green with
+  gold greetings. Dates: theme settings "Holiday closure"; texts in every storefront
+  language: snippets/alc-holiday-words. Runs from "Show the band from" to the last closed
+  day, Bucharest time; the script below hides it on a page served from cache after that.
+  Two copies of the run, slid by half, loop without a seam; the duration follows the text
+  length, so every language runs at about the same speed.
+{% endcomment %}
+{%- liquid
+  assign hb_from = settings.holiday_band_from | strip
+  assign hb_closed_from = settings.holiday_closed_from | strip
+  assign hb_to = settings.holiday_closed_to | strip
+  assign today_str = 'now' | date: '%Y-%m-%d'
+  assign show = true
+  if hb_closed_from == blank or hb_to == blank
+    assign show = false
+  endif
+  if hb_from != blank and today_str < hb_from
+    assign show = false
+  endif
+  if today_str > hb_to
+    assign show = false
+  endif
+-%}
+{%- if show -%}
+  {%- capture hb_words -%}{% render 'alc-holiday-words' %}{%- endcapture -%}
+  {%- liquid
+    assign t = hb_words | split: '|'
+    assign run_chars = t[0].size | plus: t[1].size | plus: t[2].size | plus: t[3].size
+    assign duration = run_chars | times: 0.76 | plus: 13 | round
+    capture star
+      echo '<svg class="alc-holiday-band__star" aria-hidden="true" focusable="false" width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c.7 6.6 4.8 10.9 12 12-7.2 1.1-11.3 5.4-12 12-.7-6.6-4.8-10.9-12-12C7.2 10.9 11.3 6.6 12 0Z"/></svg>'
+    endcapture
+  -%}
+  {{ 'alc-holiday-band.css' | asset_url | stylesheet_tag }}
+  <div
+    class="alc-holiday-band"
+    data-hb-from="{{ hb_from }}"
+    data-hb-to="{{ hb_to }}"
+    style="--hb-duration: {{ duration }}s;"
+  >
+    <p class="visually-hidden">
+      {{ t[0] }} {{ t[1] }}.{% if t[2] != blank %} {{ t[2] }}.{% endif %} {{ t[3] }}
+    </p>
+    <span class="alc-holiday-band__track" aria-hidden="true">
+      {%- for group in (1..2) -%}
+        <span class="alc-holiday-band__group">
+          {%- for i in (1..3) -%}
+            <span class="alc-holiday-band__item alc-holiday-band__item--greet">{{ t[0] }}</span>
+            {{ star }}
+            <span class="alc-holiday-band__item">{{ t[1] }}</span>
+            {{ star }}
+            {%- if t[2] != blank -%}
+              <span class="alc-holiday-band__item">{{ t[2] }}</span>
+              {{ star }}
+            {%- endif -%}
+            <span class="alc-holiday-band__item alc-holiday-band__item--greet">{{ t[3] }}</span>
+            {{ star }}
+          {%- endfor -%}
+        </span>
+      {%- endfor -%}
+    </span>
+  </div>
+  <script>
+    (function () {
+      var el = document.currentScript && document.currentScript.previousElementSibling;
+      if (!el || !el.classList.contains('alc-holiday-band')) return;
+      var today;
+      try {
+        today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Bucharest', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+      } catch (e) { return; }
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(today)) return;
+      var from = el.dataset.hbFrom, to = el.dataset.hbTo;
+      if ((from && today < from) || (to && today > to)) el.hidden = true;
+    })();
+  </script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Holiday band",
+  "tag": "div",
+  "class": "section-alc-holiday-band",
+  "settings": [
+    { "type": "paragraph", "content": "Running band above the header: happy holidays, customer care closed and the day we're back, in every storefront language. Dates: Theme settings > Holiday closure. Shows from \"Show the band from\" to the last closed day, then disappears by itself." }
+  ],
+  "enabled_on": { "groups": ["header"] },
+  "presets": [{ "name": "Holiday band" }]
+}
+{% endschema %}

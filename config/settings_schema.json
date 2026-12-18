@@ -1678,5 +1678,42 @@
         "info": "Not on the Black Friday page, which has its own under the hero."
       }
     ]
+  },
+  {
+    "name": "Holiday closure",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Customer care's holiday closure (phone, email, WhatsApp; the showroom keeps its own hours). From \"Show the band from\" to the last closed day, Bucharest time, the holiday band runs above the header (sections/alc-holiday-band, add it to the header if it is not there). On the closed days the contact page shows customer care as closed, with the day you are back. Texts in every storefront language: snippets/alc-holiday-words."
+      },
+      {
+        "type": "text",
+        "id": "holiday_band_from",
+        "label": "Show the band from",
+        "default": "2026-12-18",
+        "info": "YYYY-MM-DD. Empty: as soon as the band is in the header."
+      },
+      {
+        "type": "text",
+        "id": "holiday_closed_from",
+        "label": "First closed day",
+        "default": "2026-12-24",
+        "info": "YYYY-MM-DD"
+      },
+      {
+        "type": "text",
+        "id": "holiday_closed_to",
+        "label": "Last closed day",
+        "default": "2027-01-03",
+        "info": "YYYY-MM-DD. The band disappears the day after."
+      },
+      {
+        "type": "text",
+        "id": "holiday_back_on",
+        "label": "Back on",
+        "default": "2027-01-04",
+        "info": "YYYY-MM-DD, for \"We're back on 4 January\". Empty: the band leaves that line out."
+      }
+    ]
   }
 ]

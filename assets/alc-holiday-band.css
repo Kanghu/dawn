@@ -1,0 +1,61 @@
+/* The holiday running band above the header (sections/alc-holiday-band): deep evergreen with
+   ivory type, the greetings and the little four-point stars in warm gold. Two copies of the
+   same run, slid by half, loop without a seam; --hb-duration is set from the text length. */
+.alc-holiday-band {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  padding: 9px 0;
+  background: linear-gradient(180deg, #1f4636 0%, #183a2c 100%);
+  color: #f6f1e6;
+  font-family: var(--font-body-family);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: inset 0 -1px 0 rgba(226, 196, 138, 0.35);
+}
+
+.alc-holiday-band[hidden] {
+  display: none;
+}
+
+.alc-holiday-band__track {
+  display: flex;
+  width: max-content;
+}
+
+.alc-holiday-band__group {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+}
+
+.alc-holiday-band__item {
+  padding: 0 1.1em;
+}
+
+.alc-holiday-band__item--greet {
+  color: #e8c98a;
+}
+
+.alc-holiday-band__star {
+  flex: none;
+  color: #d9b46c;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .alc-holiday-band__track {
+    animation: alc-holiday-band var(--hb-duration, 100s) linear infinite;
+  }
+
+  .alc-holiday-band:hover .alc-holiday-band__track {
+    animation-play-state: paused;
+  }
+
+  @keyframes alc-holiday-band {
+    to { transform: translateX(-50%); }
+  }
+}

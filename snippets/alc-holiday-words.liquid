@@ -1,0 +1,103 @@
+{%- comment -%}
+  Holiday closure texts in the storefront language (theme settings "Holiday closure"), for
+  the band above the header (sections/alc-holiday-band) and the customer care status on the
+  contact page (sections/alc-contact). Prints four texts joined with "|", the dates already
+  written out in the page language; the caller captures and splits:
+  0 happy holidays · 1 customer care closed: <first day> – <last day> ·
+  2 we're back on <back on> (empty when theme settings leave "Back on" empty) ·
+  3 Merry Christmas and a Happy New Year
+  Only customer care (phone, email, WhatsApp) closes: the showroom keeps its hours.
+{%- endcomment -%}
+{%- liquid
+  assign hc_lang = request.locale.iso_code | downcase | slice: 0, 2
+  case hc_lang
+    when 'en'
+      assign hc_w = 'Happy holidays!|Customer care closed: [d]|We’re back on [d]|Merry Christmas and a Happy New Year!'
+      assign hc_m = 'January|February|March|April|May|June|July|August|September|October|November|December'
+      assign hc_pat = 'd m'
+    when 'hu'
+      assign hc_w = 'Kellemes ünnepeket!|Ügyfélszolgálatunk zárva: [d]|Újra elérhetők vagyunk: [d]|Boldog karácsonyt és boldog új évet!'
+      assign hc_m = 'január|február|március|április|május|június|július|augusztus|szeptember|október|november|december'
+      assign hc_pat = 'hu'
+    when 'pl'
+      assign hc_w = 'Wesołych Świąt!|Obsługa klienta nieczynna: [d]|Wracamy [d]|Szczęśliwego Nowego Roku!'
+      assign hc_m = 'stycznia|lutego|marca|kwietnia|maja|czerwca|lipca|sierpnia|września|października|listopada|grudnia'
+      assign hc_pat = 'd m'
+    when 'el'
+      assign hc_w = 'Καλές γιορτές!|Εξυπηρέτηση πελατών κλειστή: [d]|Επιστρέφουμε στις [d]|Καλά Χριστούγεννα και ευτυχισμένο το νέο έτος!'
+      assign hc_m = 'Ιανουαρίου|Φεβρουαρίου|Μαρτίου|Απριλίου|Μαΐου|Ιουνίου|Ιουλίου|Αυγούστου|Σεπτεμβρίου|Οκτωβρίου|Νοεμβρίου|Δεκεμβρίου'
+      assign hc_pat = 'd m'
+    when 'bg'
+      assign hc_w = 'Весели празници!|Обслужването на клиенти не работи: [d]|Връщаме се на [d]|Весела Коледа и честита Нова година!'
+      assign hc_m = 'януари|февруари|март|април|май|юни|юли|август|септември|октомври|ноември|декември'
+      assign hc_pat = 'd m'
+    when 'it'
+      assign hc_w = 'Buone feste!|Servizio clienti chiuso: [d]|Torniamo il [d]|Buon Natale e felice anno nuovo!'
+      assign hc_m = 'gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre'
+      assign hc_pat = 'd m'
+    when 'fr'
+      assign hc_w = 'Joyeuses fêtes !|Service client fermé : [d]|De retour le [d]|Joyeux Noël et bonne année !'
+      assign hc_m = 'janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre'
+      assign hc_pat = 'd m'
+    when 'cs'
+      assign hc_w = 'Krásné svátky!|Zákaznický servis uzavřen: [d]|Od [d] jsme opět k dispozici|Veselé Vánoce a šťastný nový rok!'
+      assign hc_m = 'ledna|února|března|dubna|května|června|července|srpna|září|října|listopadu|prosince'
+      assign hc_pat = 'd. m'
+    when 'sk'
+      assign hc_w = 'Krásne sviatky!|Zákaznícky servis zatvorený: [d]|Od [d] sme opäť k dispozícii|Veselé Vianoce a šťastný nový rok!'
+      assign hc_m = 'januára|februára|marca|apríla|mája|júna|júla|augusta|septembra|októbra|novembra|decembra'
+      assign hc_pat = 'd. m'
+    when 'hr'
+      assign hc_w = 'Sretni blagdani!|Služba za korisnike zatvorena: [d]|Ponovno smo tu od [d]|Sretan Božić i sretna Nova godina!'
+      assign hc_m = 'siječnja|veljače|ožujka|travnja|svibnja|lipnja|srpnja|kolovoza|rujna|listopada|studenoga|prosinca'
+      assign hc_pat = 'd. m'
+    when 'de'
+      assign hc_w = 'Frohe Feiertage!|Kundenservice geschlossen: [d]|Ab [d] sind wir wieder für Sie da|Frohe Weihnachten und ein gutes neues Jahr!'
+      assign hc_m = 'Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember'
+      assign hc_pat = 'd. m'
+    when 'nl'
+      assign hc_w = 'Fijne feestdagen!|Klantenservice gesloten: [d]|Vanaf [d] zijn we er weer|Vrolijk kerstfeest en een gelukkig nieuwjaar!'
+      assign hc_m = 'januari|februari|maart|april|mei|juni|juli|augustus|september|oktober|november|december'
+      assign hc_pat = 'd m'
+    else
+      assign hc_w = 'Sărbători fericite!|Relații clienți: închis [d]|Revenim pe [d]|Crăciun fericit și La mulți ani!'
+      assign hc_m = 'ianuarie|februarie|martie|aprilie|mai|iunie|iulie|august|septembrie|octombrie|noiembrie|decembrie'
+      assign hc_pat = 'd m'
+  endcase
+  assign hc_t = hc_w | split: '|'
+  assign hc_months = hc_m | split: '|'
+
+  comment
+    Each date written out, e.g. "24 decembrie", "24. Dezember", "december 24.". Noon keeps
+    the day from slipping when the bare date is read in another time zone.
+  endcomment
+  assign hc_keys = 'holiday_closed_from,holiday_closed_to,holiday_back_on' | split: ','
+  assign hc_out = ''
+  for hc_key in hc_keys
+    assign hc_raw = settings[hc_key] | strip
+    assign hc_text = ''
+    if hc_raw != blank
+      assign hc_noon = hc_raw | append: ' 12:00'
+      assign hc_d = hc_noon | date: '%-d'
+      assign hc_mi = hc_noon | date: '%-m' | plus: 0 | minus: 1
+      case hc_pat
+        when 'hu'
+          assign hc_text = hc_months[hc_mi] | append: ' ' | append: hc_d | append: '.'
+        when 'd. m'
+          assign hc_text = hc_d | append: '. ' | append: hc_months[hc_mi]
+        else
+          assign hc_text = hc_d | append: ' ' | append: hc_months[hc_mi]
+      endcase
+    endif
+    assign hc_out = hc_out | append: hc_text | append: '|'
+  endfor
+  assign hc_dates = hc_out | split: '|'
+
+  assign hc_range = hc_dates[0] | append: ' – ' | append: hc_dates[1]
+  assign hc_closed = hc_t[1] | replace: '[d]', hc_range
+  assign hc_back = ''
+  if hc_dates[2] != blank
+    assign hc_back = hc_t[2] | replace: '[d]', hc_dates[2]
+  endif
+-%}
+{{- hc_t[0] -}}|{{- hc_closed -}}|{{- hc_back -}}|{{- hc_t[3] -}}

@@ -12,7 +12,9 @@
 
   Numbers: Romanian storefront shows the landline, every other market the international
   mobile (same rule as the footer). Hours: customer care Mon-Fri 10-18, showroom
-  Mon-Fri 9-17, Sat 9-14 (data-hours below, 0 = Sunday, Europe/Bucharest time).
+  Mon-Fri 9-17, Sat 9-14 (data-hours below, 0 = Sunday, Europe/Bucharest time). On customer
+  care's holiday closure (theme settings "Holiday closure") its status reads closed, with
+  the day it is back (snippets/alc-holiday-words); the showroom keeps its hours.
 
   Name, email, phone and body use Shopify's standard field names so they are refilled
   after a failed submit. The extra fields (topic, order number, market) are named in
@@ -53,6 +55,17 @@
       assign w = "Contact|Cum te putem ajuta?|Echipa noastră de relații clienți te ajută cu comenzi, produse, retururi și oferte. Alege cum vrei să ne contactezi.|Relații clienți|Deschis acum|până la [t]|Închis acum|Deschidem [d] la [t]|azi|mâine|luni|Telefon|Luni – Vineri, 10:00 – 18:00|Sună acum|Trimite-ne poze, linkul produsului sau numărul comenzii.|Scrie pe WhatsApp|Pentru comenzi, retururi și oferte pentru proiecte.|Trimite un email|Scrie-ne|Trimite-ne un mesaj|Îți răspundem pe email, în programul de lucru.|Despre ce ne scrii?|O comandă plasată|Un produs|Retur sau garanție|Colaborare B2B|Altceva|Nume|Email|Telefon (opțional)|Numărul comenzii|Mesaj|Trimite mesajul|Câmpurile marcate cu * sunt obligatorii.|Mulțumim! Mesajul tău a ajuns la noi.|Îți răspundem pe email cât mai repede, în programul de lucru.|Verifică te rog câmpurile marcate.|Răspunsuri rapide|Livrare și termene|Retur și rambursare|Termeni și condiții|Centrul de ajutor|B2B și dropshipping|Date firmă|Showroom|Vino să vezi lustrele aprinse|Peste 5.000 m² de corpuri de iluminat în Afumați, la ieșirea din București pe DN2, în zona Doraly.|Luni – Vineri|Sâmbătă|Duminică|Închis|Navighează|Vezi showroomul|Adresă|Program|România|Introdu o adresă de email validă.|Telefon showroom|Formular de retur și garanție"
   endcase
   assign t = w | split: '|'
+
+  assign hc_from = settings.holiday_closed_from | strip
+  assign hc_to = settings.holiday_closed_to | strip
+  assign hc_back = ''
+  if hc_from != blank and hc_to != blank
+    capture hc_words
+      render 'alc-holiday-words'
+    endcapture
+    assign hc_parts = hc_words | split: '|'
+    assign hc_back = hc_parts[2]
+  endif
 
   comment
     Topic values stay Romanian on every market (they land in the store inbox).
@@ -113,6 +126,11 @@
           data-closed-now="{{ t[6] }}"
           data-opens="{{ t[7] }}"
           data-days="{{ t[8] }}|{{ t[9] }}|{{ t[10] }}"
+          {%- if hc_from != blank and hc_to != blank %}
+            data-closed-from="{{ hc_from }}"
+            data-closed-to="{{ hc_to }}"
+            data-closed-back="{{ hc_back | escape }}"
+          {%- endif %}
         >
           <span class="alc-ct__dot" aria-hidden="true"></span>
           <span class="alc-ct__status-label">{{ t[3] }}</span>
@@ -419,7 +437,7 @@
     if (!window.Intl) return;
     var fmt;
     try {
-      fmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Bucharest', weekday: 'short', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' });
+      fmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Bucharest', weekday: 'short', year: 'numeric', month: '2-digit', day: '2-digit', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' });
     } catch (e) { return; }
     var wd = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
     var hh = function (h) { return (h < 10 ? '0' : '') + h + ':00'; };
@@ -429,28 +447,44 @@
       var parts = {};
       fmt.formatToParts(new Date()).forEach(function (p) { parts[p.type] = p.value; });
       var day = wd[parts.weekday], mins = +parts.hour * 60 + +parts.minute;
+      // YYYY-MM-DD of today + i days in Bucharest, to check the holiday closure
+      var isoIn = function (i) {
+        return new Date(Date.UTC(+parts.year, +parts.month - 1, +parts.day + i)).toISOString().slice(0, 10);
+      };
       els.forEach(function (el) {
         var hours = {};
         el.dataset.alcHours.split(',').forEach(function (p) {
           var d = p.split(':'), r = d[1].split('-');
           hours[+d[0]] = [+r[0], +r[1]];
         });
-        var days = el.dataset.days.split('|'), today = hours[day], text;
+        var cFrom = el.dataset.closedFrom, cTo = el.dataset.closedTo;
+        var closedIn = function (i) {
+          if (!cFrom || !cTo) return false;
+          var iso = isoIn(i);
+          return iso >= cFrom && iso <= cTo;
+        };
+        var days = el.dataset.days.split('|'), today = closedIn(0) ? null : hours[day], text;
         if (today && mins >= today[0] * 60 && mins < today[1] * 60) {
           el.dataset.open = '1';
           text = el.dataset.openNow + ' · ' + el.dataset.until.replace('[t]', hh(today[1]));
         } else {
           el.dataset.open = '0';
-          var label, at;
+          var label, at, skipped = false;
           if (today && mins < today[0] * 60) { label = days[0]; at = today[0]; }
           else {
-            for (var i = 1; i <= 7; i++) {
+            for (var i = 1; i <= 60; i++) {
+              if (closedIn(i)) { skipped = true; continue; }
               var next = hours[(day + i) % 7];
               // days[2] is Monday: with these hours the only gap longer than a night ends on a Monday
               if (next) { label = i === 1 ? days[1] : days[2]; at = next[0]; break; }
             }
           }
-          text = el.dataset.closedNow + ' · ' + el.dataset.opens.replace('[d]', label).replace('[t]', hh(at));
+          if (skipped) {
+            // the next opening is after the holiday closure: "Closed now · We're back on 4 January"
+            text = el.dataset.closedNow + (el.dataset.closedBack ? ' · ' + el.dataset.closedBack : '');
+          } else {
+            text = el.dataset.closedNow + ' · ' + el.dataset.opens.replace('[d]', label).replace('[t]', hh(at));
+          }
         }
         var state = el.querySelector('.alc-ct__status-state');
         if (state.textContent !== text) state.textContent = text;
