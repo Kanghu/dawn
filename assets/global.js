@@ -456,6 +456,10 @@ class MenuDrawer extends HTMLElement {
     const isOpen = detailsElement.hasAttribute('open');
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
+    console.log(detailsElement);
+    console.log(summaryElement);
+    console.log(isOpen);
+
     function addTrapFocus() {
       trapFocus(summaryElement.nextElementSibling, detailsElement.querySelector('button'));
       summaryElement.nextElementSibling.removeEventListener('transitionend', addTrapFocus);
@@ -712,12 +716,26 @@ class ModalOpener extends HTMLElement {
     const button = this.querySelector('button');
 
     if (!button) return;
+
     button.addEventListener('click', () => {
       const modal = document.querySelector(this.getAttribute('data-modal'));
-      if (modal) modal.show(button);
+      console.log(modal);
+
+      if (modal) {
+        // Adaugă clasa `visible` la modal
+        modal.classList.add('visible');
+
+        // Găsește div-ul `quick-add-modal__content-info` din interiorul modalului
+        const contentInfo = modal.querySelector('.quick-add-modal__content-info');
+        if (contentInfo) {
+          // Adaugă clasa `visible` la acest div
+          contentInfo.classList.add('visible');
+        }
+      }
     });
   }
 }
+
 customElements.define('modal-opener', ModalOpener);
 
 class DeferredMedia extends HTMLElement {
@@ -1155,6 +1173,8 @@ class ProductRecommendations extends HTMLElement {
   }
 
   connectedCallback() {
+    // Rendered on the server from the Search & Discovery metafield: nothing to fetch.
+    if (this.dataset.ssr === 'true') return;
     this.initializeRecommendations(this.dataset.productId);
   }
 
@@ -1183,7 +1203,7 @@ class ProductRecommendations extends HTMLElement {
           this.innerHTML = recommendations.innerHTML;
         }
 
-        if (!this.querySelector('slideshow-component') && this.classList.contains('complementary-products')) {
+        if (!this.querySelector('slideshow-component, [data-alc-compl]') && this.classList.contains('complementary-products')) {
           this.remove();
         }
 

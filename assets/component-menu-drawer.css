@@ -42,11 +42,6 @@ menu-drawer > details[open] > summary::before {
   );
 }
 
-.js .menu-drawer {
-  height: calc(100vh - 100%);
-  height: calc(var(--viewport-height, 100vh) - (var(--header-bottom-position, 100%)));
-}
-
 .js details[open] > .menu-drawer,
 .js details[open] > .menu-drawer__submenu {
   transition: transform var(--duration-default) ease, visibility var(--duration-default) ease;
@@ -84,14 +79,15 @@ details[open].menu-opening > .menu-drawer__submenu {
   height: 100%;
 }
 
-.menu-drawer__navigation {
-  padding: 3rem 0;
-}
-
 .menu-drawer__inner-submenu {
   height: 100%;
+  max-height: 100%; /* Prevent exceeding parent */
   overflow-x: hidden;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch; /* Smooth scrolling on iOS */
+  display: flex;
+  flex-direction: column;
 }
 
 .js .menu-drawer__menu li {
@@ -99,7 +95,7 @@ details[open].menu-opening > .menu-drawer__submenu {
 }
 
 .menu-drawer__menu-item {
-  padding: 1.1rem 3rem;
+  padding: 1.0rem 0.2rem;
   text-decoration: none;
   font-size: 1.8rem;
 }
@@ -139,10 +135,13 @@ details[open].menu-opening > .menu-drawer__submenu {
   width: 100%;
   bottom: 0;
   left: 0;
+  height: 100%; /* Explicit height */
+  max-height: 100%; /* Prevent exceeding parent */
   background-color: rgb(var(--color-background));
   z-index: 1;
   transform: translateX(100%);
   visibility: hidden;
+  overflow: hidden; /* Prevent submenu itself from scrolling */
 }
 
 .js .menu-drawer__submenu .menu-drawer__submenu {
@@ -150,8 +149,8 @@ details[open].menu-opening > .menu-drawer__submenu {
 }
 
 .menu-drawer__close-button {
-  margin-top: 1.5rem;
-  padding: 1.2rem 2.6rem 1.2rem 3rem;
+  margin-bottom: 2rem;
+  padding: 1rem 2rem 1rem 2rem;
   text-decoration: none;
   display: flex;
   align-items: center;
@@ -166,7 +165,7 @@ details[open].menu-opening > .menu-drawer__submenu {
 .menu-drawer__close-button .svg-wrapper {
   transform: rotate(180deg);
   margin-right: 1rem;
-  width: 15px;
+  width: 20px;
 }
 
 .menu-drawer__utility-links {

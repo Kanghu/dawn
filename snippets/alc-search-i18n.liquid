@@ -1,0 +1,71 @@
+{% comment %}
+  UI strings for the search drop-down (snippets/alc-header-search.liquid and
+  sections/predictive-search.liquid) that have no locale key. en.default.json is at
+  Shopify's key limit, so, like snippets/alc-i18n.liquid, the strings live here: one
+  `when` per storefront language, Romanian as the fallback. Outputs the string only;
+  capture it if you need a variable. The strings are plain text: escape what you put
+  in place of [terms].
+
+  Accepts:
+  - key: {String} categories | popular_categories | popular_searches | recent_searches | clear
+    | remove | view_all | all_results | no_results_title | no_results_hint | articles
+
+  Usage:
+  {%- capture label -%}{% render 'alc-search-i18n', key: 'recent_searches' %}{%- endcapture -%}
+{% endcomment %}
+{%- liquid
+  assign lang = request.locale.iso_code | downcase | slice: 0, 2
+  case lang
+    when 'en'
+      assign w = 'Categories|Popular categories|Popular searches|Recent searches|Clear all|Remove from history|View all|View all results for “[terms]”|No results for “[terms]”|Check the spelling or try a more general term.|Articles'
+    when 'hu'
+      assign w = 'Kategóriák|Népszerű kategóriák|Népszerű keresések|Legutóbbi keresések|Összes törlése|Eltávolítás az előzményekből|Összes megtekintése|Az összes találat erre: „[terms]”|Nincs találat erre: „[terms]”|Ellenőrizze a helyesírást, vagy próbáljon általánosabb kifejezést.|Cikkek'
+    when 'pl'
+      assign w = 'Kategorie|Popularne kategorie|Popularne wyszukiwania|Ostatnie wyszukiwania|Wyczyść wszystko|Usuń z historii|Zobacz wszystkie|Zobacz wszystkie wyniki dla „[terms]”|Brak wyników dla „[terms]”|Sprawdź pisownię lub wpisz bardziej ogólne hasło.|Artykuły'
+    when 'el'
+      assign w = 'Κατηγορίες|Δημοφιλείς κατηγορίες|Δημοφιλείς αναζητήσεις|Πρόσφατες αναζητήσεις|Διαγραφή όλων|Αφαίρεση από το ιστορικό|Δείτε όλα|Δείτε όλα τα αποτελέσματα για «[terms]»|Δεν βρέθηκαν αποτελέσματα για «[terms]»|Ελέγξτε την ορθογραφία ή δοκιμάστε έναν πιο γενικό όρο.|Άρθρα'
+    when 'bg'
+      assign w = 'Категории|Популярни категории|Популярни търсения|Последни търсения|Изчисти всичко|Премахни от историята|Виж всички|Виж всички резултати за „[terms]“|Няма резултати за „[terms]“|Проверете правописа или опитайте с по-общ термин.|Статии'
+    when 'it'
+      assign w = 'Categorie|Categorie popolari|Ricerche popolari|Ricerche recenti|Cancella tutto|Rimuovi dalla cronologia|Vedi tutti|Vedi tutti i risultati per “[terms]”|Nessun risultato per “[terms]”|Controlla l’ortografia o prova un termine più generico.|Articoli'
+    when 'fr'
+      assign w = 'Catégories|Catégories populaires|Recherches populaires|Recherches récentes|Tout effacer|Retirer de l’historique|Voir tout|Voir tous les résultats pour « [terms] »|Aucun résultat pour « [terms] »|Vérifiez l’orthographe ou essayez un terme plus général.|Articles'
+    when 'cs'
+      assign w = 'Kategorie|Oblíbené kategorie|Oblíbená hledání|Nedávná hledání|Vymazat vše|Odebrat z historie|Zobrazit vše|Zobrazit všechny výsledky pro „[terms]“|Žádné výsledky pro „[terms]“|Zkontrolujte pravopis nebo zkuste obecnější výraz.|Články'
+    when 'sk'
+      assign w = 'Kategórie|Obľúbené kategórie|Obľúbené vyhľadávania|Nedávne vyhľadávania|Vymazať všetko|Odstrániť z histórie|Zobraziť všetko|Zobraziť všetky výsledky pre „[terms]“|Žiadne výsledky pre „[terms]“|Skontrolujte pravopis alebo skúste všeobecnejší výraz.|Články'
+    when 'hr'
+      assign w = 'Kategorije|Popularne kategorije|Popularna pretraživanja|Nedavna pretraživanja|Obriši sve|Ukloni iz povijesti|Pogledajte sve|Pogledajte sve rezultate za „[terms]”|Nema rezultata za „[terms]”|Provjerite pravopis ili pokušajte s općenitijim pojmom.|Članci'
+    when 'de'
+      assign w = 'Kategorien|Beliebte Kategorien|Beliebte Suchanfragen|Letzte Suchanfragen|Alle löschen|Aus dem Verlauf entfernen|Alle ansehen|Alle Ergebnisse für „[terms]“ anzeigen|Keine Ergebnisse für „[terms]“|Prüfen Sie die Schreibweise oder versuchen Sie einen allgemeineren Begriff.|Artikel'
+    when 'nl'
+      assign w = 'Categorieën|Populaire categorieën|Populaire zoekopdrachten|Recente zoekopdrachten|Alles wissen|Verwijderen uit geschiedenis|Bekijk alles|Bekijk alle resultaten voor ‘[terms]’|Geen resultaten voor ‘[terms]’|Controleer de spelling of probeer een algemenere zoekterm.|Artikelen'
+    else
+      assign w = 'Categorii|Categorii populare|Căutări populare|Căutări recente|Șterge tot|Elimină din istoric|Vezi toate|Vezi toate rezultatele pentru „[terms]”|Niciun rezultat pentru „[terms]”|Verifică scrierea sau încearcă un termen mai general.|Articole'
+  endcase
+  assign parts = w | split: '|'
+  case key
+    when 'categories'
+      echo parts[0]
+    when 'popular_categories'
+      echo parts[1]
+    when 'popular_searches'
+      echo parts[2]
+    when 'recent_searches'
+      echo parts[3]
+    when 'clear'
+      echo parts[4]
+    when 'remove'
+      echo parts[5]
+    when 'view_all'
+      echo parts[6]
+    when 'all_results'
+      echo parts[7]
+    when 'no_results_title'
+      echo parts[8]
+    when 'no_results_hint'
+      echo parts[9]
+    when 'articles'
+      echo parts[10]
+  endcase
+-%}

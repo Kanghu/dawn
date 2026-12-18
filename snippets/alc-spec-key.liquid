@@ -1,0 +1,10 @@
+{%- comment -%}
+  Which custom.* key to read for a specification-group entry.
+  Groups list the canonical keys (metaobject lists `x_`, numbers `*_cm`, `putere_w`, `nr_becuri`,
+  `autonomie_h`, booleans) and the key is read as listed; there are no alternates left.
+
+  Usage: capture this snippet's output (params: product, spec), then read product.metafields.custom[<output>].
+{%- endcomment -%}
+{%- liquid
+  echo spec
+-%}

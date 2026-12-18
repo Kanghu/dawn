@@ -1,44 +1,149 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "name": "t:sections.header.name",
   "type": "header",
   "sections": {
-    "announcement-bar": {
+    "bf_band": {
+      "type": "alc-bf-band",
+      "settings": {},
+      "disabled": true
+    },
+    "announcement_bar_nHa8X9": {
       "type": "announcement-bar",
       "blocks": {
-        "announcement-bar-0": {
-          "type": "announcement",
+        "showroom_open": {
+          "type": "showroom",
           "settings": {
-            "text": "Welcome to our store",
-            "text_alignment": "center",
-            "color_scheme": "scheme-1",
-            "link": ""
+            "link": "shopify://pages/showroom"
           }
         }
       },
       "block_order": [
-        "announcement-bar-0"
-      ]
+        "showroom_open"
+      ],
+      "name": "t:sections.announcement-bar.presets.name",
+      "settings": {
+        "color_scheme": "",
+        "show_line_separator": true,
+        "show_social": false,
+        "auto_rotate": false,
+        "change_slides_speed": 5,
+        "enable_country_selector": false,
+        "enable_language_selector": false
+      }
     },
     "header": {
-      "type": "header",
+      "type": "alc-header",
+      "blocks": {
+        "drawer_menu_item_eWNhzm": {
+          "type": "drawer_menu_item",
+          "settings": {
+            "menu_label": "Produse",
+            "menu_handle": "main-menu",
+            "display_type": "3-level",
+            "locale_codes": ""
+          }
+        },
+        "drawer_menu_item_zilan": {
+          "type": "drawer_menu_item",
+          "settings": {
+            "menu_label": "Electrocasnice",
+            "menu_handle": "meniu-zilan",
+            "display_type": "3-level",
+            "locale_codes": ""
+          }
+        },
+        "drawer_menu_item_APUfD6": {
+          "type": "drawer_menu_item",
+          "settings": {
+            "menu_label": "Oferte",
+            "menu_handle": "meniu-oferte",
+            "display_type": "3-level",
+            "locale_codes": "ro"
+          }
+        },
+        "drawer_menu_item_ttQiRU": {
+          "type": "drawer_menu_item",
+          "settings": {
+            "menu_label": "Exploreaza",
+            "menu_handle": "meniu-exploreaza",
+            "display_type": "2-level",
+            "locale_codes": ""
+          }
+        },
+        "drawer_menu_item_dVExxP": {
+          "type": "drawer_menu_item",
+          "settings": {
+            "menu_label": "Suport",
+            "menu_handle": "suport",
+            "display_type": "2-level",
+            "locale_codes": ""
+          }
+        },
+        "drawer_menu_campaign_black_friday": {
+          "type": "drawer_menu_campaign",
+          "settings": {
+            "campaign_label": "",
+            "campaign_url": "shopify://collections/winter-sale",
+            "highlight_style": "winter",
+            "text_color": "#1d3f63",
+            "background_color": "#e3eefa",
+            "locale_codes": ""
+          }
+        }
+      },
+      "block_order": [
+        "drawer_menu_item_eWNhzm",
+        "drawer_menu_item_zilan",
+        "drawer_menu_item_APUfD6",
+        "drawer_menu_item_ttQiRU",
+        "drawer_menu_item_dVExxP",
+        "drawer_menu_campaign_black_friday"
+      ],
       "settings": {
-        "color_scheme": "scheme-1",
-        "logo_position": "middle-left",
+        "organization_schema_pages": "companie,contact",
+        "logo_position": "top-left",
         "menu": "main-menu",
-        "menu_type_desktop": "dropdown",
+        "menu_type_desktop": "aless_mega",
         "sticky_header_type": "on-scroll-up",
         "show_line_separator": true,
+        "color_scheme": "scheme-298ca53f-8bf0-48f2-b169-96f1aaff9555",
+        "menu_color_scheme": "scheme-1",
+        "menu_gradient_start": "#000000",
+        "menu_gradient_middle": "#000000",
+        "menu_gradient_end": "#e9e9ef",
+        "menu_separator_color": "#e9e9ef",
         "enable_country_selector": true,
         "enable_language_selector": true,
+        "enable_customer_avatar": true,
         "mobile_logo_position": "center",
         "margin_bottom": 0,
         "padding_top": 20,
-        "padding_bottom": 20
+        "padding_bottom": 0
+      }
+    },
+    "ws_band": {
+      "type": "alc-ws-band",
+      "settings": {
+        "collection": "winter-sale",
+        "start_date": "2026-12-01",
+        "end_date": "2026-12-31",
+        "up_to": 80
       }
     }
   },
   "order": [
-    "announcement-bar",
+    "ws_band",
+    "bf_band",
+    "announcement_bar_nHa8X9",
     "header"
   ]
 }

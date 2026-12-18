@@ -1,3 +1,9 @@
+{%- comment -%}
+  Markets setting: "ro" shows the section only on the Romanian market, "not_ro" everywhere else
+  (snippets/alc-market-visibility). A hidden section prints nothing, its pool and styles included.
+{%- endcomment -%}
+{%- capture alc_hide -%}{%- render 'alc-market-visibility', visibility: section.settings.visibility -%}{%- endcapture -%}
+{%- if alc_hide == blank -%}
 {{ 'component-card.css' | asset_url | stylesheet_tag }}
 {{ 'component-price.css' | asset_url | stylesheet_tag }}
 
@@ -8,12 +14,15 @@
   {{ 'mask-blobs.css' | asset_url | stylesheet_tag }}
 {%- endif -%}
 
+{%- comment -%} On the homepage layout/theme.liquid loads product-form.js and quick-add.js once for every section. {%- endcomment -%}
 {%- unless section.settings.quick_add == 'none' -%}
   {{ 'quick-add.css' | asset_url | stylesheet_tag }}
-  <script src="{{ 'product-form.js' | asset_url }}" defer="defer"></script>
+  {%- unless template.name == 'index' -%}
+    <script src="{{ 'product-form.js' | asset_url }}" defer="defer"></script>
+  {%- endunless -%}
 {%- endunless -%}
 
-{%- if section.settings.quick_add == 'standard' -%}
+{%- if section.settings.quick_add == 'standard' and template.name != 'index' -%}
   <script src="{{ 'quick-add.js' | asset_url }}" defer="defer"></script>
 {%- endif -%}
 
@@ -95,7 +104,19 @@
         aria-label="{{ 'general.slider.name' | t }}"
       >
         {% assign skip_card_product_styles = false %}
-        {%- for product in section.settings.collection.products limit: section.settings.products_to_show -%}
+        {%- liquid
+          comment
+            Homepage: in-stock products only (the per-visitor picks of assets/alc-pz-sections.js
+            are in stock too); elsewhere the collection as it is.
+          endcomment
+          assign alc_products = section.settings.collection.products
+          assign alc_in_stock_only = false
+          if template.name == 'index'
+            assign alc_products = section.settings.collection.products | where: 'available'
+            assign alc_in_stock_only = true
+          endif
+        -%}
+        {%- for product in alc_products limit: section.settings.products_to_show -%}
           <li
             id="Slide-{{ section.id }}-{{ forloop.index }}"
             class="grid__item{% if show_mobile_slider or show_desktop_slider %} slider__slide{% endif %}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
@@ -104,7 +125,7 @@
               style="--animation-order: {{ forloop.index }};"
             {% endif %}
           >
-            {% render 'card-product',
+            {% render 'alc-card-product', heading_tag: 'div',
               card_product: product,
               media_aspect_ratio: section.settings.image_ratio,
               image_shape: section.settings.image_shape,
@@ -113,11 +134,12 @@
               show_rating: section.settings.show_rating,
               skip_styles: skip_card_product_styles,
               section_id: section.id,
-              quick_add: section.settings.quick_add
+              quick_add: section.settings.quick_add,
             %}
           </li>
           {%- assign skip_card_product_styles = true -%}
         {%- else -%}
+          {%- unless alc_in_stock_only -%}
           {%- for i in (1..section.settings.columns_desktop) -%}
             <li
               class="grid__item{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
@@ -136,16 +158,18 @@
                 endcase
               %}
               {%- assign placeholder_image = 'product-apparel-' | append: ridx -%}
-              {% render 'card-product',
+              {% render 'alc-card-product', heading_tag: 'div',
                 show_vendor: section.settings.show_vendor,
                 media_aspect_ratio: section.settings.image_ratio,
                 image_shape: section.settings.image_shape,
-                placeholder_image: placeholder_image
-              %}
+                placeholder_image: placeholder_image,
+                %}
             </li>
           {%- endfor -%}
+          {%- endunless -%}
         {%- endfor -%}
       </ul>
+      {%- render 'alc-pz-pool', section: section -%}
       {%- if show_mobile_slider or show_desktop_slider -%}
         <div class="slider-buttons">
           <button
@@ -184,10 +208,11 @@
       <div class="center collection__view-all{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}">
         <a
           href="{{ section.settings.collection.url }}"
-          class="{% if section.settings.view_all_style == 'link' %}link underlined-link{% elsif section.settings.view_all_style == 'solid' %}button{% else %}button button--secondary{% endif %}"
+          class="{% if section.settings.view_all_style == 'link' %}link underlined-link{% else %}alc-view-all{% endif %}"
           aria-label="{{ 'sections.featured_collection.view_all_label' | t: collection_name: section.settings.collection.title | escape }}"
         >
-          {{ 'sections.featured_collection.view_all' | t }}
+          <span>{{ 'sections.featured_collection.view_all' | t }}</span>
+          {%- unless section.settings.view_all_style == 'link' -%}<svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>{%- endunless -%}
         </a>
       </div>
     {%- endif -%}
@@ -196,6 +221,7 @@
     {%- endif -%}
   </div>
 </div>
+{%- endif -%}
 
 {% schema %}
 {
@@ -206,6 +232,17 @@
     "groups": ["header", "footer"]
   },
   "settings": [
+    {
+      "type": "select",
+      "id": "visibility",
+      "label": "Markets",
+      "options": [
+        { "value": "all", "label": "All markets" },
+        { "value": "ro", "label": "Romania only (.ro)" },
+        { "value": "not_ro", "label": "All markets except Romania" }
+      ],
+      "default": "all"
+    },
     {
       "type": "inline_richtext",
       "id": "title",
@@ -284,6 +321,13 @@
       "step": 1,
       "default": 4,
       "label": "t:sections.featured-collection.settings.products_to_show.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "personalize",
+      "label": "Products per visitor (homepage)",
+      "default": true,
+      "info": "Products the visitor opened from this collection first, then ones at their price level, then a random pick of the first 30 in stock, new each visit."
     },
     {
       "type": "range",

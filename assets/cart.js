@@ -143,6 +143,7 @@ class CartItems extends HTMLElement {
     ];
   }
 
+
   updateQuantity(line, quantity, name, variantId) {
     this.enableLoading(line);
 

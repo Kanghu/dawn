@@ -1,3 +1,12 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin language editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "general": {
     "password_page": {
@@ -87,7 +96,8 @@
       "comments": {
         "one": "{{ count }} comentario",
         "other": "{{ count }} comentarios",
-        "many": "{{ count }} comentarios"
+        "many": "{{ count }} comentarios",
+        "few": "{{ count }} comentario"
       },
       "moderated": "Ten en cuenta que los comentarios deben aprobarse antes de que se publiquen.",
       "comment_form_title": "Deja un comentario",
@@ -178,7 +188,9 @@
       "product_variants": "Variantes de producto",
       "taxes_included": "Impuestos incluidos.",
       "duties_included": "Aranceles incluidos.",
-      "duties_and_taxes_included": "Aranceles e impuestos incluidos."
+      "duties_and_taxes_included": "Aranceles e impuestos incluidos.",
+      "lowest_price_of_year": "El precio más bajo del año",
+      "super_price": "Súper precio"
     },
     "modal": {
       "label": "Galería multimedia"
@@ -194,18 +206,21 @@
       "filters_selected": {
         "one": "{{ count }} seleccionado",
         "other": "{{ count }} seleccionados",
-        "many": "{{ count }} seleccionados"
+        "many": "{{ count }} seleccionados",
+        "few": "{{ count }} seleccionar"
       },
       "max_price": "El precio más alto es {{ price }}",
       "product_count": {
         "one": "{{ product_count }} producto de un total de {{ count }}",
         "other": "{{ product_count }} productos de un total de {{ count }}",
-        "many": "{{ product_count }} productos de un total de {{ count }}"
+        "many": "{{ product_count }} productos de un total de {{ count }}",
+        "few": "{{ product_count }} DE {{ count }} productos"
       },
       "product_count_simple": {
         "one": "{{ count }} producto",
         "other": "{{ count }} productos",
-        "many": "{{ count }} productos"
+        "many": "{{ count }} productos",
+        "few": "{{ count }} productos"
       },
       "reset": "Restablecer",
       "sort_button": "Ordenar",
@@ -219,12 +234,17 @@
     }
   },
   "templates": {
+    "404": {
+      "title": "Página no encontrada",
+      "subtext": "404"
+    },
     "search": {
       "no_results": "No se encontraron resultados para “{{ terms }}” Revisa la ortografía o usa una palabra o frase diferente.",
       "results_with_count": {
         "one": "{{ count }} resultado",
         "other": "{{ count }} resultados",
-        "many": "{{ count }} resultados"
+        "many": "{{ count }} resultados",
+        "few": "{{ count }} resultado"
       },
       "title": "Resultados de búsqueda",
       "page": "Página",
@@ -233,24 +253,28 @@
       "results_with_count_and_term": {
         "one": "Se ha encontrado {{ count }} resultado para \"{{ terms }}\"",
         "other": "Se han encontrado {{ count }} resultados para \"{{ terms }}\"",
-        "many": "Se han encontrado {{ count }} resultados para \"{{ terms }}\""
+        "many": "Se han encontrado {{ count }} resultados para \"{{ terms }}\"",
+        "few": "Fueron encontrados {{ count }} Resultados para \"{{ terms }}”"
       },
       "results_pages_with_count": {
         "one": "{{ count }} página",
         "other": "{{ count }} páginas",
-        "many": "{{ count }} páginas"
+        "many": "{{ count }} páginas",
+        "few": "{{ count }} página"
       },
       "results_products_with_count": {
         "one": "{{ count }} producto",
         "other": "{{ count }} productos",
-        "many": "{{ count }} productos"
+        "many": "{{ count }} productos",
+        "few": "{{ count }} productos"
       },
       "suggestions": "Sugerencias",
       "pages": "Páginas",
       "results_suggestions_with_count": {
         "one": "{{ count }} sugerencia",
         "other": "{{ count }} sugerencias",
-        "many": "{{ count }} sugerencias"
+        "many": "{{ count }} sugerencias",
+        "few": "{{ count }} de sugerencias"
       }
     },
     "cart": {
@@ -267,10 +291,6 @@
         "error_heading": "Por favor, ajusta lo siguiente:",
         "title": "Formulario de contacto"
       }
-    },
-    "404": {
-      "title": "Página no encontrada",
-      "subtext": "404"
     }
   },
   "sections": {
@@ -280,7 +300,8 @@
       "cart_count": {
         "one": "{{ count }} artículo",
         "other": "{{ count }} artículos",
-        "many": "{{ count }} artículos"
+        "many": "{{ count }} artículos",
+        "few": "{{ count }} mercancía"
       }
     },
     "cart": {
@@ -355,7 +376,11 @@
       "next_announcement": "Anuncio siguiente",
       "carousel": "Carrusel",
       "announcement": "Anuncio",
-      "announcement_bar": "Barra de anuncios"
+      "announcement_bar": "Barra de anuncios",
+      "black_friday_continues": "🎉 El Black Friday continúa con descuentos (hasta el 80%)",
+      "black_friday_lowest_prices": "🎉 Black Friday: los precios más bajos del año en productos seleccionados",
+      "black_friday_delivery_delay": "⚠️ Durante este período, los pedidos pueden experimentar ligeras variaciones en los tiempos de entrega estimados",
+      "holiday_closure": "Estamos cerrados del 25 al 28 dic, del 31 dic al 4 ene, del 6 al 7 ene. Los demás días, los pedidos se procesan y entregan normalmente."
     },
     "quick_order_list": {
       "product_total": "Subtotal de productos",
@@ -367,12 +392,14 @@
       "items_added": {
         "one": "{{ quantity }} artículo agregado",
         "other": "{{ quantity }} artículos agregados",
-        "many": "{{ quantity }} artículos agregados"
+        "many": "{{ quantity }} artículos agregados",
+        "few": "{{ quantity }} artículos agregados"
       },
       "items_removed": {
         "one": "{{ quantity }} artículo eliminado",
         "other": "{{ quantity }} artículos eliminados",
-        "many": "{{ quantity }} artículos eliminados"
+        "many": "{{ quantity }} artículos eliminados",
+        "few": "{{ quantity }} artículos eliminados"
       },
       "product_variants": "Variantes de producto",
       "total_items": "Total de artículos",
@@ -535,6 +562,450 @@
       "send_on_label": "Enviar el (opcional)",
       "expanded": "Formulario del destinatario de la tarjeta de regalo expandido",
       "collapsed": "Formulario del destinatario de tarjeta de regalo contraído"
+    }
+  },
+  "pagefly": {
+    "products": {
+      "product": {
+        "regular_price": "Regular price",
+        "sold_out": "Sold out",
+        "unavailable": "Unavailable",
+        "on_sale": "Sale",
+        "quantity": "Quantity",
+        "add_to_cart": "Add to cart",
+        "back_to_collection": "Back to {{ title }}",
+        "view_details": "View details"
+      }
+    },
+    "article": {
+      "tags": "Tags:",
+      "all_topics": "All topics",
+      "by_author": "by {{ author }}",
+      "posted_in": "Posted in",
+      "read_more": "Read more",
+      "back_to_blog": "Back to {{ title }}"
+    },
+    "comments": {
+      "title": "Leave a comment",
+      "name": "Name",
+      "email": "Email",
+      "message": "Message",
+      "post": "Post comment",
+      "moderated": "Please note, comments must be approved before they are published",
+      "success_moderated": "Your comment was posted successfully. We will publish it in a little while, as our blog is moderated.",
+      "success": "Your comment was posted successfully! Thank you!",
+      "comments_with_count": {
+        "one": "{{ count }} comment",
+        "other": "{{ count }} comments"
+      }
+    },
+    "password_page": {
+      "login_form_message": "Enter store using password:",
+      "login_form_password_label": "Password",
+      "login_form_password_placeholder": "Your password",
+      "login_form_submit": "Enter",
+      "signup_form_email_label": "Email",
+      "signup_form_success": "We will send you an email right before we open!",
+      "password_link": "Enter using password"
+    }
+  },
+  "shopify": {
+    "checkout": {
+      "shipping": {
+        "estimated_delivery_date": {
+          "few": "%{count} días hábiles"
+        },
+        "other_method": {
+          "few": "%{count} Otros métodos están disponibles desde"
+        },
+        "subscription_delivery_description": {
+          "prepaid_delivery_frequency": {
+            "few": "para %{count} entrega"
+          },
+          "subscription_delivery_frequency": {
+            "day": {
+              "few": "a cada uno %{count} días"
+            },
+            "week": {
+              "few": "a cada uno %{count} semanalmente"
+            },
+            "month": {
+              "few": "a cada uno %{count} Lunes"
+            },
+            "year": {
+              "few": "a cada uno %{count} años"
+            }
+          },
+          "first_n_order_free": {
+            "few": "La primera %{count} Pedidos gratuitos"
+          },
+          "free_for_first_n_order": {
+            "few": "Para el primero %{count} órdenes"
+          },
+          "free_shipping_cycles": {
+            "few": "Envío gratis para todavía %{count} entrega"
+          },
+          "free_shipping_cycles_delivery_not_included": {
+            "few": "Envío gratis para %{count} entrega"
+          },
+          "first_n_order_free_with_cycle": {
+            "few": "Envío gratis para todavía %{count} entregas, entonces %{recurring_order_shipping_price}"
+          },
+          "first_n_order_free_with_cycle_delivery_not_included": {
+            "few": "Envío gratis para %{count} entregas, entonces %{recurring_order_shipping_price}"
+          },
+          "max_cycles_base_shipping": {
+            "few": "Aún %{count} entregas al precio de %{shipping_price} cada"
+          },
+          "max_cycles_base_shipping_delivery_not_included": {
+            "few": "Aún %{count} entregas al precio de %{shipping_price} cada"
+          },
+          "prepaid_free_shipping_with_cycles": {
+            "few": "Envío gratis para el primero %{cycle}, después %{recurring_order_shipping_price}"
+          },
+          "prepaid_order_one_cycle": {
+            "few": "%{shipping_price} Porque todavía %{count} entregas (%{per_delivery_cost})"
+          },
+          "prepaid_order_one_cycle_delivery_not_included": {
+            "few": "%{shipping_price} para %{count} entregas (%{per_delivery_cost})"
+          },
+          "prepaid_order_no_cycle": {
+            "few": "%{shipping_price} Porque todavía %{count} entrega (%{per_delivery_cost}), después %{recurring_order_shipping_price}"
+          },
+          "prepaid_order_no_cycle_delivery_not_included": {
+            "few": "%{shipping_price} para %{count} entregas (%{per_delivery_cost}), después %{recurring_order_shipping_price}"
+          }
+        },
+        "shipping_method_first_shipment_group_title": {
+          "few": "Primeros envíos"
+        },
+        "shipping_method_recurring_shipments_group_title": {
+          "few": "Envíos recurrentes"
+        }
+      },
+      "general": {
+        "map": {
+          "cluster_title": {
+            "few": "Clúster formado {{number}} Balas"
+          }
+        }
+      },
+      "customer_account": {
+        "saved_address_option_description": {
+          "few": "tú {{count}} direcciones guardadas."
+        }
+      },
+      "stock": {
+        "unshippable_product": {
+          "header": {
+            "few": "No hay método de entrega disponible para %{count} (de) artículos"
+          },
+          "message": {
+            "few": "Estos artículos se eliminarán del carrito, ya que no hay métodos de entrega disponibles para su dirección."
+          }
+        },
+        "item_label": {
+          "few": "{{count}} mercancía"
+        },
+        "unfulfillable_product": {
+          "message": {
+            "few": "Método de entrega %{delivery_method} ya no está disponible para estos artículos."
+          },
+          "default_message": {
+            "few": "El método de entrega elegido ya no está disponible para estos artículos."
+          }
+        }
+      },
+      "order_summary": {
+        "expand_component_information": {
+          "few": "pantallas %{count} mercancía"
+        },
+        "collapse_component_information": {
+          "few": "Esconder %{count} mercancía"
+        },
+        "discount_discovery": {
+          "merchandise_quantity_label": {
+            "few": "%{count} (de) artículos"
+          }
+        },
+        "discount_title_stacking": {
+          "few": "Descuentos"
+        },
+        "discount_order_stacking": {
+          "few": "Descuentos para el pedido"
+        },
+        "subtotal_label_with_quantity": {
+          "few": "Subtotal · %{count} mercancía"
+        },
+        "number_items": {
+          "few": "%{count} mercancía"
+        },
+        "view_all_items": {
+          "few": "Ver todo %{count} mercancía"
+        },
+        "pickup_unavailable_banner_title": {
+          "few": "Sus artículos no se pueden levantar de la tienda"
+        }
+      },
+      "payment": {
+        "order_covered_by_gift_cards_notice": {
+          "few": "Su pedido está cubierto por sus tarjetas de regalo."
+        },
+        "card_fields_unavailable_html": {
+          "few": "Los pagos con tarjetas bancarias no están actualmente disponibles.<br><a href=\"%{current_url}\">Actualizar la página</a> o pruebe un método de pago diferente."
+        },
+        "expired_cards_info": {
+          "few": "Existir %{count} Tarjetas caducadas, que puede ver y editar en su cuenta."
+        },
+        "order_edit_banner_items_added": {
+          "few": "Agregado (s): %{count}"
+        }
+      },
+      "shipping_errors": {
+        "shipping_method_not_available_generic": {
+          "few": "Algunos artículos en su carrito no se pueden enviar a la dirección que ingresó. Verifique la dirección para asegurarse de que sea correcta e intente nuevamente o seleccione otra dirección."
+        },
+        "shipping_method_not_available_updated": {
+          "few": "Uno o más artículos que ha agregado no se envían a su ubicación. Retírelos para completar el pedido o comuníquese con la tienda."
+        }
+      },
+      "processing": {
+        "wait": {
+          "medium": {
+            "few": "Su pedido está bajo procesamiento. El tiempo de espera estimado es de %{count} minutos."
+          }
+        }
+      },
+      "thank_you": {
+        "login_reorder_link_text": {
+          "few": "Compre estos productos también"
+        },
+        "gift_card_confirmation_by_text_typ": {
+          "few": "Recibirá un mensaje de texto con las tarjetas de regalo en unos minutos."
+        },
+        "gift_card_confirmation_by_email_typ": {
+          "few": "Recibirá un correo electrónico con las tarjetas de regalo en unos minutos."
+        },
+        "gift_card_email_title": {
+          "few": "Las tarjetas de regalo han sido enviadas por correo electrónico"
+        },
+        "gift_card_text_title": {
+          "few": "Las tarjetas de regalo han sido enviadas por correo electrónico"
+        },
+        "gift_card_resent_confirmation": {
+          "few": "Las tarjetas Cadiu se volvieron a enviar."
+        },
+        "gift_card_resend_failure": {
+          "few": "Surgió un problema al volver a enviar tarjetas de regalo. Inténtalo de nuevo o contáctenos."
+        }
+      },
+      "order_payment_collection": {
+        "changes_summary": {
+          "added": {
+            "few": "Agregado (s): %{count}"
+          }
+        }
+      },
+      "open_graph_meta_tag": {
+        "title_with_products": {
+          "few": "Comprar %{product_name} Y sin embargo %{count} mercancía"
+        }
+      },
+      "subscriptions": {
+        "recurring_totals_with_policies": {
+          "first_cycles": {
+            "few": "La primera %{count} los pagos son de %{total_price} cada"
+          }
+        },
+        "recurring_total_intervals": {
+          "day": {
+            "few": "%{count} días"
+          },
+          "week": {
+            "few": "%{count} semanalmente"
+          },
+          "month": {
+            "few": "%{count} Lunes"
+          },
+          "year": {
+            "few": "%{count} años"
+          }
+        },
+        "recurring_totals_with_initial_order_shipping_discount_with_policies": {
+          "first_cycles": {
+            "few": ", entonces serán %{count} pagos de cuántos %{total_price}"
+          }
+        }
+      },
+      "contextual_availability": {
+        "title": {
+          "few": "Productos no disponibles"
+        },
+        "products_not_available": {
+          "few": "Estos productos se eliminarán de la canasta porque no están disponibles en su país/región."
+        },
+        "all_products_in_cart_unavailable": {
+          "few": "Estos productos no están disponibles en su país/región."
+        }
+      },
+      "throttle": {
+        "estimated_wait_time": {
+          "few": "Tiempo de espera estimado: {{count}} minutos"
+        }
+      },
+      "deliverability": {
+        "not_deliverable": {
+          "title": {
+            "few": "No hay método de entrega disponible para %{count} (de) artículos"
+          },
+          "message": {
+            "few": "Estos artículos se eliminarán del carrito, ya que no hay métodos de entrega disponibles para su dirección."
+          }
+        }
+      },
+      "pickup_point": {
+        "paginator": {
+          "header": {
+            "few": "Se muestra %{first} - %{last} DE %{count} punción"
+          },
+          "selected_pickup_point_label": {
+            "few": "%{pickup_point_index} DE %{count} punción"
+          },
+          "selected_page": {
+            "few": "%{first} - %{last} DE %{count} punción"
+          }
+        },
+        "number_of_pickup_points_near_location": {
+          "few": "%{count} Puntos de levantamiento cerca de su ubicación"
+        },
+        "pickup_unavailable_banner_title": {
+          "few": "Sus artículos no se pueden sacar de los puntos de elevación"
+        }
+      },
+      "local_pickup": {
+        "location_information": {
+          "few": "Existir %{count} tiendas con stock cercano a %{address}"
+        },
+        "paginator": {
+          "label": {
+            "few": "%{first} - %{last} DE %{count} comercio"
+          }
+        },
+        "reveal_more_label": {
+          "few": "Todavía se muestra %{count} (de) ubicaciones"
+        }
+      },
+      "merchandise_unavailable_in_buyer_location": {
+        "remove_items_action": {
+          "few": "elimina artículos no disponibles"
+        }
+      }
+    },
+    "notices": {
+      "order": {
+        "cancel_reason": {
+          "few": "Otra cosa"
+        }
+      }
+    },
+    "page_titles": {
+      "search_results": {
+        "few": "Search: fueron encontrados %{count} Resultados para \"%{terms}”"
+      }
+    }
+  },
+  "customer_accounts": {
+    "orders": {
+      "order_list": {
+        "items": {
+          "few": "{{count}} mercancía"
+        }
+      },
+      "order_status": {
+        "delivered_description_gift_card": {
+          "few": "Las tarjetas de regalo se han enviado por correo electrónico."
+        },
+        "gift_card_label": {
+          "few": "Tarjetas de regalo"
+        },
+        "confirmed_gift_card_additional_description": {
+          "few": "Cada tarjeta de regalo se enviará en un correo electrónico separado."
+        },
+        "delivered_description_gift_card_text": {
+          "few": "Las tarjetas de regalo han sido enviadas por mensaje de texto."
+        },
+        "confirmed_gift_card_additional_description_text": {
+          "few": "Cada tarjeta de regalo se enviará en un mensaje de texto separado."
+        },
+        "gift_resend_success": {
+          "few": "Las tarjetas de regalo han vuelto"
+        },
+        "gift_resend_failure": {
+          "few": "Surgió un problema al volver a enviar tarjetas de regalo. Inténtalo de nuevo o contáctenos."
+        },
+        "delivered_description_digital": {
+          "few": "Estos artículos se completan."
+        },
+        "tracking_number": {
+          "few": "Números de seguimiento"
+        },
+        "gift_card_resend_button": {
+          "few": "Enviar tarjetas de regalo de nuevo"
+        }
+      }
+    },
+    "order_details": {
+      "image_gallery": {
+        "load_more_items": {
+          "few": "Todavía cargar {{count}} mercancía"
+        }
+      }
+    },
+    "B2B": {
+      "orders": {
+        "draft_order_list": {
+          "pending_tab_accessibility_label": {
+            "pending_orders": {
+              "few": "tú {{count}} (de) órdenes en espera"
+            }
+          }
+        }
+      },
+      "draft_order_details": {
+        "payment_status": {
+          "pending": {
+            "banner_overdue": {
+              "few": "El pago de su pedido ha excedido el vencimiento con {{count}} días"
+            },
+            "banner_due": {
+              "few": "Su pago se debe en {{count}} días"
+            }
+          }
+        }
+      }
+    },
+    "errors": {
+      "banner_title": {
+        "few": "Existir {{count}} INSECTOS"
+      }
+    },
+    "ui_components": {
+      "autocompleteOptionsAvailable": {
+        "few": "{{count}} Artículos disponibles"
+      },
+      "month": {
+        "few": "Lunes"
+      },
+      "mapClusterTitle": {
+        "few": "Clúster formado {{number}} Balas"
+      }
+    },
+    "date": {
+      "humanize": {
+        "lessThanOneHourAgo": {
+          "few": "ahora {{count}} minutos"
+        }
+      }
     }
   }
 }

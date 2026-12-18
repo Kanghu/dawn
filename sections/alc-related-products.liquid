@@ -1,0 +1,251 @@
+{%- style -%}
+  .section-{{ section.id }} {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }} {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+
+  .related-products__heading {
+    margin-bottom: 2rem;
+    text-align: center;
+  }
+
+  /* Mobile Slider */
+  .related-products__slider {
+    display: flex;
+    gap: 1rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory; 
+    -webkit-overflow-scrolling: touch;
+    margin: 0 -1rem;
+    padding: 1rem;
+  }
+
+  .related-products__slider-item {
+    scroll-snap-align: start;
+    flex: 0 0 calc((100% - 3rem) / 2); /* Two items per row on mobile */
+    max-width: calc((100% - 3rem) / 2);
+  }
+
+  @media screen and (min-width: 750px) {
+    .related-products__slider {
+      display: grid;
+      grid-template-columns: repeat({{ section.settings.columns_desktop }}, 1fr);
+      gap: 1rem;
+      margin: 0;
+      padding: 0;
+    }
+
+    .related-products__slider-item {
+      flex: none;
+      max-width: unset;
+    }
+  }
+{%- endstyle -%}
+
+<div class="section-{{ section.id }} gradient color-{{ section.settings.color_scheme }}">
+  {% if section.settings.heading != blank %}
+    <h2 class="related-products__heading {{ section.settings.heading_size }}">
+      {{ section.settings.heading }}
+    </h2>
+  {% endif %}
+
+  {% assign metafield_product_handle = section.settings.dynamic_product_metafield %}
+  {% if metafield_product_handle %}
+    {% assign product_item = all_products[metafield_product_handle] %}
+    {% if product_item %}
+      <!-- Display product from the dynamic product metafield -->
+      <div class="related-products__slider">
+        <div class="related-products__slider-item">
+          {% render 'alc-card-product', heading_tag: 'div',
+            card_product: product_item,
+            media_aspect_ratio: section.settings.image_ratio,
+            image_shape: section.settings.image_shape,
+            show_secondary_image: section.settings.show_secondary_image,
+            show_vendor: section.settings.show_vendor,
+            show_rating: section.settings.show_rating
+          %}
+        </div>
+      </div>
+    {% else %}
+      <!-- If metafield product is not valid, fallback to blocks -->
+      {% if section.blocks.size > 0 %}
+        <div class="related-products__slider">
+          {% assign skip_card_product_styles = false %}
+          {% for block in section.blocks %}
+            {% if block.type == 'product' and block.settings.product %}
+              {% assign product_item = all_products[block.settings.product] %}
+              {% if product_item %}
+                <div class="related-products__slider-item">
+                  {% render 'alc-card-product', heading_tag: 'div',
+                    card_product: product_item,
+                    media_aspect_ratio: section.settings.image_ratio,
+                    image_shape: section.settings.image_shape,
+                    show_secondary_image: section.settings.show_secondary_image,
+                    show_vendor: section.settings.show_vendor,
+                    show_rating: section.settings.show_rating,
+                    skip_styles: skip_card_product_styles
+                  %}
+                </div>
+                {% assign skip_card_product_styles = true %}
+              {% endif %}
+            {% endif %}
+          {% endfor %}
+        </div>
+      {% else %}
+        <p style="text-align: center; padding: 2rem;">
+          No products selected. Add product blocks in the editor or link a product metafield.
+        </p>
+      {% endif %}
+    {% endif %}
+  {% else %}
+    <!-- If no dynamic metafield product is provided, show block products -->
+    {% if section.blocks.size > 0 %}
+      <div class="related-products__slider">
+        {% assign skip_card_product_styles = false %}
+        {% for block in section.blocks %}
+          {% if block.type == 'product' and block.settings.product %}
+            {% assign product_item = all_products[block.settings.product] %}
+            {% if product_item %}
+              <div class="related-products__slider-item">
+                {% render 'alc-card-product', heading_tag: 'div',
+                  card_product: product_item,
+                  media_aspect_ratio: section.settings.image_ratio,
+                  image_shape: section.settings.image_shape,
+                  show_secondary_image: section.settings.show_secondary_image,
+                  show_vendor: section.settings.show_vendor,
+                  show_rating: section.settings.show_rating,
+                  skip_styles: skip_card_product_styles
+                %}
+              </div>
+              {% assign skip_card_product_styles = true %}
+            {% endif %}
+          {% endif %}
+        {% endfor %}
+      </div>
+    {% else %}
+      <p style="text-align: center; padding: 2rem;">
+        No products selected. Add product blocks or link a product metafield.
+      </p>
+    {% endif %}
+  {% endif %}
+</div>
+
+{% schema %}
+{
+  "name": "Custom Related Products",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "default": "Recommended Products",
+      "label": "Heading"
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "label": "Heading Size",
+      "default": "h2",
+      "options": [
+        { "value": "h1", "label": "H1" },
+        { "value": "h2", "label": "H2" },
+        { "value": "h3", "label": "H3" }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "min": 1,
+      "max": 6,
+      "step": 1,
+      "default": 4,
+      "label": "Columns on Desktop"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color Scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "Image Ratio",
+      "default": "adapt",
+      "options": [
+        { "value": "adapt", "label": "Adapt" },
+        { "value": "portrait", "label": "Portrait" },
+        { "value": "square", "label": "Square" }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "show_secondary_image",
+      "default": false,
+      "label": "Show Secondary Image on Hover"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_vendor",
+      "default": false,
+      "label": "Show Product Vendor"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_rating",
+      "default": false,
+      "label": "Show Product Rating"
+    },
+    {
+      "type": "product",
+      "id": "dynamic_product_metafield",
+      "label": "Product (from metafield)",
+      "info": "Optionally, dynamically link this setting to a product metafield to display that product."
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Padding Top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Padding Bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "default": 36
+    }
+  ],
+  "blocks": [
+    {
+      "type": "product",
+      "name": "Product",
+      "settings": [
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Product"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Custom Related Products",
+      "category": "Products"
+    }
+  ]
+}
+{% endschema %}

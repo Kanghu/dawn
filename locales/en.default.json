@@ -1,11 +1,20 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin language editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "general": {
     "password_page": {
-      "login_form_heading": "Enter store using password:",
-      "login_password_button": "Enter using password",
+      "login_form_heading": "Access the store using the password:",
+      "login_password_button": "Log in using your password",
       "login_form_password_label": "Password",
       "login_form_password_placeholder": "Your password",
-      "login_form_error": "Wrong password!",
+      "login_form_error": "Incorrect password!",
       "login_form_submit": "Enter",
       "admin_link_html": "Are you the store owner? <a href=\"/admin\" class=\"link underlined-link\">Log in here</a>",
       "powered_by_shopify_html": "This shop will be powered by {{ shopify }}"
@@ -14,7 +23,7 @@
       "alt_text": {
         "share_on_facebook": "Share on Facebook",
         "share_on_twitter": "Share on X",
-        "share_on_pinterest": "Pin on Pinterest"
+        "share_on_pinterest": "Post a Pin on Pinterest"
       },
       "links": {
         "twitter": "X (Twitter)",
@@ -28,6 +37,7 @@
         "tiktok": "TikTok"
       }
     },
+    "back": "Back",
     "continue_shopping": "Continue shopping",
     "pagination": {
       "label": "Pagination",
@@ -36,7 +46,7 @@
       "previous": "Previous page"
     },
     "search": {
-      "search": "Search",
+      "search": "Search for products",
       "reset": "Clear search term"
     },
     "cart": {
@@ -45,7 +55,7 @@
       "item_added": "Item added to your cart"
     },
     "share": {
-      "close": "Close share",
+      "close": "Close sharing",
       "copy_to_clipboard": "Copy link",
       "share_url": "Link",
       "success_message": "Link copied to clipboard"
@@ -59,7 +69,7 @@
   },
   "newsletter": {
     "label": "Email",
-    "success": "Thanks for subscribing",
+    "success": "Thank you for subscribing",
     "button_label": "Subscribe"
   },
   "accessibility": {
@@ -67,12 +77,12 @@
     "skip_to_product_info": "Skip to product information",
     "close": "Close",
     "unit_price_separator": "per",
-    "vendor": "Vendor:",
+    "vendor": "Seller:",
     "error": "Error",
     "refresh_page": "Choosing a selection results in a full page refresh.",
     "link_messages": {
       "new_window": "Opens in a new window.",
-      "external": "Opens external website."
+      "external": "Open the external site."
     },
     "loading": "Loading...",
     "total_reviews": "total reviews",
@@ -83,26 +93,59 @@
   "blogs": {
     "article": {
       "blog": "Blog",
-      "read_more_title": "Read more: {{ title }}",
+      "read_more_title": "Learn more: {{ title }}",
       "comments": {
         "one": "{{ count }} comment",
-        "other": "{{ count }} comments"
+        "other": "{{ count }} comments",
+        "few": "{{ count }} comments"
       },
-      "moderated": "Please note, comments need to be approved before they are published.",
-      "comment_form_title": "Leave a comment",
+      "moderated": "Please note: comments must be approved before they are published.",
+      "comment_form_title": "Write a comment",
       "name": "Name",
       "email": "Email",
       "message": "Comment",
       "post": "Post comment",
       "back_to_blog": "Back to blog",
       "share": "Share this article",
-      "success": "Your comment was posted successfully! Thank you!",
-      "success_moderated": "Your comment was posted successfully. We will publish it in a little while, as our blog is moderated."
+      "success": "Comment successfully posted! Thank you!",
+      "success_moderated": "Comment posted successfully. We will publish it shortly as our blog is moderated.",
+      "author_more_posts": "All posts by {{ name }}",
+      "author_website": "Website"
+    },
+    "author": {
+      "articles_heading": {
+        "one": "{{ count }} article",
+        "other": "{{ count }} articles"
+      },
+      "no_articles": "This author has no published articles yet.",
+      "no_match_warning": "No articles matched the author name \"{{ name }}\". The name field on the author metaobject must match the Author value on the articles exactly.",
+      "posts_by": "Posts by {{ name }}"
     }
   },
   "onboarding": {
     "product_title": "Example product title",
-    "collection_title": "Your collection's name"
+    "collection_title": "Collection name"
+  },
+  "alc-benefits": {
+    "stock": {
+      "in_stock": "In stock",
+      "low_stock": "Only {{ count }} left in stock",
+      "out_of_stock": "Out of stock",
+      "last_stock": "Last {{ count }} pieces 🔥",
+      "last_piece": "Last piece 🔥"
+    },
+    "savings": "You save {{ amount }}",
+    "delivery": "Delivery in 2 - 4 working days",
+    "free_shipping": "FREE shipping ⚡ (2 - 4 working days)",
+    "price_info": "Direct from the manufacturer: ",
+    "price_info_link": "/pages/fabrica-alessandro-design",
+    "price_info_link_text": "see the Alessandro Design factory",
+    "return_policy": "Free returns within 14 days",
+    "warranty": "Warranty included:",
+    "warranty_link_text": "see details",
+    "warranty_link": "/pages/garantie",
+    "free_shipping_link_text": "see details",
+    "free_shipping_link": "/pages/livrare"
   },
   "products": {
     "product": {
@@ -112,21 +155,21 @@
       "description": "Description",
       "inventory_in_stock": "In stock",
       "inventory_in_stock_show_count": "{{ quantity }} in stock",
-      "inventory_low_stock": "Low stock",
-      "inventory_low_stock_show_count": "Low stock: {{ quantity }} left",
-      "inventory_out_of_stock": "Out of stock",
+      "inventory_low_stock": "Reduced stock",
+      "inventory_low_stock_show_count": "Low stock: only {{ quantity }} remaining items",
+      "inventory_out_of_stock": "Not in stock",
       "inventory_out_of_stock_continue_selling": "In stock",
       "sku": "SKU",
       "on_sale": "Sale",
       "product_variants": "Product variants",
       "media": {
-        "gallery_viewer": "Gallery Viewer",
+        "gallery_viewer": "Gallery viewer",
         "load_image": "Load image {{ index }} in gallery view",
-        "load_model": "Load 3D Model {{ index }} in gallery view",
+        "load_model": "Load 3D model {{ index }} in gallery view",
         "load_video": "Play video {{ index }} in gallery view",
         "image_available": "Image {{ index }} is now available in gallery view",
         "open_media": "Open media {{ index }} in modal",
-        "play_model": "Play 3D Viewer",
+        "play_model": "Open in 3D viewer",
         "play_video": "Play video"
       },
       "quantity": {
@@ -134,24 +177,24 @@
         "input_label": "Quantity for {{ product }}",
         "increase": "Increase quantity for {{ product }}",
         "decrease": "Decrease quantity for {{ product }}",
-        "minimum_of": "Minimum of {{ quantity }}",
-        "maximum_of": "Maximum of {{ quantity }}",
+        "minimum_of": "Minimum {{ quantity }}",
+        "maximum_of": "Maximum {{ quantity }}",
         "multiples_of": "Increments of {{ quantity }}",
-        "min_of": "Min {{ quantity }}",
-        "max_of": "Max {{ quantity }}",
+        "min_of": "Minimum {{ quantity }}",
+        "max_of": "Maximum {{ quantity }}",
         "in_cart_html": "<span class=\"quantity-cart\">{{ quantity }}</span> in cart",
-        "note": "View quantity rules"
+        "note": "See quantity rules"
       },
       "volume_pricing": {
-        "title": "Volume Pricing",
+        "title": "Volume pricing",
         "note": "Volume pricing available",
-        "minimum": "{{ quantity }}+",
-        "price_at_each": "at {{ price }}/ea",
+        "minimum": "Over {{ quantity }}",
+        "price_at_each": "at {{ price }}/pc",
         "price_range": "{{ minimum }} - {{ maximum }}"
       },
       "pickup_availability": {
         "view_store_info": "View store information",
-        "check_other_stores": "Check availability at other stores",
+        "check_other_stores": "View availability at other stores",
         "pick_up_available": "Pickup available",
         "pick_up_available_at_html": "Pickup available at <span class=\"color-foreground\">{{ location_name }}</span>",
         "pick_up_unavailable_at_html": "Pickup currently unavailable at <span class=\"color-foreground\">{{ location_name }}</span>",
@@ -165,19 +208,21 @@
         "unit_price": "Unit price"
       },
       "share": "Share this product",
-      "sold_out": "Sold out",
+      "sold_out": "Out of stock",
       "unavailable": "Unavailable",
-      "vendor": "Vendor",
-      "value_unavailable": "{{ option_value }} - Unavailable",
-      "variant_sold_out_or_unavailable": "Variant sold out or unavailable",
-      "video_exit_message": "{{ title }} opens full screen video in same window.",
+      "vendor": "Seller",
+      "value_unavailable": "{{ option_value }} – Unavailable",
+      "variant_sold_out_or_unavailable": "Variant out of stock or unavailable",
+      "video_exit_message": "{{ title }} open the video in full screen in the same window.",
       "view_full_details": "View full details",
       "xr_button": "View in your space",
       "xr_button_label": "View in your space, loads item in augmented reality window",
       "taxes_included": "Taxes included.",
-      "duties_included": "Duties included.",
-      "duties_and_taxes_included": "Duties and taxes included.",
-      "shipping_policy_html": "<a href=\"{{ link }}\">Shipping</a> calculated at checkout."
+      "duties_included": "Customs duties included.",
+      "duties_and_taxes_included": "Taxes and customs duties included.",
+      "shipping_policy_html": "<a href=\"{{ link }}\">Shipping</a> calculated at checkout.",
+      "lowest_price_of_year": "The lowest price of the year",
+      "super_price": "Great price"
     },
     "modal": {
       "label": "Media gallery"
@@ -193,54 +238,172 @@
       "filter_button": "Filter",
       "filters_selected": {
         "one": "{{ count }} selected",
-        "other": "{{ count }} selected"
+        "other": "{{ count }} selected",
+        "few": "{{ count }} selected"
       },
-      "filter_selected_accessibility": "{{ type }} ({{ count }} filters selected)",
+      "filter_selected_accessibility": "{{ type }} ({{ count }} selected filters)",
       "show_more": "Show more",
       "show_less": "Show less",
       "max_price": "The highest price is {{ price }}",
       "product_count": {
         "one": "{{ product_count }} of {{ count }} product",
-        "other": "{{ product_count }} of {{ count }} products"
+        "other": "{{ product_count }} of {{ count }} products",
+        "few": "{{ product_count }} of {{ count }} products"
       },
       "product_count_simple": {
         "one": "{{ count }} product",
-        "other": "{{ count }} products"
+        "other": "{{ count }} products",
+        "few": "{{ count }} products"
       },
       "reset": "Reset",
       "sort_button": "Sort",
       "sort_by_label": "Sort by:",
       "to": "To",
       "clear_filter": "Remove filter"
+    },
+    "metaobjects": {
+      "specification_group_titles": {
+        "specificatii_zilan": "Appliance specifications",
+        "caracteristici_generale": "General features",
+        "caracteristici_tehnice": "Technical specifications",
+        "dimensiuni": "Dimensions",
+        "specificatii_sanitare": "Product details",
+        "specificatii_generale": "General specifications"
+      },
+      "specification_groups": {
+        "model": "Model",
+        "capacitate_l": "Capacity",
+        "greutate_kg": "Weight",
+        "nivel_zgomot_db": "Noise level",
+        "lungime_cablu_m": "Cable length",
+        "temperatura_max_c": "Maximum temperature",
+        "timer_min": "Timer",
+        "suprafata_recomandata_m2": "Recommended room size",
+        "debit_aer_m3h": "Airflow",
+        "rezervor_apa_l": "Water tank",
+        "tip_produs_": "Product type",
+        "nr_surse_iluminat_": "Number of light sources",
+        "forma_": "Shape",
+        "constructie_": "Construction",
+        "design_": "Design",
+        "dimabil_": "Dimmable",
+        "tip_bec_": "Bulb type",
+        "tip_soclu_": "Socket type",
+        "utilizare_": "Usage",
+        "recomandare_": "Recommended for",
+        "pozitionare_": "Mounting",
+        "autonomie_": "Battery life",
+        "putere_w_": "Power",
+        "tensiune_alimentare_": "Supply voltage",
+        "tip_lumina_": "Light colour",
+        "kelvin_": "Colour temperature",
+        "flux_de_lumina_lm_": "Luminous flux",
+        "clasa_de_protectie_": "IP rating",
+        "tip_intrerupator_": "Switch type",
+        "tip_alimentare_": "Power supply type",
+        "tip_comanda_": "Control type",
+        "numar_functii_": "Number of functions",
+        "continut_pachet_": "Package contents",
+        "material_": "Material",
+        "diametru_cartus_": "Cartridge diameter",
+        "culoare": "Color",
+        "tip_montaj_": "Mounting type",
+        "orificii_montare_": "Mounting holes",
+        "tip_pipa_": "Spout type",
+        "racordare_apa_": "Water connection",
+        "tip_comanda": "Control type",
+        "numar_functii": "Number of functions",
+        "continut_pachet": "Package contents",
+        "material": "Material",
+        "diametru_cartus": "Cartridge diameter",
+        "tip_montaj": "Mounting type",
+        "tip_produs": "Product type",
+        "orificii_montare": "Mounting holes",
+        "tip_pipa": "Spout type",
+        "utilizare": "Usage",
+        "racordare_apa": "Water connection",
+        "recomandare": "Recommended for",
+        "lungime": "Length",
+        "inaltime": "Height",
+        "latime": "Width",
+        "diametru": "Diameter",
+        "tip_soclu": "Socket type",
+        "tip_lumina": "Light colour",
+        "kelvin": "Colour temperature",
+        "nr_surse_iluminat": "Number of light sources",
+        "forma": "Shape",
+        "constructie": "Construction",
+        "design": "Design",
+        "dimabil": "Dimmable",
+        "tip_bec": "Bulb type",
+        "pozitionare": "Mounting",
+        "autonomie": "Battery life",
+        "putere_w": "Power",
+        "putere": "Power (W)",
+        "tensiune_alimentare": "Supply voltage",
+        "flux_de_lumina_lm": "Luminous flux (lm)",
+        "clasa_de_protectie": "IP rating",
+        "tip_intrerupator": "Switch type",
+        "sursa_lumina": "Light source",
+        "tip_alimentare": "Power supply type",
+        "diametru_cm_": "Diameter",
+        "inaltime_cm_": "Height",
+        "autonomie_h": "Battery life",
+        "diametru_cm": "Diameter",
+        "inaltime_cm": "Height",
+        "inaltime_min_cm": "Minimum height",
+        "lungime_cm": "Length",
+        "latime_cm": "Width",
+        "adancime_cm": "Depth",
+        "functii_oglinda_": "Mirror functions",
+        "lungime_cm_": "Length",
+        "latime_cm_": "Width",
+        "tip_rama_": "Frame type",
+        "dimensiune_cm": "Size",
+        "nr_becuri": "Number of light sources"
+      },
+      "specification_values": {
+        "yes": "Yes",
+        "no": "No"
+      }
     }
   },
   "templates": {
+    "404": {
+      "title": "Page not found",
+      "subtext": "404"
+    },
     "search": {
-      "no_results": "No results found for “{{ terms }}”. Check the spelling or use a different word or phrase.",
+      "no_results": "No results found for \"{{ terms }}\". Check your spelling or use a different word or phrase.",
       "page": "Page",
       "products": "Products",
       "results_pages_with_count": {
         "one": "{{ count }} page",
-        "other": "{{ count }} pages"
+        "other": "{{ count }} pages",
+        "few": "{{ count }} pages"
       },
       "results_suggestions_with_count": {
         "one": "{{ count }} suggestion",
-        "other": "{{ count }} suggestions"
+        "other": "{{ count }} suggestions",
+        "few": "{{ count }} suggestions"
       },
       "results_products_with_count": {
         "one": "{{ count }} product",
-        "other": "{{ count }} products"
+        "other": "{{ count }} products",
+        "few": "{{ count }} products"
       },
       "results_with_count": {
         "one": "{{ count }} result",
-        "other": "{{ count }} results"
+        "other": "{{ count }} results",
+        "few": "{{ count }} results"
       },
       "results_with_count_and_term": {
-        "one": "{{ count }} result found for “{{ terms }}”",
-        "other": "{{ count }} results found for “{{ terms }}”"
+        "one": "{{ count }} result found for \"{{ terms }}\"",
+        "other": "{{ count }} results found for \"{{ terms }}\"",
+        "few": "{{ count }} results found for \"{{ terms }}\""
       },
       "title": "Search results",
-      "search_for": "Search for “{{ terms }}”",
+      "search_for": "Search for \"{{ terms }}\"",
       "suggestions": "Suggestions",
       "pages": "Pages"
     },
@@ -254,14 +417,10 @@
         "email": "Email",
         "phone": "Phone number",
         "comment": "Comment",
-        "send": "Send",
-        "post_success": "Thanks for contacting us. We'll get back to you as soon as possible.",
+        "send": "Submit",
+        "post_success": "Thank you for contacting us. We will get back to you as soon as possible.",
         "error_heading": "Please adjust the following:"
       }
-    },
-    "404": {
-      "title": "Page not found",
-      "subtext": "404"
     }
   },
   "sections": {
@@ -270,15 +429,20 @@
       "next_announcement": "Next announcement",
       "carousel": "Carousel",
       "announcement": "Announcement",
-      "announcement_bar": "Announcement bar"
+      "announcement_bar": "Announcement bar",
+      "black_friday_continues": "🎉 BLACK FRIDAY continues with discounts UP TO 80%",
+      "black_friday_lowest_prices": "🎉 BLACK FRIDAY: The lowest prices of the year on most products",
+      "black_friday_delivery_delay": "⚠️ During this period, orders may have small fluctuations in the estimated delivery time",
+      "holiday_closure": "We are closed Dec 25–28, Dec 31–Jan 4, Jan 6–7. On the rest of the days, order processing and delivery continues as normal."
     },
-
     "header": {
       "announcement": "Announcement",
       "menu": "Menu",
+      "back_to_website": "Back",
       "cart_count": {
         "one": "{{ count }} item",
-        "other": "{{ count }} items"
+        "other": "{{ count }} items",
+        "few": "{{ count }} items"
       }
     },
     "cart": {
@@ -288,18 +452,18 @@
       "estimated_total": "Estimated total",
       "new_estimated_total": "New estimated total",
       "note": "Order special instructions",
-      "checkout": "Check out",
+      "checkout": "Checkout",
       "empty": "Your cart is empty",
       "cart_error": "There was an error while updating your cart. Please try again.",
       "cart_quantity_error_html": "You can only add {{ quantity }} of this item to your cart.",
-      "duties_and_taxes_included_shipping_at_checkout_with_policy_html": "Duties and taxes included. Discounts and <a href=\"{{ link }}\">shipping</a> calculated at checkout.",
-      "duties_and_taxes_included_shipping_at_checkout_without_policy": "Duties and taxes included. Discounts and shipping calculated at checkout.",
-      "taxes_included_shipping_at_checkout_with_policy_html": "Taxes included. Discounts and <a href=\"{{ link }}\">shipping</a> calculated at checkout.",
-      "taxes_included_shipping_at_checkout_without_policy": "Taxes included. Discounts and shipping calculated at checkout.",
-      "duties_included_taxes_at_checkout_shipping_at_checkout_with_policy_html": "Duties included. Taxes, discounts and <a href=\"{{ link }}\">shipping</a> calculated at checkout.",
-      "duties_included_taxes_at_checkout_shipping_at_checkout_without_policy": "Duties included. Taxes, discounts and shipping calculated at checkout.",
-      "taxes_at_checkout_shipping_at_checkout_with_policy_html": "Taxes, discounts and <a href=\"{{ link }}\">shipping</a> calculated at checkout.",
-      "taxes_at_checkout_shipping_at_checkout_without_policy": "Taxes, discounts and shipping calculated at checkout.",
+      "duties_and_taxes_included_shipping_at_checkout_with_policy_html": "Taxes and customs duties included. Discounts and <a href=\"{{ link }}\">shipping</a> are calculated at checkout.",
+      "duties_and_taxes_included_shipping_at_checkout_without_policy": "Taxes and customs duties included. Discounts and shipping are calculated at checkout.",
+      "taxes_included_shipping_at_checkout_with_policy_html": "Taxes included. Discounts and <a href=\"{{ link }}\">shipping</a> are calculated at checkout.",
+      "taxes_included_shipping_at_checkout_without_policy": "Taxes included. Discounts and shipping are calculated at checkout.",
+      "duties_included_taxes_at_checkout_shipping_at_checkout_with_policy_html": "Customs duties included. Taxes, discounts and <a href=\"{{ link }}\">shipping</a> are calculated at checkout.",
+      "duties_included_taxes_at_checkout_shipping_at_checkout_without_policy": "Customs duties included. Taxes, discounts and shipping are calculated at checkout.",
+      "taxes_at_checkout_shipping_at_checkout_with_policy_html": "Taxes, discounts and <a href=\"{{ link }}\">shipping</a> are calculated at checkout.",
+      "taxes_at_checkout_shipping_at_checkout_without_policy": "Taxes, discounts and shipping are calculated at checkout.",
       "headings": {
         "product": "Product",
         "price": "Price",
@@ -314,7 +478,42 @@
       }
     },
     "footer": {
-      "payment": "Payment methods"
+      "payment": "Payment methods",
+      "about": "About us",
+      "useful": "Useful links",
+      "business": "Business",
+      "terms": "Terms and conditions",
+      "contact": "Contact",
+      "contact_info": {
+        "cc_schedule": "Customer Relations Program: M-F: 10-18",
+        "showroom_schedule_1": "Showroom Volunteers: M-F: 9-18; S: 9-15",
+        "showroom_schedule_2": "Vulcanescu Showroom: M-F: 10-19; S: 10-16"
+      },
+      "privacy": "Privacy Policy",
+      "cookies": "Cookies policy",
+      "sitemap": "Sitemap",
+      "utile_links": {
+        "help_center": {
+          "title": "Help Center",
+          "url": "https://help.alessandrodesign.ro/hc/alessandro-design/en"
+        },
+        "return_warranty": {
+          "title": "Returns & warranty",
+          "url": "https://help.alessandrodesign.ro/hc/alessandro-design/en/categories/returns-and-complaints"
+        },
+        "order_status": {
+          "title": "Order status",
+          "url": "https://help.alessandrodesign.ro/hc/alessandro-design/en"
+        },
+        "public_procurement": {
+          "title": "Public procurement (SEAP)",
+          "url": "https://help.alessandrodesign.ro/hc/alessandro-design/articles/1763981934-achizi-ii-publice-seap-alc"
+        },
+        "return_form": {
+          "title": "Returns & warranty form",
+          "url": "/pages/return-form"
+        }
+      }
     },
     "featured_blog": {
       "view_all": "View all",
@@ -331,7 +530,7 @@
     "collection_template": {
       "empty": "No products found",
       "title": "Collection",
-      "use_fewer_filters_html": "Use fewer filters or <a class=\"{{ class }}\" href=\"{{ link }}\">remove all</a>"
+      "use_fewer_filters_html": "Use fewer filters or <a class=\"{{ class }}\" href=\"{{ link }}\">remove them all</a>"
     },
     "video": {
       "load_video": "Load video: {{ description }}"
@@ -351,34 +550,36 @@
     "quick_order_list": {
       "product_total": "Product subtotal",
       "view_cart": "View cart",
-      "each": "{{ money }}/ea",
+      "each": "{{ money }}/pc",
       "product": "Product",
       "variant": "Variant",
       "variant_total": "Variant total",
       "items_added": {
         "one": "{{ quantity }} item added",
-        "other": "{{ quantity }} items added"
+        "other": "{{ quantity }} items added",
+        "few": "{{ quantity }} items added"
       },
       "items_removed": {
         "one": "{{ quantity }} item removed",
-        "other": "{{ quantity }} items removed"
+        "other": "{{ quantity }} items removed",
+        "few": "{{ quantity }} deleted items"
       },
       "product_variants": "Product variants",
       "total_items": "Total items",
-      "remove_all_single_item_confirmation": "Remove 1 item from your cart?",
+      "remove_all_single_item_confirmation": "Remove 1 item from cart?",
       "remove_all_items_confirmation": "Remove all {{ quantity }} items from your cart?",
       "remove_all": "Remove all",
       "cancel": "Cancel",
-      "min_error": "This item has a minimum of {{ min }}",
-      "max_error": "This item has a maximum of {{ max }}",
+      "min_error": "The minimum quantity for this item is {{ min }}",
+      "max_error": "The maximum quantity for this item is {{ max }}",
       "step_error": "You can only add this item in increments of {{ step }}"
     }
   },
   "localization": {
-    "country_label": "Country/region",
+    "country_label": "Country/Region",
     "language_label": "Language",
-    "update_language": "Update language",
-    "update_country": "Update country/region",
+    "update_language": "Update your language",
+    "update_country": "Update your country/region",
     "search": "Search",
     "popular_countries_regions": "Popular countries/regions",
     "country_results_count": "{{ count }} countries/regions found"
@@ -388,12 +589,12 @@
       "title": "Account",
       "details": "Account details",
       "view_addresses": "View addresses",
-      "return": "Return to Account details"
+      "return": "Back to account details"
     },
     "account_fallback": "Account",
     "activate_account": {
-      "title": "Activate account",
-      "subtext": "Create your password to activate your account.",
+      "title": "Activate your account",
+      "subtext": "Create a password to activate your account.",
       "password": "Password",
       "password_confirm": "Confirm password",
       "submit": "Activate account",
@@ -401,7 +602,7 @@
     },
     "addresses": {
       "title": "Addresses",
-      "default": "Default",
+      "default": "Default address",
       "add_new": "Add a new address",
       "edit_address": "Edit address",
       "first_name": "First name",
@@ -410,76 +611,76 @@
       "address1": "Address 1",
       "address2": "Address 2",
       "city": "City",
-      "country": "Country/region",
+      "country": "Country/Region",
       "province": "Province",
-      "zip": "Postal/ZIP code",
-      "phone": "Phone",
+      "zip": "Postal code",
+      "phone": "Phone number",
       "set_default": "Set as default address",
       "add": "Add address",
       "update": "Update address",
       "cancel": "Cancel",
       "edit": "Edit",
       "delete": "Delete",
-      "delete_confirm": "Are you sure you wish to delete this address?"
+      "delete_confirm": "Are you sure you want to delete this address?"
     },
     "log_in": "Log in",
     "log_out": "Log out",
     "login_page": {
       "cancel": "Cancel",
-      "create_account": "Create account",
+      "create_account": "Create an account",
       "email": "Email",
       "forgot_password": "Forgot your password?",
       "guest_continue": "Continue",
-      "guest_title": "Continue as a guest",
+      "guest_title": "Continue as guest",
       "password": "Password",
-      "title": "Login",
-      "sign_in": "Sign in",
+      "title": "Log in",
+      "sign_in": "Log in",
       "submit": "Submit",
       "alternate_provider_separator": "or"
     },
     "order": {
       "title": "Order {{ name }}",
       "date_html": "Placed on {{ date }}",
-      "cancelled_html": "Order Cancelled on {{ date }}",
+      "cancelled_html": "Order canceled on {{ date }}",
       "cancelled_reason": "Reason: {{ reason }}",
-      "billing_address": "Billing Address",
-      "payment_status": "Payment Status",
-      "shipping_address": "Shipping Address",
-      "fulfillment_status": "Fulfillment Status",
+      "billing_address": "Billing address",
+      "payment_status": "Payment status",
+      "shipping_address": "Shipping address",
+      "fulfillment_status": "Order status",
       "discount": "Discount",
       "shipping": "Shipping",
-      "tax": "Tax",
+      "tax": "Taxes",
       "product": "Product",
       "sku": "SKU",
       "price": "Price",
       "quantity": "Quantity",
       "total": "Total",
       "total_refunded": "Refunded",
-      "fulfilled_at_html": "Fulfilled {{ date }}",
+      "fulfilled_at_html": "Fulfilled on {{ date }}",
       "track_shipment": "Track shipment",
       "tracking_url": "Tracking link",
-      "tracking_company": "Carrier",
+      "tracking_company": "Courier service",
       "tracking_number": "Tracking number",
       "subtotal": "Subtotal",
-      "total_duties": "Duties"
+      "total_duties": "Customs duties"
     },
     "orders": {
       "title": "Order history",
       "order_number": "Order",
-      "order_number_link": "Order number {{ number }}",
+      "order_number_link": "Order number: {{ number }}",
       "date": "Date",
       "payment_status": "Payment status",
-      "fulfillment_status": "Fulfillment status",
+      "fulfillment_status": "Order status",
       "total": "Total",
       "none": "You haven't placed any orders yet."
     },
     "recover_password": {
       "title": "Reset your password",
       "subtext": "We will send you an email to reset your password",
-      "success": "We've sent you an email with a link to update your password."
+      "success": "We have sent you an email with a link to update your password."
     },
     "register": {
-      "title": "Create account",
+      "title": "Create an account",
       "first_name": "First name",
       "last_name": "Last name",
       "email": "Email",
@@ -487,7 +688,7 @@
       "submit": "Create"
     },
     "reset_password": {
-      "title": "Reset account password",
+      "title": "Reset your account password",
       "subtext": "Enter a new password",
       "password": "Password",
       "password_confirm": "Confirm password",
@@ -496,15 +697,15 @@
   },
   "gift_cards": {
     "issued": {
-      "how_to_use_gift_card": "Use the gift card code online or QR code in-store",
-      "title": "Here's your {{ value }} gift card balance for {{ shop }}!",
+      "how_to_use_gift_card": "Use gift card code online or QR code in store",
+      "title": "Here's your gift card balance, worth {{ value }}, for {{ shop }}!",
       "subtext": "Your gift card",
       "gift_card_code": "Gift card code",
-      "shop_link": "Visit online store",
+      "shop_link": "Visit the online store",
       "add_to_apple_wallet": "Add to Apple Wallet",
-      "qr_image_alt": "QR code — scan to redeem gift card",
-      "copy_code": "Copy gift card code",
-      "expiration_date": "Expires {{ expires_on }}",
+      "qr_image_alt": "QR code – scan it to redeem the gift card",
+      "copy_code": "Copy the gift card code",
+      "expiration_date": "Expires on {{ expires_on }}",
       "copy_code_success": "Code copied successfully",
       "expired": "Expired"
     }
@@ -514,9 +715,9 @@
       "checkbox": "I want to send this as a gift",
       "expanded": "Gift card recipient form expanded",
       "collapsed": "Gift card recipient form collapsed",
-      "email_label": "Recipient email",
-      "email_label_optional_for_no_js_behavior": "Recipient email (optional)",
-      "email": "Email",
+      "email_label": "Recipient email address",
+      "email_label_optional_for_no_js_behavior": "Recipient email address (optional)",
+      "email": "Email address",
       "name_label": "Recipient name (optional)",
       "name": "Name",
       "message_label": "Message (optional)",
@@ -524,6 +725,857 @@
       "max_characters": "{{ max_chars }} characters max",
       "send_on": "YYYY-MM-DD",
       "send_on_label": "Send on (optional)"
+    }
+  },
+  "customer_accounts": {
+    "orders": {
+      "order_list": {
+        "items": {
+          "few": "{{count}} articles"
+        },
+        "column_headers": {
+          "total": "Totally",
+          "order": "Order",
+          "actions_accessibility_label": "Actions",
+          "products_accessibility_label": "Products"
+        },
+        "sort_options_accessibility_label": "Sorting options for confirmed orders"
+      },
+      "order_status": {
+        "delivered_description_gift_card": {
+          "few": "Gift cards have been sent by email.",
+          "one": "The gift card has been sent by email.",
+          "other": "Gift cards have been sent by email."
+        },
+        "gift_card_label": {
+          "few": "Gift cards",
+          "one": "Gift card",
+          "other": "Gift cards"
+        },
+        "confirmed_gift_card_additional_description": {
+          "few": "Each gift card will be sent in a separate email.",
+          "one": "The gift card will be sent in a separate email.",
+          "other": "Each gift card will be sent in a separate email."
+        },
+        "delivered_description_gift_card_text": {
+          "few": "Gift cards were sent via text message.",
+          "one": "The gift card was sent via text message.",
+          "other": "Gift cards were sent via text message."
+        },
+        "confirmed_gift_card_additional_description_text": {
+          "few": "Each gift card will be sent in a separate text message.",
+          "one": "The gift card will be sent in a separate text message.",
+          "other": "Each gift card will be sent in a separate text message."
+        },
+        "gift_resend_success": {
+          "few": "The gift cards have been returned",
+          "one": "The gift card has been resent",
+          "other": "The gift cards have been returned"
+        },
+        "gift_resend_failure": {
+          "few": "There was a problem resending gift cards. Try again or contact us.",
+          "one": "There was a problem resending the gift card. Try again or contact us.",
+          "other": "There was a problem resending gift cards. Try again or contact us."
+        },
+        "delivered_description_digital": {
+          "few": "These articles are completed."
+        },
+        "tracking_number": {
+          "few": "Tracking numbers",
+          "one": "Tracking number",
+          "other": "Tracking numbers"
+        },
+        "gift_card_resend_button": {
+          "few": "Resend the gift cards",
+          "one": "Resend the gift card",
+          "other": "Resend the gift cards"
+        },
+        "canceled_label": "Cancelled",
+        "canceled_title": "Your order has been cancelled",
+        "come_back": "Check back on this page for updates on your order status.",
+        "company_tracking_number": "Tracking number {{company}}:",
+        "confirmed_label": "Confirmed",
+        "confirmed_title": "Your order is confirmed",
+        "delivered_label": "Delivered",
+        "estimated_delivery": "Estimated date: {{date}}",
+        "in_review_label": "Under review",
+        "in_review_title": "Your order is being reviewed",
+        "no_tracking_number": "There is no tracking number for this shipment.",
+        "on_its_way_label": "In progress of delivery",
+        "out_for_delivery_label": "Shipped for delivery",
+        "resume_tracking": "Resume tracking",
+        "submitted_label": "Sent",
+        "track_shipment": "Track the shipment",
+        "request_return": "Request return",
+        "attempted_delivery_label": "Delivery attempted",
+        "preparing_for_shipping_label": "Preparing for shipment",
+        "ready_for_pickup_label": "Ready for pickup",
+        "ready_for_pickup_description": "These items are ready for pickup. Take the order confirmation with you when you pick up the order.",
+        "picked_up_label": "Elevated",
+        "submitted_description": "Review your order and payment details.",
+        "last_updated": "Last update at {{date}}",
+        "multiple_shipments_label": "More shipments",
+        "view_order_for_details": "For details, see the order",
+        "confirmed_description_digital": "You will receive an email when your order is ready.",
+        "ready_for_pickup_location": "Your order is ready for pickup",
+        "confirmed_description_pickup": "We are preparing these items for pickup.",
+        "confirmed_description_gift_card_text": "You will receive a text message when your order is ready.",
+        "amazon_buy_with_prime": {
+          "order_tracking_link": {
+            "text": "Manage with Amazon",
+            "new_window_disclaimer": "(opens a new window)"
+          }
+        },
+        "attempted_to_deliver_label": "Delivery attempted",
+        "there_was_a_problem_label": "A problem occurred",
+        "buy_with_prime_logo_accessibility_label": "Amazon Buy with Prime logo",
+        "delivered": "Delivered on {{date}}",
+        "complete_label": "Completed",
+        "multiple_statuses_label": "Statuses for multiple orders",
+        "status_timestamp": "Date of update: {{date}}",
+        "delivery_promise": {
+          "claim_shop_cash_cta": {
+            "no_shop_app_label": "{{appDownloadLink}} to claim Shop Cash",
+            "has_shop_app_label": "Claim Shop Cash",
+            "download_shop_app_label": "Download Shop"
+          },
+          "promise_line": {
+            "single_brand_label": "Delivery supported by",
+            "mixed_brands_label": "Guaranteed delivery",
+            "not_delivered_by_label": "Undelivered by {{date}}",
+            "modal_accessibility_button_label": "Details of the delivery promise"
+          },
+          "details_modal": {
+            "title": "Delivery supported by",
+            "modal_accessiblity_label": "Details of the delivery promise",
+            "delivery_by_label": "Delivery by {{date}}",
+            "delivery_guaranteed_by_label": "Guaranteed delivery by {{date}}",
+            "shop_cash_claim": {
+              "may_be_eligible_label": "Shop Promise guarantees fast and reliable delivery. Request Shop Cash if your order arrives late.",
+              "may_be_eligible_not_authorized_label": "You may be eligible to claim Shop Cash as this order arrived late. Log in to see details.",
+              "redeemed_label": "You have already claimed Shop Cash because this order arrived late.",
+              "expired_label": "This order is not eligible for a late delivery claim as the 30 day warranty has expired.",
+              "no_shop_cash_label": "This order is not eligible for a late delivery claim as it was not paid for with Shop Pay.",
+              "no_longer_guaranteed_label": "These items are no longer backed by a delivery guarantee.",
+              "claim_shop_cash_title": "Scan to claim {{amount}} in Shop Cash",
+              "claim_shop_cash_description": "You can use Shop Cash for future purchases in the Shop app."
+            },
+            "delivery_guarantee_label": "Guaranteed delivery"
+          }
+        },
+        "external_promise_manage_button_label": {
+          "buy_with_prime": "Manage on Amazon"
+        },
+        "delivery_promise_v2": {
+          "promise_line": {
+            "shop_promise_brand_label": "Guaranteed delivery by",
+            "external_promise_brand_label": "Delivery by",
+            "not_delivered_by_label": "Delivered after {{date}}",
+            "delivery_guarantee_expired_label": "The delivery guarantee has expired",
+            "modal_accessibility_button_label": "Details of the delivery promise",
+            "download_shop_app_button_label": "Download Shop to follow",
+            "track_with_shop_button_label": "Follow with Shop",
+            "claim_shop_cash_button_label": "Claim Shop Cash"
+          },
+          "details_modal": {
+            "title": "Delivery guarantee",
+            "active_delivery_guarantee_label": "Delivery by {{date}}",
+            "expired_delivery_guarantee_description": "Shop Promise's 30-day warranty for this order has expired.",
+            "expired_badge_label": "Expired",
+            "order_includes_guarantees_label": "Your order includes warranties {{deliveryAgreementsCount}}",
+            "order_includes_guarantees_description": "Shop Promise guarantees fast and reliable delivery. Claim Shop Cash if your order arrives after {{date}}.",
+            "delivered_after_label": "Delivered after {{date}}",
+            "delivered_after_description": "Because the order arrived late, you are eligible to claim {{amount}} Shop Cash.",
+            "claimed_shop_cash_description": "Because this order arrived late, you have claimed it {{amount}} Shop Cash.",
+            "eligible_to_claim_shop_cash_description": "Because the order arrived late, you are eligible to claim {{amount}} Shop Cash.",
+            "learn_more_button_label": "Learn more",
+            "claim_shop_cash_button_label": "Claim Shop Cash",
+            "view_balance_in_shop_button_label": "See your balance in the Shop",
+            "scan_to_claim_shop_cash_label": "Scan to claim {{amount}} in the form of Shop Cash"
+          }
+        },
+        "expected_by": "Expected until the date of {{date}}",
+        "was_expected_by": "It was waited until the date of {{date}}",
+        "confirmed_description_shipping": "We are preparing these items for shipment.",
+        "arrives": "It arrives on {{date}}",
+        "delivery_estimate_backed_by": "Guaranteed by",
+        "delivery_estimate_delayed_description": "Deliveries in your area are slower than usual. Your order may be delayed.",
+        "delivery_estimate_delayed_title": "Delayed",
+        "delivery_estimate_early_description": "Deliveries to your area are faster than usual. This order may arrive early.",
+        "delivery_exception_action_required": "Action required",
+        "delivery_exception_attempted_action": "Schedule a new shipment",
+        "delivery_exception_attempted_description": "{{link}} with {{carrier}} or check if there is a delivery notice",
+        "delivery_exception_attempted_description_unknown": "{{link}} or check if there is a delivery notice",
+        "delivery_exception_attempted_title": "Attempt to send",
+        "delivery_exception_delivery_failed": "Delivery failed",
+        "delivery_exception_failed_action": "Check at {{carrier}}",
+        "delivery_exception_failed_description": "{{link}} or contact us for more information",
+        "delivery_exception_failed_description_unknown": "Contact the carrier for more information",
+        "delivery_exception_failed_title": "Undelivered",
+        "delivery_exception_on_hold_action": "Update shipping details",
+        "delivery_exception_on_hold_description": "{{link}} with {{carrier}} to resume shipping the order",
+        "delivery_exception_on_hold_description_unknown": "{{link}} to resume shipping the order",
+        "delivery_exception_on_hold_title": "Waiting",
+        "delivery_exception_returning_to_sender_action": "Get in touch {{carrier}}",
+        "delivery_exception_returning_to_sender_description": "{{link}} for more information",
+        "delivery_exception_returning_to_sender_description_unknown": "Contact the carrier for more information",
+        "delivery_exception_returning_to_sender_title": "Undelivered",
+        "delivery_exception_shop_promise_delivered_late_description": "Your order is guaranteed by Shop Promise. Because it arrived late, claim it {{amount}} in Shop Cash.",
+        "delivery_exception_shop_promise_delivered_late_title": "Delivered late",
+        "predicted_by_shop": "Estimated by Shop"
+      },
+      "list_layout_accessibility_label": "Appearance options",
+      "list_title": "Orders",
+      "status_mark_as_delivered": "Mark as delivered",
+      "buy_again": "Buy again",
+      "buy_again_accessibility_label": "Buy again to order {{orderId}}",
+      "manage": "Manage",
+      "manage_accessiblity_label": "Manage the order {{orderId}}",
+      "fulfillment_status_title": "Honor Status: {{status}}",
+      "list_title_with_pending_orders": "Orders:",
+      "list_title_confirmed_orders_accessibility_label": "Orders: confirmed",
+      "list_title_pending_orders_accessibility_label": "Orders: pending",
+      "switch_order_type_pending_orders_accessibility_label": "Change order type, currently viewing pending orders",
+      "switch_order_type_confirmed_orders_accessibility_label": "Change order type, currently viewing confirmed orders",
+      "group_title_label": "Part of: {{groupTitle}}",
+      "group_title_label_with_parent": "For: {{groupTitle}}"
+    },
+    "order_details": {
+      "image_gallery": {
+        "load_more_items": {
+          "few": "Show more {{count}} articles",
+          "one": "Show more {{count}} article",
+          "other": "Show more {{count}} articles"
+        },
+        "product_name_and_quantity": "Product: {{productName}}, quantity: {{quantity}}",
+        "next": "Show the following articles",
+        "previous": "Show previous articles"
+      },
+      "addresses_section_title": "Billing and Shipping",
+      "billing_address": "Billing address",
+      "card_ending_with": "ends with {{lastDigits}}",
+      "contact": "Contact",
+      "hide_items": "Hide articles",
+      "loading": "Loading order details",
+      "loading_finished_accessibility_message": "Order details have been loaded",
+      "payment": {
+        "status_in_review": "Payment is due after review",
+        "status_unpaid": "Payment is due at {{date}}",
+        "title": "Payment",
+        "card_payment_details": "ends with {{lastDigits}} - {{formattedTransactionAmount}}",
+        "shop_pay_installments": {
+          "paid_in_installments": "Paid with Rate Shop Pay",
+          "view_schedule": "See the schedule",
+          "summary": "Rate Shop"
+        },
+        "gift_card_payment_details": "ends with {{lastDigits}} - {{formattedTransactionAmount}}",
+        "manual_payment_methods": {
+          "money_order": "Payment order - {{formattedTransactionAmount}}",
+          "cash_on_delivery": "Cash on Delivery - {{formattedTransactionAmount}}",
+          "bank_deposit": "Bank deposit - {{formattedTransactionAmount}}",
+          "manual": "Manual - {{formattedTransactionAmount}}"
+        },
+        "store_credit_payment_details": "Store credit - {{formattedTransactionAmount}}",
+        "transactions": {
+          "show_all": "Show all",
+          "show_less": "Show less",
+          "details": "Details",
+          "payment_details": "Payment details"
+        },
+        "emv_details": {
+          "auth": "AUTHORIZATION:",
+          "aid": "HELP:",
+          "source": "SOURCE:"
+        },
+        "card_payment_short_details": "{{paymentTypeLabel}} •••• {{lastDigits}}",
+        "payment_type": {
+          "gift_card": "Gift card",
+          "store_credit": "Store credit",
+          "money_order": "Payment order",
+          "cash_on_delivery": "Cash on delivery",
+          "bank_deposit": "Bank deposit",
+          "manual": "Manual"
+        },
+        "bank_payment_short_details": "{{paymentTypeLabel}} •••• {{lastDigits}}"
+      },
+      "shipping": {
+        "address": "Shipping address",
+        "address_map_marker": "Shipping address",
+        "method": "Shipping method",
+        "summary": "Transportation",
+        "free": "Free of charge",
+        "free_shipping_discount": "Free shipping",
+        "one_time": "Single shipment",
+        "subscription": "Subscription based shipping",
+        "method_short": "Method",
+        "ship_to": "Shipping to"
+      },
+      "show_items": "Show articles",
+      "subtitle": "Confirmed {{date}}",
+      "subtotal": "Subtotal",
+      "summary_list_title_accessibility_label": "Order details",
+      "summary_title": "Order summary",
+      "summary_totals_title_accessibility_label": "Order total",
+      "taxes": "Taxes",
+      "title": "Order {{name}}",
+      "total": "Totally",
+      "unit_price": "{{price}}/ pc.",
+      "location": "Location",
+      "not_applicable": "Not applicable",
+      "fully_refunded_label": "REFUNDED",
+      "partially_refunded_label": "AMOUNT REFUNDED IN PART",
+      "refunded_amount": "Reimbursed",
+      "discount": "Discount",
+      "compare_at_sale": "Promotion ({{saleAmount}})",
+      "no_data": "Without",
+      "pagination": {
+        "load_more": "Show more",
+        "load_more_accessibility_label": "Show more items",
+        "loading_accessibility_label": "Loading articles"
+      },
+      "returns": {
+        "expand_events_label": "Show details",
+        "hide_events_label": "Hide details",
+        "print_shipping_label": "Print the shipping label",
+        "tracking_number": "Tracking Number:",
+        "return_and_refund_modal_header": "Refund Policy",
+        "ineligible_return_message": "No items in this order are eligible for return.",
+        "ineligible_return_message_when_returned": "No additional items in this order are eligible for return.",
+        "exchange_header": "Exchange items",
+        "exchange_subheader": "The \"Exchange Items\" feature will be added to the order once the return has been completed."
+      },
+      "request_return_failed": "There was a problem processing your request. Try again.",
+      "mobile_summary_toggle_button": {
+        "open": "Show order summary",
+        "closed": "Hide order summary"
+      },
+      "shipment_timeline": {
+        "expand_events_label": "Show details",
+        "expand_events_accessibility_label": "Displays order shipping details",
+        "hide_events_label": "Hide details",
+        "hide_events_accessibility_label": "Hide order shipping details"
+      },
+      "show_order_summary": "Show order summary",
+      "hide_order_summary": "Hide order summary",
+      "company": "Company",
+      "no_data_provided": "-",
+      "no_data_provided_accessibility_label": "{{fieldName}} is blank",
+      "marketing_section_title": "News and offers",
+      "marketing_checkbox_label": "I want to receive emails with news and offers",
+      "marketing_checkmark_label": "You are subscribed to receive news and offers by email",
+      "shop_order_tracking": {
+        "download_shop_to_track": "Download Shop to track your package",
+        "track_order_with_shop": "Track your order with Shop",
+        "title_header": "Scan with your phone",
+        "real_time_delivery_updates": "After your order ships, Shop will send you real-time updates about the delivery.",
+        "real_time_delivery_updates_with_gift": "Receive real-time shipping updates and a gift of {{promoAmount}} to spend in the Shop app.",
+        "shop_app_promo_amount_off": "Get a gift of {{promoAmount}}",
+        "shop_app_promo_text": "{{amountOff}} to spend in the Shop app"
+      },
+      "shop_pay": {
+        "order_completed_with": "Order completed with",
+        "learn_more": "Learn more",
+        "usdc_rewards_terms": "View USDC Rewards Terms"
+      },
+      "edit_summary": {
+        "added": "Added",
+        "added_with_quantity": "Added(s): {{quantity}}",
+        "removed": "Removed",
+        "removed_with_quantity": "Removed(s): {{quantity}}",
+        "updated_at": "Your order was updated on {{date}}",
+        "returned": "Returned",
+        "returned_with_quantities": "Returned(s): {{delta}} from {{total}}",
+        "removed_with_quantities": "Removed(s): {{delta}} from {{total}}",
+        "return_line_item_removed": "Removed from return",
+        "return_line_item_removed_with_quantities": "It has been removed {{delta}} from the return"
+      },
+      "pickup": {
+        "pickup": "Lifting",
+        "pickup_location": "Pick up location",
+        "pickup_point": "Pick up point"
+      },
+      "paid_with_shop_pay_installments_card": {
+        "paid_with_shop_pay_installments": "Paid with Rate Shop Pay",
+        "description": "Stay on top of your payment schedule with reminders in the Shop app.",
+        "payment_reminders_button": "Receive payment reminders",
+        "desktop_qr_code_content": {
+          "title": "Scan to find reminders",
+          "description": "Receive Shop rate reminders."
+        },
+        "title": "Payment reminders for Installment Payments with Shop Pay"
+      },
+      "order_details": "Order details",
+      "contact_information": "Contact information",
+      "login_to_view_all_order_details": "Log in to view all order details.",
+      "log_in": "Connect yourself",
+      "paid_amount": "Amount paid",
+      "remaining_amount": "Remaining amount",
+      "order_details_skeleton_accessibility_label": "Log in to view all order details.",
+      "tip": "Advice",
+      "logged_in_account_no_permission_to_order": "You have logged in as {{email}}. This account does not have permission to manage this order.",
+      "log_in_to_a_different_account": "Sign in to another account",
+      "duties": "Customs duties",
+      "ok_duties_tooltip": "This order is being shipped from another country, so customs fees have been added to the order total.",
+      "error_duties_tooltip": "This order is being shipped from another country, so customs duties and taxes may be charged upon delivery.",
+      "zero_duties_tooltip": "This order is being shipped from another country. No customs duties are charged for orders of this value.",
+      "group_title_label": "Part of: {{groupTitle}}",
+      "fees": {
+        "restocking_fee": "Restocking fee",
+        "return_shipping_fee": "Return shipping"
+      },
+      "vat_invoices": {
+        "title": "VAT invoices",
+        "label": "VAT"
+      },
+      "taxes_included": "Including {{amount}} representing taxes",
+      "duties_and_taxes_included": "The total includes all customs duties and other taxes. There are no additional costs for delivery.",
+      "grouped_view_components": {
+        "expand_line_items": "Display {{count}} articles",
+        "collapse_line_items": "Hide {{count}} articles",
+        "line_item_summary": "{{refundableQuantity}} x {{productTitle}}",
+        "line_item_summary_accessibility_label": "{{productTitle}}, quantity: {{refundableQuantity}}",
+        "line_item_summary_list_accessibility_label": "Items in the set {{productTitle}}"
+      },
+      "cash_rounding": "Cash rounding",
+      "adjusted_payment": "Adjusted payment",
+      "adjusted_total": "Totally adjusted",
+      "login_card": {
+        "log_in": "Connect yourself",
+        "link_expired": "The link has expired",
+        "resend_link_and_login": "To view order details, log in or send a new link to the email address or phone number used during checkout.",
+        "resend_link_only": "To see the details of your order, send a new link to the email address or phone number used when completing the order.",
+        "resend_link": "Submit a new link",
+        "title": "Go to order details"
+      },
+      "link_sent": "The link has been sent",
+      "view_controls": {
+        "gallery": "Gallery",
+        "list": "List"
+      },
+      "company_and_location": "Company and location",
+      "due_on_date": "Due at: {{date}}",
+      "due_on_fulfillment": "Due upon honoring",
+      "due_on_receipt": "Due at reception",
+      "group_title_label_with_parent": "For: {{groupTitle}}",
+      "payment_confirmation": {
+        "payment_received": "Thank you! Payment in the amount of {{amount}} was received",
+        "full_payment_received": "Thank you! Payment in the amount of {{amount}} has been received and this order is now paid in full.",
+        "dismiss_label": "Close payment confirmation",
+        "payment_authorized": "Thank you! Balance will be updated when payment is received."
+      },
+      "marketing_pending_confirmation": "Click on the link in the email to confirm.",
+      "marketing_resend_email": "Resend the email",
+      "marketing_resend_email_success": "The link has been sent",
+      "subtotal_label_with_quantity": {
+        "one": "Subtotal",
+        "other": "Subtotal · {{count}} articles",
+        "few": "Subtotal · {{count}} articles"
+      },
+      "total_savings": "Total savings",
+      "price_before_discount_accessibility_label": "Original price",
+      "price_after_discount_accessibility_label": "Reduced price",
+      "discount_order_stacking": {
+        "one": "Discount on order",
+        "other": "Discounts on orders",
+        "few": "Discounts on orders"
+      }
+    },
+    "B2B": {
+      "orders": {
+        "draft_order_list": {
+          "pending_tab_accessibility_label": {
+            "pending_orders": {
+              "few": "You have {{count}} orders pending."
+            }
+          }
+        }
+      },
+      "draft_order_details": {
+        "payment_status": {
+          "pending": {
+            "banner_overdue": {
+              "few": "The payment for your order is overdue by {{count}} days."
+            },
+            "banner_due": {
+              "few": "Your payment is due in {{count}} days"
+            }
+          }
+        }
+      },
+      "account_information": {
+        "company_card_name_label": "Company name",
+        "company_card_section_accessibility_label": "Company"
+      },
+      "locations": {
+        "contact_email": "Email",
+        "contact_list_title": "Persons",
+        "contact_name": "Name",
+        "contact_permissions": "Permissions",
+        "contact_phone_number": "Phone number"
+      }
+    },
+    "errors": {
+      "banner_title": {
+        "few": "There are {{count}} errors."
+      }
+    },
+    "ui_components": {
+      "autocompleteOptionsAvailable": {
+        "few": "{{count}} items available"
+      },
+      "month": {
+        "few": "Monday"
+      },
+      "mapClusterTitle": {
+        "few": "Cluster consisting of {{number}} markers"
+      }
+    },
+    "date": {
+      "humanize": {
+        "lessThanOneHourAgo": {
+          "few": "{{count}} minutes ago"
+        }
+      }
+    },
+    "products": {
+      "metaobjects": {
+        "specification_groups": {
+          "tip_produs_": "Product Type",
+          "nr_surse_iluminat_": "Number of Light Sources",
+          "forma_": "Shape",
+          "constructie_": "Construction",
+          "design_": "Design",
+          "dimabil_": "Dimmable",
+          "tip_bec_": "Bulb Type",
+          "tip_soclu_": "Socket Type",
+          "utilizare_": "Usage",
+          "recomandare_": "Recommendation",
+          "pozitionare_": "Positioning",
+          "autonomie_": "Autonomy",
+          "putere_w_": "Power (W)",
+          "putere": "Max Power (W)",
+          "tensiune_alimentare_": "Supply Voltage",
+          "tip_lumina_": "Light Type",
+          "kelvin_": "Kelvin",
+          "flux_de_lumina_lm_": "Luminous Flux (lm)",
+          "clasa_de_protectie_": "Protection Class",
+          "tip_intrerupator_": "Switch Type",
+          "tip_alimentare_": "Power Supply Type",
+          "tip_comanda_": "Control Type",
+          "numar_functii_": "Number of Functions",
+          "continut_pachet_": "Package Contents",
+          "material_": "Material",
+          "diametru_cartus_": "Cartridge Diameter",
+          "diametru": "Diameter",
+          "culoare": "Color",
+          "tip_montaj_": "Mounting Type",
+          "orificii_montare_": "Mounting Holes",
+          "tip_pipa_": "Pipe Type",
+          "racordare_apa_": "Water Connection",
+          "diametru_cm_": "Diameter (cm)",
+          "inaltime_cm_": "Height (cm)",
+          "lungime_cm_": "Length (cm)",
+          "latime_cm_": "Width (cm)"
+        }
+      }
+    },
+    "subscriptions": {
+      "subscription_contracts": {
+        "more_items": {
+          "few": "Still {{count}} products",
+          "one": "Still {{count}} product",
+          "other": "Still {{count}} products"
+        },
+        "product_count": {
+          "few": "{{count}} products",
+          "one": "{{count}} product",
+          "other": "{{count}} products"
+        },
+        "title": "Use the payment method for recurring orders",
+        "subscription_contracts_updated": "{{succeeded}} from {{total}} subscriptions has been updated",
+        "product_details": "Product details",
+        "load_more": "Load more"
+      },
+      "updating_contracts": {
+        "few": "{{count}} subscriptions are being updated...",
+        "one": "{{count}} subscription agreement is being updated...",
+        "other": "{{count}} subscriptions are being updated..."
+      },
+      "contracts_updated": {
+        "few": "{{count}} subscriptions have been updated successfully",
+        "one": "{{count}} subscription has been updated successfully",
+        "other": "{{count}} subscriptions have been updated successfully"
+      },
+      "contracts_update_failed": "Some subscription contracts failed to update",
+      "invalid_wallet_type_error": "The digital wallet type is invalid."
+    },
+    "callback": {
+      "try_again": "Try again"
+    },
+    "navigation_and_structure": {
+      "account_menu": {
+        "hide_accessibility_label": "Hide Account menu",
+        "show_accessibility_label": "Show the Account menu",
+        "nav_accessibility_label": "Account navigation",
+        "open_menu_accessibility_label": "Open account navigation",
+        "close_menu_accessibility_label": "Close account browsing",
+        "loading_message": "Loading account navigation",
+        "label": "account"
+      },
+      "action_menu_accessibility_label": "More actions",
+      "close_menu_accessibility_label": "Close main navigation",
+      "contact_email_subject": "Contact from the online store {{shopName}}",
+      "contact_link": "Contact information",
+      "delete_confirmation": {
+        "cancel": "Cancel",
+        "delete": "Delete"
+      },
+      "dismiss_toast": "Close",
+      "document_title": "{{sectionName}} - {{shopName}} - Cont",
+      "generic_accessibility_label": "{{label}}: {{value}}",
+      "loading_message": "Loading",
+      "log_out_link": "Log out",
+      "logout_overlay_label": "Disconnecting...",
+      "nav_label_accessibility_label": "Main navigation",
+      "navigation_accessibility_message": "You have navigated to {{sectionName}}",
+      "open_menu_accessibility_label": "Open the main navigation",
+      "shop_logo_accessibility_label": "Logo for {{shopName}}",
+      "settings_link": "Settings",
+      "country_switcher_toast_message": "The country has been changed to: {{countryName}}",
+      "switch_country": "Change country",
+      "search": "Search",
+      "location_switcher_toast_message": "The location has been changed to {{locationName}}",
+      "switch_location": "Change location",
+      "view_details": "See details",
+      "company_location": "Company location",
+      "no_countries_found": "No country found",
+      "no_locations_found": "No location found",
+      "try_new_search": "Try a new search",
+      "skip_to_content": "Skip to content",
+      "loading_policy_content_accessibility_label": "Policy content is loaded",
+      "policy_load_error": "{{policyName}} could not load",
+      "policy_try_again": "Try again",
+      "loading_section_accessibility_label": "Loading {{sectionName}}",
+      "back_button_accessibility_label": "Back",
+      "go_to_store_link": "Go to the store",
+      "orders_link_label": "Orders",
+      "subscriptions_link_label": "Subscriptions",
+      "store_credit_accessibility_label": "Store credit {{formattedBalance}}",
+      "store_credit_balances_list_accessibility_label": "Store credit balances",
+      "store_credit_multi_currency_accessibility_label": {
+        "one": "Store credit {{formattedBalance}} and still {{count}} currency",
+        "other": "Store credit {{formattedBalance}} and others {{count}} coins",
+        "few": "Store credit {{formattedBalance}} and others {{count}} coins"
+      }
+    },
+    "account_information": {
+      "loading_accessibility_message": "Loading account information",
+      "loading_finished_accessibility_message": "Account information has been loaded",
+      "profile_card": {
+        "cancel": "Cancel",
+        "cancel_accessibility_label": "Cancel profile edit",
+        "edit": "Edit",
+        "edit_accessibility_label": "Edit profile",
+        "email_help_text": "The email address cannot be changed",
+        "first_name": "First name",
+        "last_name": "Family name",
+        "phone_number_help_text": "The phone number cannot be changed",
+        "save": "Save",
+        "save_accessibility_label": "Save profile",
+        "title": "Profile",
+        "no_name_provided_accessibility_label": "No name added",
+        "email": "Email",
+        "errors": {
+          "name_too_long": "The name of the field {{fieldName}} is too long (maximum 255 characters)",
+          "name_cannot_contain_url": "The field {{fieldName}} cannot contain URL",
+          "name_cannot_contain_html_tags": "The field {{fieldName}} cannot contain HTML tags",
+          "email_cant_be_blank": "Communication of the e-mail address is mandatory",
+          "invalid_email_format": "Please type a valid email address"
+        },
+        "editable_email_help_text": "Use this email address to sign in and update orders."
+      },
+      "profile_update_confirmation_message": "Updated profile",
+      "title": "Profile",
+      "people": {
+        "pagination": {
+          "load_more": "Show more",
+          "load_more_accessibility_label": "Show more people",
+          "loading_accessibility_label": "Loading people"
+        }
+      },
+      "add_button": "Add",
+      "verify_new_email_modal": {
+        "title": "Check your new email",
+        "description": "Now, enter the 6-digit code sent to your new email:",
+        "one_time_password_label": "6-digit code",
+        "email_resend_button": "Resend the code",
+        "email_resend_button_accessibility_label": "Resend the verification code",
+        "verify_button": "Check it out",
+        "verify_button_accessibility_label": "Check your unique password",
+        "cancel_button": "Cancel",
+        "cancel_button_accessibility_label": "Cancel profile edit",
+        "email_resend_button_success_toast_message": "Verification code has been sent",
+        "email_resend_button_failure_banner_message": "Could not send verification code"
+      },
+      "email_update_success_modal": {
+        "title": "Check your email",
+        "description": "Email has been successfully updated. Redirects to login."
+      },
+      "email_update_confirmation_message": "Email address has been updated to {{email}}",
+      "verify_current_email_modal": {
+        "cancel_button": "Cancel",
+        "cancel_button_accessibility_label": "Cancel profile edit",
+        "description": "Enter the 6-digit code sent to your original email address:",
+        "email_resend_button_accessibility_label": "Resend the verification code",
+        "title": "Confirm it's you",
+        "verify_button": "Next",
+        "verify_button_accessibility_label": "Check your current email"
+      },
+      "marketing_preferences": {
+        "email_label": "Email",
+        "pending_confirmation": "Click the link in the email to confirm.",
+        "resend_email": "Resend the email",
+        "resend_email_success": "The link has been sent",
+        "title": "Marketing Preferences",
+        "unsubscribe_confirmation": {
+          "cancel": "Cancel",
+          "description": "You will no longer receive email marketing from {{shopName}}",
+          "title": "Unsubscribe from emails?",
+          "unsubscribe": "Unsubscribe"
+        },
+        "update_error": {
+          "description": "There was a problem updating your marketing preferences. Try refreshing this page or check your internet connection."
+        },
+        "update_success": "Your marketing preferences have been updated"
+      }
+    },
+    "addresses": {
+      "add_button": "Add an address",
+      "address_deleted_notification": "The address has been deleted",
+      "cancel_adding_address_accessibility_label": "Cancel adding the address",
+      "cancel_deletion_button": "Cancel",
+      "cancel_deletion_button_accessibility_label": "Cancel address deletion {{address}}",
+      "default_address": {
+        "title": "Default address",
+        "title_accessibility_label": "Default address: {{address}}",
+        "badge_label": "Implicit"
+      },
+      "delete_button": "Delete",
+      "delete_button_accessibility_label": "Delete the address {{address}}",
+      "delete_confirmation_button": "Delete the address",
+      "delete_confirmation_button_accessibility_label": "Delete the address {{address}}",
+      "delete_confirmation_message": "Delete address? Existing orders will not be affected.",
+      "edit_button": "Edit",
+      "edit_button_accessibility_label": "Edit address {{address}}",
+      "edit_section_accessibility_label": "Edit address {{address}}",
+      "loading_accessibility_message": "Loading address",
+      "loading_addresses_accessibility_message": "Loading addresses",
+      "loading_billing_accessibility_message": "Loading billing address",
+      "loading_finished_accessibility_message": "The new address page has loaded",
+      "loading_shipping_accessibility_message": "Loading billing addresses",
+      "pagination": {
+        "load_more": "Show more",
+        "load_more_accessibility_label": "Show more addresses"
+      },
+      "save_new_address_accessibility_label": "Save the address",
+      "title": "Addresses",
+      "delete_confirmation_title": "Delete address?",
+      "delete_confirmation_description": "Existing orders will not be affected.",
+      "edit_modal_title": {
+        "default": "Edit address",
+        "billing": "Edit billing address",
+        "shipping": "Edit shipping address"
+      },
+      "add_address_banner": "Add addresses to use at checkout",
+      "billing_address_dropdown_placeholder": "Billing address",
+      "add_button_text": "Add",
+      "add_button_accessibility_label": "Add an address",
+      "back_button": "Back",
+      "back_button_accessibility_label": "Back to address editing {{address}}",
+      "no_addresses_banner": "No address added"
+    },
+    "address_form": {
+      "auto_complete_close_accessibility_label": "Close suggestions",
+      "auto_complete_title": "Suggestions",
+      "billing_address": "Use as billing address",
+      "cancel": "Cancel",
+      "cancel_accessibility_label": "Cancel address editing {{address}}",
+      "creation_success_notification": "Address added",
+      "default_address": "This is my default address",
+      "default_address_creation_success_notification": "Added default address",
+      "default_address_update_success_notification": "Updated default address",
+      "loading_add_form_accessibility_message": "Loading the form to add a new address",
+      "loading_edit_form_accessibility_message": "The form for editing an address is loading",
+      "loading_finished_accessibility_message": "The address form has been loaded",
+      "save": "Save",
+      "save_accessibility_label": "Save the address {{address}}",
+      "section_title_accessibility_label": "Add an address",
+      "update_success_notification": "Address updated",
+      "attention": "Attention",
+      "attention_help_text": "Name of a person or department",
+      "loading_form_accessibility_message": "Loading the address form",
+      "attention_company": "Company/attention"
+    }
+  },
+  "pagefly": {
+    "products": {
+      "product": {
+        "regular_price": "Normal price",
+        "sold_out": "Out of stock",
+        "unavailable": "Unavailable",
+        "on_sale": "Discount",
+        "quantity": "Quantity",
+        "add_to_cart": "Add to cart",
+        "back_to_collection": "Back to {{ title }}",
+        "view_details": "See details"
+      }
+    },
+    "article": {
+      "tags": "Tags:",
+      "all_topics": "All topics",
+      "by_author": "by {{ author }}",
+      "posted_in": "Posted in",
+      "read_more": "Read more",
+      "back_to_blog": "Back to {{ title }}"
+    },
+    "comments": {
+      "title": "Add a comment",
+      "name": "Name",
+      "email": "Email",
+      "message": "Message",
+      "post": "Add comment",
+      "moderated": "Comments need approval before being published.",
+      "success_moderated": "Your comment has been registered and will be checked and then published!",
+      "success": "Comment successfully posted!",
+      "comments_with_count": {
+        "one": "{{ count }} comment",
+        "other": "{{ count }} comments"
+      }
+    },
+    "password_page": {
+      "login_form_message": "Enter using the password:",
+      "login_form_password_label": "The password",
+      "login_form_password_placeholder": "Your password",
+      "login_form_submit": "Enter",
+      "signup_form_email_label": "Email",
+      "signup_form_success": "We will send you an email before opening!",
+      "password_link": "Enter using your password!"
+    }
+  },
+  "category_links": {
+    "led_mirrors": "LED mirrors",
+    "lighting": "Lighting",
+    "furniture": "Furniture",
+    "sinks": "Sinks",
+    "faucets_showers": "Faucets & shower columns",
+    "bf_outlet": "BF Outlet"
+  },
+  "shopify": {
+    "checkout": {
+      "contact": {
+        "optional_company_label": "Company VAT number (optional)",
+        "optional_address2_label": "Notes (optional). An operator will review them before shipping."
+      }
     }
   }
 }

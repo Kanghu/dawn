@@ -1,0 +1,280 @@
+{%- style -%}
+  #shopify-section-{{ section.id }} {
+    background: transparent !important;
+    background-image: none !important;
+  }
+
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+
+  .category-links-{{ section.id }} {
+    background: transparent !important;
+    background-image: none !important;
+  }
+
+  .category-links-list-{{ section.id }} {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .category-links-list-{{ section.id }}.alignment-start {
+    justify-content: flex-start;
+  }
+
+  .category-links-list-{{ section.id }}.alignment-center {
+    justify-content: center;
+  }
+
+  .category-links-list-{{ section.id }}.alignment-end {
+    justify-content: flex-end;
+  }
+
+  .category-link-pill-{{ section.id }} {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 10px 18px;
+    border-radius: 999px;
+
+    background-color: {{ section.settings.pill_bg_color }};
+    color: {{ section.settings.pill_text_color }};
+
+    border: {{ section.settings.pill_border_width }}px solid
+      {{ section.settings.pill_border_color }};
+
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+    text-decoration: none;
+
+    transition:
+      transform 0.2s ease,
+      box-shadow 0.2s ease,
+      opacity 0.2s ease;
+  }
+
+  .category-link-pill-{{ section.id }}:hover {
+    color: {{ section.settings.pill_text_color }};
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+    opacity: 0.9;
+  }
+
+  .category-link-pill-{{ section.id }}:active {
+    transform: translateY(0);
+  }
+
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+
+    .category-links-list-{{ section.id }} {
+      gap: 16px;
+    }
+
+    .category-link-pill-{{ section.id }} {
+      padding: 16px 24px;
+      font-size: 24px;
+    }
+  }
+{%- endstyle -%}
+
+<div class="category-links-{{ section.id }}">
+  <div class="page-width section-{{ section.id }}-padding">
+    {%- if section.blocks.size > 0 -%}
+      <div
+        class="
+          category-links-list-{{ section.id }}
+          alignment-{{ section.settings.alignment }}
+          {% if settings.animations_reveal_on_scroll %}
+            scroll-trigger animate--slide-in
+          {% endif %}
+        "
+      >
+        {%- for block in section.blocks -%}
+          {%- if block.settings.link_text != blank -%}
+            {%- assign link_label = block.settings.link_text -%}
+
+            {%- if block.settings.locale_key != blank -%}
+              {%- assign locale_key = 'category_links.'
+                | append: block.settings.locale_key
+              -%}
+
+              {%- assign translated_text = locale_key | t -%}
+
+              {%- unless translated_text contains 'translation missing' -%}
+                {%- assign link_label = translated_text -%}
+              {%- endunless -%}
+            {%- endif -%}
+
+            <a
+              href="{{ block.settings.link_url | default: '#' }}"
+              class="category-link-pill-{{ section.id }}"
+              {{ block.shopify_attributes }}
+            >
+              {{ link_label }}
+            </a>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "ALC - Category Links",
+  "tag": "section",
+  "class": "section section-category-links",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "select",
+      "id": "alignment",
+      "label": "Links alignment",
+      "options": [
+        {
+          "value": "start",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "end",
+          "label": "Right"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "header",
+      "content": "Pill styling"
+    },
+    {
+      "type": "color",
+      "id": "pill_bg_color",
+      "label": "Background color",
+      "default": "#4e0000"
+    },
+    {
+      "type": "color",
+      "id": "pill_text_color",
+      "label": "Text color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "pill_border_color",
+      "label": "Border color",
+      "default": "transparent"
+    },
+    {
+      "type": "range",
+      "id": "pill_border_width",
+      "min": 0,
+      "max": 4,
+      "step": 1,
+      "unit": "px",
+      "label": "Border width",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Section padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 36
+    }
+  ],
+  "blocks": [
+    {
+      "type": "category_link",
+      "name": "Category Link",
+      "settings": [
+        {
+          "type": "text",
+          "id": "link_text",
+          "label": "Link text",
+          "default": "Category Name"
+        },
+        {
+          "type": "text",
+          "id": "locale_key",
+          "label": "Localization key",
+          "info": "Optional: led_mirrors, lighting, furniture, sinks, faucets_showers, bf_outlet"
+        },
+        {
+          "type": "url",
+          "id": "link_url",
+          "label": "Link URL"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "ALC - Category Links",
+      "blocks": [
+        {
+          "type": "category_link",
+          "settings": {
+            "link_text": "LED Chandeliers"
+          }
+        },
+        {
+          "type": "category_link",
+          "settings": {
+            "link_text": "Outdoor Lighting"
+          }
+        },
+        {
+          "type": "category_link",
+          "settings": {
+            "link_text": "Bathroom Furniture"
+          }
+        },
+        {
+          "type": "category_link",
+          "settings": {
+            "link_text": "Sinks & Basins"
+          }
+        },
+        {
+          "type": "category_link",
+          "settings": {
+            "link_text": "Bathtubs"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

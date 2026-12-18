@@ -1,3 +1,12 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin language editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "settings_schema": {
     "global": {
@@ -1117,6 +1126,9 @@
           },
           "options__3": {
             "label": "Drawer"
+          },
+          "options__4": {
+            "label": "Aless Mega Menu"
           }
         },
         "show_line_separator": {
@@ -1717,6 +1729,53 @@
             },
             "title_info": {
               "content": "A store title and description are included with the preview image. [Learn more](https://help.shopify.com/manual/promoting-marketing/seo/adding-keywords#set-a-title-and-description-for-your-online-store)."
+            }
+          }
+        },
+        "author_box": {
+          "name": "Author box",
+          "settings": {
+            "info": {
+              "content": "Reads the article Author field and looks up a matching entry in the author metaobject. Add it twice to show a short byline near the title and a full box at the end."
+            },
+            "heading": {
+              "label": "Heading",
+              "default": "About the author"
+            },
+            "show_image": {
+              "label": "Show author photo"
+            },
+            "show_bio": {
+              "label": "Show biography"
+            },
+            "show_link": {
+              "label": "Show link to the author page"
+            }
+          }
+        },
+        "related_articles": {
+          "name": "Related articles",
+          "settings": {
+            "info": {
+              "content": "Links 3-6 posts related to the current one. Related posts are picked by title similarity, then by publish date (3 newer and 3 older), so every post gets links. To hand-pick them, create an article metafield custom.related_articles (list of articles): it takes priority when filled in."
+            },
+            "eyebrow": {
+              "label": "Label above the heading",
+              "default": "Keep reading"
+            },
+            "heading": {
+              "label": "Heading",
+              "default": "Related articles"
+            },
+            "show_view_all": {
+              "label": "Show link to the blog"
+            },
+            "limit": {
+              "label": "Number of posts"
+            },
+            "extra_blog": {
+              "label": "Also pick posts from",
+              "info": "Optional. Fills in from another blog when the current one has too few posts."
             }
           }
         }
@@ -3415,6 +3474,129 @@
       },
       "presets": {
         "name": "Collapsible content"
+      }
+    },
+    "alc-author-page": {
+      "name": "Author page",
+      "settings": {
+        "setup_info": {
+          "content": "Give this page a handle matching an author metaobject entry, e.g. autor-nume-autor. Lists 10 posts per page; the biography only shows on page 1."
+        },
+        "show_image": {
+          "label": "Show author photo"
+        },
+        "show_socials": {
+          "label": "Show social links"
+        },
+        "default_bio": {
+          "label": "Default biography",
+          "info": "Shown when the author metaobject has no bio and the page body is empty.",
+          "default": "<p>Scrie despre iluminat si amenajari interioare pentru Alessandro Design.</p>"
+        },
+        "eyebrow": {
+          "label": "Label above the name",
+          "info": "Used when the author metaobject has no job title.",
+          "default": "Author, Alessandro Design"
+        },
+        "years_label": {
+          "label": "Label under the active years",
+          "default": "active"
+        },
+        "list_heading": {
+          "content": "Post list"
+        },
+        "show_card_images": {
+          "label": "Show featured images on cards"
+        },
+        "archive_label": {
+          "label": "Link to the complete archive",
+          "default": "See all articles"
+        }
+      }
+    },
+    "alc-blog-grid": {
+      "name": "Blog posts grid",
+      "settings": {
+        "heading": {
+          "label": "Heading",
+          "info": "Leave empty to use the blog's own title."
+        },
+        "intro": {
+          "label": "Intro text"
+        },
+        "posts_per_page": {
+          "label": "Posts per page"
+        },
+        "columns": {
+          "label": "Columns on desktop",
+          "options__1": {
+            "label": "2"
+          },
+          "options__2": {
+            "label": "3"
+          },
+          "options__3": {
+            "label": "4"
+          }
+        },
+        "card_heading": {
+          "content": "Card"
+        },
+        "show_image": {
+          "label": "Show featured image"
+        },
+        "show_date": {
+          "label": "Show date"
+        },
+        "show_author": {
+          "label": "Show author"
+        },
+        "show_excerpt": {
+          "label": "Show excerpt"
+        },
+        "read_more_label": {
+          "label": "Read more link",
+          "default": "Read article"
+        },
+        "author_heading": {
+          "content": "Author archives"
+        },
+        "author_info": {
+          "content": "Shown when the blog is filtered by an author tag (autor-name-surname, e.g. /blogs/news/tagged/autor-kanghu-shi). That URL is the author's complete archive."
+        },
+        "author_other_label": {
+          "label": "Heading for posts from other blogs",
+          "default": "Also written by this author"
+        }
+      }
+    },
+    "alc-featured-blog": {
+      "name": "Blog teaser",
+      "settings": {
+        "eyebrow": {
+          "label": "Label above the heading",
+          "default": "Blog"
+        },
+        "heading": {
+          "label": "Heading",
+          "info": "Leave empty to use the blog's own title."
+        },
+        "layout": {
+          "label": "Layout",
+          "info": "Lead: the first post spans two columns, the rest stack beside it. Grid: uniform columns, like the blog page.",
+          "options__1": {
+            "label": "Lead post + stack"
+          },
+          "options__2": {
+            "label": "Uniform grid"
+          }
+        },
+        "columns_desktop": {
+          "info": "Only used by the Uniform grid layout."
+        },
+        "cards_heading": {
+          "content": "Cards"
+        }
       }
     }
   }

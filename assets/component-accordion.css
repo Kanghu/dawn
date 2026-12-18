@@ -56,3 +56,125 @@
 .accordion__content img {
   max-width: 100%;
 }
+
+/* === ALC Collapsible Preview Styles === */
+
+/* Preview container */
+.accordion__content-preview {
+  position: relative;
+  overflow: hidden;
+  transition: max-height 0.3s ease-out;
+}
+
+.accordion__content-preview.is-collapsed {
+  max-height: 250px;
+}
+
+.accordion__content-preview.is-expanded {
+  max-height: none;
+}
+
+/* Content needs lower z-index so gradient can overlay */
+.accordion__content-preview .accordion__content {
+  position: relative;
+  z-index: 1;
+}
+
+/* Gradient overlay. It is an empty div and base.css hides div:empty (specificity 0,1,1),
+   so the display needs two classes. alc-collapsible-preview.js sets display: none inline
+   when nothing is cut off. */
+.accordion__content-preview .accordion__gradient-overlay {
+  display: block;
+}
+
+.accordion__gradient-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 110px;
+  z-index: 2;
+  background: linear-gradient(to bottom,
+    rgba(var(--color-background), 0) 0%,
+    rgba(var(--color-background), 0.12) 22%,
+    rgba(var(--color-background), 0.4) 44%,
+    rgba(var(--color-background), 0.7) 62%,
+    rgba(var(--color-background), 0.9) 80%,
+    rgba(var(--color-background), 1) 100%
+  );
+  pointer-events: none;
+  transition: opacity 0.3s ease-out;
+}
+
+.accordion__content-preview.is-expanded .accordion__gradient-overlay {
+  opacity: 0;
+}
+
+/* See more/less button */
+.accordion__see-more-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  margin: -0.4rem auto 0.4rem;
+  gap: 0.6rem;
+  padding: 0.7rem 1.6rem;
+  font-size: 1.3rem;
+  font-weight: 500;
+  line-height: 1;
+  color: rgb(var(--color-foreground));
+  background-color: rgb(var(--color-background));
+  border: 0.1rem solid rgba(var(--color-foreground), 0.22);
+  border-radius: 999px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+/* Chevron points down when collapsed, up once expanded. */
+.accordion__see-more-btn::after {
+  content: '';
+  width: 0.6rem;
+  height: 0.6rem;
+  border-right: 0.15rem solid currentColor;
+  border-bottom: 0.15rem solid currentColor;
+  transform: translateY(-0.15rem) rotate(45deg);
+  transition: transform 0.2s ease;
+}
+
+.accordion__see-more-btn[aria-expanded='true']::after {
+  transform: translateY(0.1rem) rotate(-135deg);
+}
+
+.accordion__see-more-btn:hover {
+  background-color: rgba(var(--color-foreground), 0.05);
+  border-color: rgba(var(--color-foreground), 0.38);
+}
+
+.accordion__see-more-btn:focus-visible {
+  outline: 2px solid rgb(var(--color-foreground));
+  outline-offset: 2px;
+}
+
+.accordion__see-more-btn .hidden {
+  display: none;
+}
+
+/* Responsive adjustments */
+@media screen and (max-width: 749px) {
+  .accordion__content-preview.is-collapsed {
+    max-height: 200px;
+  }
+
+  .accordion__gradient-overlay {
+    height: 85px;
+  }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .accordion__content-preview,
+  .accordion__gradient-overlay {
+    transition: none;
+  }
+}

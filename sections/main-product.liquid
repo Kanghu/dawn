@@ -1,6 +1,15 @@
+{%- liquid
+  assign is_campaign_product = false
+  if product.metafields.custom.featured_campaign.value.title != blank
+    assign is_campaign_product = true
+  elsif product.selected_or_first_available_variant.compare_at_price and product.selected_or_first_available_variant.compare_at_price > product.selected_or_first_available_variant.price
+    assign is_campaign_product = true
+  endif
+-%}
+
 <product-info
   id="MainProduct-{{ section.id }}"
-  class="section-{{ section.id }}-padding gradient color-{{ section.settings.color_scheme }}"
+  class="section-{{ section.id }}-padding gradient color-{{ section.settings.color_scheme }}{% if is_campaign_product %} campaign-product{% endif %}"
   data-section="{{ section.id }}"
   data-product-id="{{ product.id }}"
   data-update-url="true"
@@ -15,6 +24,10 @@
   {{ 'component-slider.css' | asset_url | stylesheet_tag }}
   {{ 'component-rating.css' | asset_url | stylesheet_tag }}
   {{ 'component-deferred-media.css' | asset_url | stylesheet_tag }}
+
+  {%- if is_campaign_product -%}
+    {{ 'campaign-urgency.css' | asset_url | stylesheet_tag }}
+  {%- endif -%}
 
   {% unless product.has_only_default_variant %}
     {{ 'component-product-variant-picker.css' | asset_url | stylesheet_tag }}
@@ -76,7 +89,11 @@
   <div class="page-width">
     <div class="product product--{{ section.settings.media_size }} product--{{ section.settings.media_position }} product--{{ section.settings.gallery_layout }} product--mobile-{{ section.settings.mobile_thumbnails }} grid grid--1-col {% if product.media.size > 0 %}grid--2-col-tablet{% else %}product--no-media{% endif %}">
       <div class="grid__item product__media-wrapper">
-        {% render 'product-media-gallery', variant_images: variant_images %}
+        {%- if is_campaign_product -%}
+          {% render 'product-media-gallery-campaign', variant_images: variant_images, section: section %}
+        {%- else -%}
+          {% render 'product-media-gallery', variant_images: variant_images %}
+        {%- endif -%}
       </div>
       <div class="product__info-wrapper grid__item{% if settings.page_width > 1400 and section.settings.media_size == "small" %} product__info-wrapper--extra-padding{% endif %}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}">
         <section
@@ -89,6 +106,10 @@
             {%- case block.type -%}
               {%- when '@app' -%}
                 {% render block %}
+              {%- when 'alc_product_benefits' %}
+                {% render 'alc-product-benefits', product: product, block: block %}
+              {%- when 'alc_countdown_timer' %}
+                {% render 'alc-countdown-timer', product: product, block: block %}
               {%- when 'text' -%}
                 <p
                   class="product__text inline-richtext{% if block.settings.text_style == 'uppercase' %} caption-with-letter-spacing{% elsif block.settings.text_style == 'subtitle' %} subtitle{% endif %}"
@@ -104,11 +125,25 @@
                       {{ product.title | escape }}
                     </h2>
                   </a>
+                  {%- if section.settings.limited_offer_text != blank -%}
+                    <div class="limited-offer-text" style="
+                      text-align: center;
+                      margin-top: 0.75rem;
+                      font-size: 0.875rem;
+                      font-weight: 700;
+                      color: #ff1744;
+                      letter-spacing: 0.1em;
+                      animation: pulse 2s infinite;
+                    ">
+                      {{ section.settings.limited_offer_text }}
+                    </div>
+                  {%- endif -%}
                 </div>
               {%- when 'price' -%}
                 <div id="price-{{ section.id }}" role="status" {{ block.shopify_attributes }}>
                   {%- render 'price',
                     product: product,
+                    target: product,
                     use_variant: true,
                     show_badges: true,
                     price_class: 'price--large'
@@ -150,31 +185,28 @@
                   {%- if product.selected_or_first_available_variant.inventory_management == 'shopify' -%}
                     {%- if product.selected_or_first_available_variant.inventory_quantity > 0 -%}
                       {%- if product.selected_or_first_available_variant.inventory_quantity
+                          <= block.settings.critical_stock_threshold
+                      -%}
+                        <span class="svg-wrapper" style="color: rgb(220, 38, 38)">
+                          {{- 'icon-inventory-status.svg' | inline_asset_content -}}
+                        </span>
+                        {%- if product.selected_or_first_available_variant.inventory_quantity == 1 -%}
+                          {{- 'alc-benefits.stock.last_piece' | t -}}
+                        {%- else -%}
+                          {{- 'alc-benefits.stock.last_stock' | t: count: product.selected_or_first_available_variant.inventory_quantity -}}
+                        {%- endif -%}
+                      {%- elsif product.selected_or_first_available_variant.inventory_quantity
                           <= block.settings.inventory_threshold
                       -%}
                         <span class="svg-wrapper" style="color: rgb(238, 148, 65)">
                           {{- 'icon-inventory-status.svg' | inline_asset_content -}}
                         </span>
-                        {%- if block.settings.show_inventory_quantity -%}
-                          {{-
-                            'products.product.inventory_low_stock_show_count'
-                            | t: quantity: product.selected_or_first_available_variant.inventory_quantity
-                          -}}
-                        {%- else -%}
-                          {{- 'products.product.inventory_low_stock' | t -}}
-                        {%- endif -%}
+                        {{- 'alc-benefits.stock.low_stock' | t: count: product.selected_or_first_available_variant.inventory_quantity -}}
                       {%- else -%}
                         <span class="svg-wrapper" style="color: rgb(62, 214, 96)">
                           {{- 'icon-inventory-status.svg' | inline_asset_content -}}
                         </span>
-                        {%- if block.settings.show_inventory_quantity -%}
-                          {{-
-                            'products.product.inventory_in_stock_show_count'
-                            | t: quantity: product.selected_or_first_available_variant.inventory_quantity
-                          -}}
-                        {%- else -%}
-                          {{- 'products.product.inventory_in_stock' | t -}}
-                        {%- endif -%}
+                        {{- 'alc-benefits.stock.in_stock' | t -}}
                       {%- endif -%}
                     {%- else -%}
                       {%- if product.selected_or_first_available_variant.inventory_policy == 'continue' -%}
@@ -186,7 +218,7 @@
                         <span class="svg-wrapper" style="color: rgb(200, 200, 200)">
                           {{- 'icon-inventory-status.svg' | inline_asset_content -}}
                         </span>
-                        {{- 'products.product.inventory_out_of_stock' | t -}}
+                        {{- 'alc-benefits.stock.out_of_stock' | t -}}
                       {%- endif -%}
                     {%- endif -%}
                   {%- endif -%}
@@ -194,7 +226,10 @@
               {%- when 'description' -%}
                 {%- if product.description != blank -%}
                   <div class="product__description rte quick-add-hidden" {{ block.shopify_attributes }}>
-                    {{ product.description }}
+                    {% render 'alc-rte-images',
+                      html: product.description,
+                      sizes: '(min-width: 1300px) 650px, (min-width: 990px) 50vw, calc(100vw - 30px)'
+                    %}
                   </div>
                 {%- endif -%}
               {%- when 'sku' -%}
@@ -309,7 +344,7 @@
                                 <dd>
                                   <s class="variant-item__old-price">
                                     {{ variant_price_compare | money_with_currency }}
-                                  </s>
+                                   </s> 
                                 </dd>
                               </dl>
                             {%- endif -%}
@@ -349,7 +384,7 @@
                                 <dd>
                                   <s class="variant-item__old-price">
                                     {{ variant_price_compare | money_with_currency }}
-                                  </s>
+                                   } 
                                 </dd>
                                 <dt class="visually-hidden">
                                   {{ 'products.product.price.sale_price' | t }}
@@ -463,6 +498,18 @@
 
               {%- when 'variant_picker' -%}
                 {% render 'product-variant-picker', product: product, block: block, product_form_id: product_form_id %}
+              {% when 'related_variants' %}
+                {% render 'als-product-variant-picker', product: product, block: block %}
+              {% when 'alc_price' %}
+                {%- render 'alc-price',
+                  product: product,
+                  target: product,
+                  use_variant: true,
+                  show_badges: true,
+                  price_class: 'price--large',
+                  block: block,
+                  section: section
+                -%}
               {%- when 'buy_buttons' -%}
                 {%- render 'buy-buttons',
                   block: block,
@@ -470,6 +517,22 @@
                   product_form_id: product_form_id,
                   section_id: section.id,
                   show_pickup_availability: true
+                -%}
+              {%- when 'alc_buy_buttons' -%}
+                {%- render 'alc-buy-button',
+                  block: block,
+                  product: product,
+                  product_form_id: product_form_id,
+                  section_id: section.id,
+                  show_pickup_availability: true,
+                  section: section
+                -%}
+              {%- when 'alc_pickup_availability' -%}
+                {%- render 'alc-pickup-availability',
+                  block: block,
+                  product: product,
+                  product_form_id: product_form_id,
+                  section_id: section.id
                 -%}
               {%- when 'rating' -%}
                 {%- if product.metafields.reviews.rating.value != blank -%}
@@ -510,13 +573,33 @@
                   </div>
                 {%- endif -%}
               {%- when 'complementary' -%}
+                {%- liquid
+                  # Complementary products are set manually in Shopify Search & Discovery and stored in a
+                  # product metafield. When that list exists we render it on the server (crawlable without
+                  # JavaScript) and tell global.js (data-ssr) not to fetch the recommendations endpoint.
+                  # Otherwise we keep Dawn's default: an empty element filled by the recommendations API.
+                  assign complementary_ssr = false
+                  assign complementary_count = 0
+                  if recommendations.performed
+                    assign complementary_products = recommendations.products
+                    assign complementary_count = recommendations.products_count
+                  else
+                    assign complementary_products = product.metafields['shopify--discovery--product_recommendation'].complementary_products.value | where: 'available'
+                    if complementary_products.size > 0
+                      assign complementary_ssr = true
+                      assign complementary_count = complementary_products.size | at_most: block.settings.product_list_limit
+                    endif
+                  endif
+                  assign complementary_rendered = 0
+                -%}
                 <product-recommendations
                   class="complementary-products quick-add-hidden{% if block.settings.make_collapsible_row %} is-accordion{% endif %}{% if block.settings.enable_quick_add %} complementary-products-contains-quick-add{% endif %}"
                   data-url="{{ routes.product_recommendations_url }}?limit={{ block.settings.product_list_limit }}&intent=complementary"
                   data-section-id="{{ section.id }}"
                   data-product-id="{{ product.id }}"
+                  {% if complementary_ssr %}data-ssr="true"{% endif %}
                 >
-                  {%- if recommendations.performed and recommendations.products_count > 0 -%}
+                  {%- if complementary_count > 0 -%}
                     <aside
                       aria-label="{{ 'accessibility.complementary_products' | t }}"
                       {{ block.shopify_attributes -}}
@@ -542,7 +625,7 @@
                           </summary>
                         {%- endif -%}
                         <slideshow-component class="slider-mobile-gutter">
-                          {%- assign number_of_slides = recommendations.products_count
+                          {%- assign number_of_slides = complementary_count
                             | plus: 0.0
                             | divided_by: block.settings.products_per_page
                             | ceil
@@ -568,21 +651,23 @@
                                 {% endif %}
                               >
                                 <ul class="list-unstyled" role="list">
-                                  {%- for product in recommendations.products
+                                  {%- for product in complementary_products
                                     limit: block.settings.products_per_page
                                     offset: continue
                                   -%}
+                                    {%- if complementary_rendered >= complementary_count -%}{%- break -%}{%- endif -%}
+                                    {%- assign complementary_rendered = complementary_rendered | plus: 1 -%}
                                     <li>
                                       {%- if block.settings.enable_quick_add -%}
                                         {% assign quick_add = 'standard' %}
                                       {%- else -%}
                                         {% assign quick_add = 'none' %}
                                       {%- endif -%}
-                                      {% render 'card-product',
+                                      {% render 'alc-horizontal-card-product',
                                         card_product: product,
                                         media_aspect_ratio: block.settings.image_ratio,
                                         show_secondary_image: false,
-                                        lazy_load: false,
+                                        lazy_load: true,
                                         skip_styles: skip_card_product_styles,
                                         quick_add: quick_add,
                                         section_id: section.id,
@@ -670,7 +755,7 @@
       </div>
     </div>
 
-    {% render 'product-media-modal', variant_images: variant_images %}
+    {% render 'alc-pl-media-modal', variant_images: variant_images %}
 
     {% assign popups = section.blocks | where: 'type', 'popup' %}
     {%- for block in popups -%}
@@ -718,9 +803,8 @@
       endif
     -%}
 
-    <script type="application/ld+json">
-      {{ product | structured_data }}
-    </script>
+    {%- comment -%} Product JSON-LD incl. aggregateRating + reviews (replaces product | structured_data) {%- endcomment -%}
+{% render 'alc-product-schema', product: product %}
   </div>
 </product-info>
 
@@ -830,18 +914,22 @@
         {
           "type": "range",
           "id": "inventory_threshold",
-          "label": "t:sections.main-product.blocks.inventory.settings.inventory_threshold.label",
-          "min": 0,
+          "label": "Warning Stock Threshold",
+          "min": 2,
           "max": 100,
           "step": 1,
-          "info": "t:sections.main-product.blocks.inventory.settings.inventory_threshold.info",
+          "info": "Show yellow warning when stock is at or below this level (with quantity). Above this shows green 'In Stock' (no quantity).",
           "default": 10
         },
         {
-          "type": "checkbox",
-          "id": "show_inventory_quantity",
-          "label": "t:sections.main-product.blocks.inventory.settings.show_inventory_quantity.label",
-          "default": true
+          "type": "range",
+          "id": "critical_stock_threshold",
+          "label": "Critical Stock Threshold",
+          "min": 1,
+          "max": 10,
+          "step": 1,
+          "info": "Show red danger when stock is at or below this level (with quantity)",
+          "default": 1
         }
       ]
     },
@@ -895,6 +983,243 @@
       ]
     },
     {
+      /* Custom block */
+      "type": "related_variants",
+      "name": "Related variants",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "header",
+          "content": "Related Variants Display"
+        },
+        {
+          "type": "text",
+          "id": "custom_text",
+          "label": "Custom text above the picker",
+          "default": "Select a Variant"
+        },
+        {
+          "type": "select",
+          "id": "picker_style",
+          "label": "Picker Style",
+          "options": [
+            {
+              "value": "buttons",
+              "label": "Buttons"
+            },
+            {
+              "value": "dropdown",
+              "label": "Dropdown"
+            }
+          ],
+          "default": "buttons"
+        }
+      ]
+    },
+    {
+      /* Custom block */
+      "name": "ALC - Product benefits",
+      "type": "alc_product_benefits",
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_stock_status",
+          "label": "Show Stock Status",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_delivery",
+          "label": "Show Delivery/Free Shipping",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_price_info",
+          "label": "Show Price Match Guarantee",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_return_policy",
+          "label": "Show Return Policy",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_warranty",
+          "label": "Show Warranty",
+          "default": true
+        },
+        {
+          "type": "range",
+          "id": "high_stock_threshold",
+          "label": "High Stock Threshold",
+          "info": "Above this quantity, show green 'In Stock' without quantity",
+          "min": 5,
+          "max": 100,
+          "step": 1,
+          "default": 15
+        },
+        {
+          "type": "range",
+          "id": "medium_stock_threshold",
+          "label": "Medium Stock Threshold",
+          "info": "At or below this quantity, show yellow warning with quantity",
+          "min": 2,
+          "max": 20,
+          "step": 1,
+          "default": 5
+        },
+        {
+          "type": "range",
+          "id": "low_stock_threshold",
+          "label": "Critical Stock Threshold",
+          "info": "At or below this quantity, show red danger with quantity",
+          "min": 1,
+          "max": 5,
+          "step": 1,
+          "default": 1
+        }
+      ]
+    },
+    {
+      "name": "ALC - Countdown Timer",
+      "type": "alc_countdown_timer",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "select",
+          "id": "timer_style",
+          "label": "Timer Style",
+          "options": [
+            {
+              "value": "normal",
+              "label": "Normal"
+            },
+            {
+              "value": "urgent",
+              "label": "Urgent"
+            }
+          ],
+          "default": "urgent"
+        },
+        {
+          "type": "color",
+          "id": "background_color",
+          "label": "Background Color",
+          "default": "#d52b36"
+        },
+        {
+          "type": "color",
+          "id": "text_color",
+          "label": "Text Color",
+          "default": "#ffffff"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_progress_bar",
+          "label": "Show Progress Bar",
+          "default": true
+        },
+        {
+          "type": "range",
+          "id": "urgent_threshold_hours",
+          "min": 1,
+          "max": 72,
+          "step": 1,
+          "label": "Urgent Threshold (Hours)",
+          "default": 24,
+          "info": "Timer becomes urgent when less than this many hours remain"
+        }
+      ]
+    },
+    {
+      "name": "ALC - Pickup availability",
+      "type": "alc_pickup_availability"
+    },
+    {
+      /* Custom block */
+      "name": "ALC - Price",
+      "type": "alc_price",
+      "settings": [
+        {
+          "type": "radio",
+          "id": "price_layout",
+          "label": "Price layout",
+          "options": [
+            { "value": "side_by_side", "label": "Side by Side" },
+            { "value": "stacked", "label": "Stacked" }
+          ],
+          "default": "side_by_side"
+        },
+        {
+          "type": "checkbox",
+          "id": "bold_current_price",
+          "label": "Bold current price",
+          "default": false
+        },
+        {
+          "type": "color",
+          "id": "normal_price_color",
+          "label": "Normal price color",
+          "default": "#000000"
+        },
+        {
+          "type": "color",
+          "id": "compare_price_color",
+          "label": "Compare-at price color",
+          "default": "#999999"
+        },
+        {
+          "type": "color",
+          "id": "difference_price_color",
+          "label": "Difference price background color",
+          "default": "#999999"
+        },
+        {
+          "type": "color",
+          "id": "badge_sale_color",
+          "label": "Badge sale background color",
+          "default": "#999999"
+        },
+        {
+          "type": "color",
+          "id": "difference_price_text_color",
+          "label": "Difference price text color",
+          "default": "#999999"
+        },
+        {
+          "type": "color",
+          "id": "badge_sale_text_color",
+          "label": "Badge sale text color",
+          "default": "#999999"
+        },
+        {
+          "type": "text",
+          "id": "sale_badge_text",
+          "label": "Sale badge text",
+          "default": "Sale"
+        },
+        {
+          "type": "select",
+          "id": "difference_display_style",
+          "label": "Price difference display style",
+          "options": [
+            {
+              "value": "badge",
+              "label": "Badge"
+            },
+            {
+              "value": "text",
+              "label": "Plain text"
+            }
+          ],
+          "default": "badge"
+        }
+      ]
+    },
+    {
       "type": "buy_buttons",
       "name": "t:sections.main-product.blocks.buy_buttons.name",
       "limit": 1,
@@ -912,6 +1237,32 @@
           "default": true,
           "label": "t:sections.main-product.blocks.buy_buttons.settings.show_gift_card_recipient.label",
           "info": "t:sections.main-product.blocks.buy_buttons.settings.show_gift_card_recipient.info"
+        }
+      ]
+    },
+    {
+      "type": "alc_buy_buttons",
+      "name": "ALC - Buy buttons",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_dynamic_checkout",
+          "default": true,
+          "label": "t:sections.main-product.blocks.buy_buttons.settings.show_dynamic_checkout.label",
+          "info": "t:sections.main-product.blocks.buy_buttons.settings.show_dynamic_checkout.info"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_gift_card_recipient",
+          "default": true,
+          "label": "t:sections.main-product.blocks.buy_buttons.settings.show_gift_card_recipient.label",
+          "info": "t:sections.main-product.blocks.buy_buttons.settings.show_gift_card_recipient.info"
+        },
+        {
+          "type": "color",
+          "id": "button_color",
+          "label": "Button color"
         }
       ]
     },
@@ -2254,7 +2605,410 @@
       "unit": "px",
       "label": "t:sections.all.padding.padding_bottom",
       "default": 36
+    },
+    {
+      "type": "header",
+      "content": "Campaign Badge Colors"
+    },
+    {
+      "type": "color",
+      "id": "campaign_badge_bg_start",
+      "label": "Featured Campaign Badge Background Start",
+      "default": "#d52b36"
+    },
+    {
+      "type": "color",
+      "id": "campaign_badge_bg_end",
+      "label": "Featured Campaign Badge Background End",
+      "default": "#aa1c2a"
+    },
+    {
+      "type": "color",
+      "id": "campaign_badge_text",
+      "label": "Featured Campaign Badge Text",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "discount_badge_bg_start",
+      "label": "Discount Badge Background Start",
+      "default": "#ff1744"
+    },
+    {
+      "type": "color",
+      "id": "discount_badge_bg_end",
+      "label": "Discount Badge Background End",
+      "default": "#d50000"
+    },
+    {
+      "type": "color",
+      "id": "discount_badge_text",
+      "label": "Discount Badge Text",
+      "default": "#ffffff"
+    },
+    {
+      "type": "header",
+      "content": "Enhanced Price Display"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_enhanced_price",
+      "label": "Enable Enhanced Price Display",
+      "default": false,
+      "info": "Add background, border and styling to price display"
+    },
+    {
+      "type": "color",
+      "id": "price_bg_start",
+      "label": "Price Background Start Color",
+      "default": "#ff1744"
+    },
+    {
+      "type": "color",
+      "id": "price_bg_end",
+      "label": "Price Background End Color",
+      "default": "#ff6b00"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_price_border",
+      "label": "Enable Price Border",
+      "default": false
+    },
+    {
+      "type": "color",
+      "id": "price_border_color",
+      "label": "Price Border Color",
+      "default": "#ff1744"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_super_price_badge",
+      "label": "Enable Super Price Badge",
+      "default": false,
+      "info": "Show badge above price (e.g., 'SUPER PREȚ!')"
+    },
+    {
+      "type": "text",
+      "id": "super_price_badge_text",
+      "label": "Super Price Badge Text",
+      "default": "💸 SUPER PREȚ!"
+    },
+    {
+      "type": "text",
+      "id": "limited_offer_text",
+      "label": "Limited offer text (shown after product title)",
+      "info": "Leave empty to hide. Example: '🔥 OFERTĂ LIMITATĂ 🔥'"
+    },
+    {
+      "type": "color",
+      "id": "super_badge_bg_start",
+      "label": "Super Badge Background Start",
+      "default": "#ff6b00"
+    },
+    {
+      "type": "color",
+      "id": "super_badge_bg_end",
+      "label": "Super Badge Background End",
+      "default": "#e65100"
+    },
+    {
+      "type": "color",
+      "id": "super_badge_text_color",
+      "label": "Super Badge Text Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_price_timer",
+      "label": "Show Countdown Timer in Price Display",
+      "default": false,
+      "info": "Displays campaign countdown timer when product has featured_campaign metafield. Requires Enhanced Price Display to be enabled."
+    },
+    {
+      "type": "header",
+      "content": "Sale Badge (Price Display)"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_sale_badge_gradient",
+      "label": "Enable Sale Badge Gradient",
+      "default": false,
+      "info": "Use gradient background for featured campaign sale badge"
+    },
+    {
+      "type": "color",
+      "id": "sale_badge_bg_start",
+      "label": "Sale Badge Background Start",
+      "default": "#d52b36"
+    },
+    {
+      "type": "color",
+      "id": "sale_badge_bg_end",
+      "label": "Sale Badge Background End",
+      "default": "#aa1c2a"
+    },
+    {
+      "type": "color",
+      "id": "sale_badge_text",
+      "label": "Sale Badge Text Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "header",
+      "content": "Badge Sizing & Effects"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_discount_glow",
+      "label": "Enable Discount Badge Glow",
+      "default": true,
+      "info": "Adds shadow glow effect to discount badges"
+    },
+    {
+      "type": "color",
+      "id": "discount_glow_color",
+      "label": "Discount Badge Glow Color",
+      "default": "#ff1744"
+    },
+    {
+      "type": "range",
+      "id": "discount_badge_corner_size",
+      "min": 50,
+      "max": 150,
+      "step": 5,
+      "unit": "%",
+      "label": "Discount Badge Corner Size (Percentage)",
+      "default": 100,
+      "info": "Size of the percentage badge in the corner"
+    },
+    {
+      "type": "range",
+      "id": "campaign_banner_height",
+      "min": 50,
+      "max": 150,
+      "step": 5,
+      "unit": "%",
+      "label": "Campaign Banner Height",
+      "default": 100,
+      "info": "Height of the bottom campaign banner"
+    },
+    {
+      "type": "header",
+      "content": "Free Shipping Badge"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_free_shipping_badge",
+      "label": "Enable Free Shipping Badge",
+      "default": false,
+      "info": "Show free shipping badge when product price meets threshold"
+    },
+    {
+      "type": "range",
+      "id": "free_shipping_threshold",
+      "min": 0,
+      "max": 1000,
+      "step": 10,
+      "label": "Free Shipping Threshold",
+      "default": 0,
+      "info": "Minimum order value for free shipping (in base currency). Set to 0 to always show."
+    },
+    {
+      "type": "color",
+      "id": "free_shipping_badge_bg_start",
+      "label": "Free Shipping Badge Background Start",
+      "default": "#4caf50"
+    },
+    {
+      "type": "color",
+      "id": "free_shipping_badge_bg_end",
+      "label": "Free Shipping Badge Background End",
+      "default": "#2e7d32"
+    },
+    {
+      "type": "color",
+      "id": "free_shipping_badge_text",
+      "label": "Free Shipping Badge Text Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "select",
+      "id": "free_shipping_badge_position",
+      "label": "Free Shipping Badge Position",
+      "options": [
+        {
+          "value": "top-left",
+          "label": "Top Left"
+        },
+        {
+          "value": "top-center",
+          "label": "Top Center"
+        },
+        {
+          "value": "bottom-center",
+          "label": "Bottom Center (Above Campaign Badge)"
+        }
+      ],
+      "default": "top-left"
+    },
+    {
+      "type": "header",
+      "content": "Add to Cart Button"
+    },
+    {
+      "type": "color",
+      "id": "button_bg_start",
+      "label": "Button Background Start",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "button_bg_end",
+      "label": "Button Background End",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "button_text_color",
+      "label": "Button Text Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "checkbox",
+      "id": "button_gradient",
+      "label": "Enable Button Gradient",
+      "default": false,
+      "info": "Use gradient background for add to cart button"
     }
   ]
 }
 {% endschema %}
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    // Connect all modal openers to their corresponding modals
+    const openers = document.querySelectorAll('modal-opener, .product__modal-opener');
+
+    openers.forEach((opener) => {
+      opener.addEventListener('click', (e) => {
+        const modalId = opener.getAttribute('data-modal');
+        if (modalId) {
+          const modal = document.querySelector(modalId);
+          if (modal && typeof modal.show === 'function') {
+            modal.show(opener);
+          }
+        }
+      });
+    });
+
+    // Auto-positioning system for campaign badge controls in theme editor
+    if (Shopify && Shopify.designMode) {
+      // Define setting groups that should move together
+      const campaignBadgeGroup = [
+        'campaign_badge_bg_start',
+        'campaign_badge_bg_end',
+        'campaign_badge_text'
+      ];
+
+      const discountBadgeGroup = [
+        'discount_badge_bg_start',
+        'discount_badge_bg_end',
+        'discount_badge_text'
+      ];
+
+      const saleBadgeGroup = [
+        'sale_badge_bg_start',
+        'sale_badge_bg_end',
+        'sale_badge_text',
+        'enable_sale_badge_gradient'
+      ];
+
+      const badgeSizingGroup = [
+        'enable_discount_glow',
+        'discount_glow_color',
+        'discount_badge_corner_size',
+        'campaign_banner_height'
+      ];
+
+      const buttonGroup = [
+        'button_bg_start',
+        'button_bg_end',
+        'button_text_color',
+        'button_gradient'
+      ];
+
+      const freeShippingGroup = [
+        'enable_free_shipping_badge',
+        'free_shipping_threshold',
+        'free_shipping_badge_bg_start',
+        'free_shipping_badge_bg_end',
+        'free_shipping_badge_text',
+        'free_shipping_badge_position'
+      ];
+
+      // Function to move settings to the same position
+      function moveSettingsToSamePosition(triggerSettingId, relatedSettingIds) {
+        // Wait for Shopify theme editor to be ready
+        setTimeout(() => {
+          const triggerInput = document.querySelector(`[data-setting-key="${triggerSettingId}"]`);
+          if (!triggerInput) return;
+
+          const triggerRow = triggerInput.closest('.theme-editor-setting');
+          if (!triggerRow) return;
+
+          const targetParent = triggerRow.parentElement;
+          const triggerIndex = Array.from(targetParent.children).indexOf(triggerRow);
+
+          // Move each related setting right after the trigger
+          relatedSettingIds.forEach((settingId, index) => {
+            const settingInput = document.querySelector(`[data-setting-key="${settingId}"]`);
+            if (!settingInput) return;
+
+            const settingRow = settingInput.closest('.theme-editor-setting');
+            if (!settingRow || settingRow.parentElement !== targetParent) return;
+
+            // Insert after the previous setting in the group
+            const insertAfterIndex = triggerIndex + index + 1;
+            const insertAfterElement = targetParent.children[insertAfterIndex];
+
+            if (insertAfterElement && insertAfterElement !== settingRow) {
+              targetParent.insertBefore(settingRow, insertAfterElement.nextSibling);
+            }
+          });
+        }, 500);
+      }
+
+      // Listen for changes to trigger settings
+      const observeSettingChanges = () => {
+        const settingGroups = [
+          { trigger: 'campaign_badge_bg_start', related: campaignBadgeGroup.slice(1) },
+          { trigger: 'discount_badge_bg_start', related: discountBadgeGroup.slice(1) },
+          { trigger: 'sale_badge_bg_start', related: saleBadgeGroup.slice(1) },
+          { trigger: 'enable_discount_glow', related: badgeSizingGroup.slice(1) },
+          { trigger: 'enable_free_shipping_badge', related: freeShippingGroup.slice(1) },
+          { trigger: 'button_bg_start', related: buttonGroup.slice(1) }
+        ];
+
+        settingGroups.forEach(group => {
+          const triggerInput = document.querySelector(`[data-setting-key="${group.trigger}"]`);
+          if (triggerInput) {
+            // Auto-position on page load
+            moveSettingsToSamePosition(group.trigger, group.related);
+
+            // Re-position when trigger is focused (user is editing it)
+            triggerInput.addEventListener('focus', () => {
+              moveSettingsToSamePosition(group.trigger, group.related);
+            });
+          }
+        });
+      };
+
+      // Run when theme editor loads
+      observeSettingChanges();
+
+      // Re-run when section is re-rendered in theme editor
+      document.addEventListener('shopify:section:load', observeSettingChanges);
+      document.addEventListener('shopify:section:reorder', observeSettingChanges);
+    }
+  });
+</script>

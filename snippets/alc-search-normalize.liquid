@@ -1,0 +1,28 @@
+{% comment %}
+  Lower-cases a string and strips the accents the storefront languages use, so the search
+  drop-down (sections/predictive-search.liquid) can compare what was typed with titles:
+  "Lustră" and "lustra" become the same word. Every replacement is one character for one,
+  so the result splits on spaces into the same words as the original.
+
+  Accepts:
+  - text: {String}
+
+  Usage:
+  {%- capture title_key -%}{% render 'alc-search-normalize', text: product.title %}{%- endcapture -%}
+{% endcomment %}
+{%- liquid
+  assign t = text | downcase
+  assign t = t | replace: 'ă', 'a' | replace: 'â', 'a' | replace: 'á', 'a' | replace: 'à', 'a' | replace: 'ä', 'a' | replace: 'ą', 'a'
+  assign t = t | replace: 'î', 'i' | replace: 'í', 'i' | replace: 'ì', 'i' | replace: 'ï', 'i'
+  assign t = t | replace: 'ș', 's' | replace: 'ş', 's' | replace: 'š', 's' | replace: 'ś', 's'
+  assign t = t | replace: 'ț', 't' | replace: 'ţ', 't' | replace: 'ť', 't'
+  assign t = t | replace: 'é', 'e' | replace: 'è', 'e' | replace: 'ê', 'e' | replace: 'ë', 'e' | replace: 'ě', 'e' | replace: 'ę', 'e'
+  assign t = t | replace: 'ó', 'o' | replace: 'ò', 'o' | replace: 'ô', 'o' | replace: 'ö', 'o' | replace: 'ő', 'o'
+  assign t = t | replace: 'ú', 'u' | replace: 'ù', 'u' | replace: 'û', 'u' | replace: 'ü', 'u' | replace: 'ű', 'u' | replace: 'ů', 'u'
+  assign t = t | replace: 'ç', 'c' | replace: 'č', 'c' | replace: 'ć', 'c' | replace: 'ď', 'd' | replace: 'ý', 'y'
+  assign t = t | replace: 'ł', 'l' | replace: 'ľ', 'l' | replace: 'ĺ', 'l' | replace: 'ñ', 'n' | replace: 'ń', 'n' | replace: 'ň', 'n'
+  assign t = t | replace: 'ř', 'r' | replace: 'ŕ', 'r' | replace: 'ž', 'z' | replace: 'ź', 'z' | replace: 'ż', 'z'
+  assign t = t | replace: 'ά', 'α' | replace: 'έ', 'ε' | replace: 'ή', 'η' | replace: 'ί', 'ι' | replace: 'ϊ', 'ι' | replace: 'ΐ', 'ι'
+  assign t = t | replace: 'ό', 'ο' | replace: 'ύ', 'υ' | replace: 'ϋ', 'υ' | replace: 'ΰ', 'υ' | replace: 'ώ', 'ω' | replace: 'ς', 'σ'
+  echo t
+-%}

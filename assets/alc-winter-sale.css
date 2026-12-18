@@ -1,0 +1,908 @@
+/* Winter Sale (sections/alc-winter-sale, sections/alc-ws-spotlight, snippets/alc-ws-hero), in
+   the look of the Winter Sale ads: a pale blue sky (#93c2f0 → #d3e8fc), snow (#eef3f8), the
+   ads' navy (#1d3f63, buttons #213c5c) and red (#c8373f), Kaushan Script + Montserrat.
+   Loaded after assets/alc-black-friday.css, whose layout it keeps (posters, rows, chips,
+   arrows, code deals): it re-points that file's tokens and re-skins its pieces for a light
+   page. Everything is scoped to .alc-ws, so the Black Friday pages are untouched. */
+.alc-bf.alc-ws {
+  --ws-navy: #1d3f63;
+  --ws-navy-btn: #213c5c;
+  --ws-navy-soft: rgba(29, 63, 99, 0.78);
+  --ws-navy-muted: rgba(29, 63, 99, 0.62);
+  --ws-line: rgba(29, 63, 99, 0.12);
+  --ws-red: #c8373f;
+  --ws-red-deep: #a92a32;
+  --ws-sky-top: #93c2f0;
+  --ws-sky-bottom: #d3e8fc;
+  --ws-snow: #eef3f8;
+  --ws-ice: #e6eff9;
+  --ws-script: 'alc-ws-script', 'Kaushan Script', 'Brush Script MT', cursive;
+  /* The ads' cards: white, with a hard navy shadow a few pixels under them. */
+  --ws-card-shadow: 0 7px 0 rgba(33, 60, 92, 0.1), 0 18px 34px -22px rgba(33, 60, 92, 0.45);
+
+  /* The Black Friday file's tokens, re-pointed to winter. */
+  --alc-bf-black: var(--ws-snow);
+  --alc-bf-ivory: var(--ws-navy);
+  --alc-bf-ivory-soft: var(--ws-navy-soft);
+  --alc-bf-ivory-muted: var(--ws-navy-muted);
+  --alc-bf-line: var(--ws-line);
+  --alc-bf-gold: var(--ws-red);
+  --alc-bf-gold-line: rgba(29, 63, 99, 0.16);
+  --alc-bf-on-gold: #fff;
+  --alc-bf-red: var(--ws-red);
+  --alc-bf-foil: linear-gradient(180deg, #2b4b72 0%, var(--ws-navy-btn) 100%);
+  --alc-bf-max: 1240px;
+  --alc-bf-gutter: clamp(16px, 3vw, 40px);
+  --alc-of-gap: 14px;
+  --alc-of-tile: #fff;
+  --alc-of-tile-line: rgba(29, 63, 99, 0.1);
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 0;
+  background: linear-gradient(180deg, var(--ws-snow) 0%, #f6f9fc 40%, var(--ws-snow) 100%);
+  color: var(--ws-navy);
+  font-family: var(--font-body-family), 'Helvetica Neue', Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Hero ------------------------------------------------------------------------------- */
+.alc-ws__hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  text-align: center;
+  color: var(--ws-navy);
+}
+
+.alc-ws__sky {
+  position: relative;
+  z-index: 2;
+  padding: clamp(60px, 5.6vw, 80px) var(--alc-bf-gutter) clamp(64px, 6vw, 84px);
+  background:
+    radial-gradient(1.6px 1.6px at 12% 22%, rgba(255, 255, 255, 0.95) 98%, transparent),
+    radial-gradient(2px 2px at 27% 64%, rgba(255, 255, 255, 0.9) 98%, transparent),
+    radial-gradient(1.4px 1.4px at 41% 12%, rgba(255, 255, 255, 0.85) 98%, transparent),
+    radial-gradient(2.4px 2.4px at 63% 30%, rgba(255, 255, 255, 0.9) 98%, transparent),
+    radial-gradient(1.6px 1.6px at 78% 70%, rgba(255, 255, 255, 0.9) 98%, transparent),
+    radial-gradient(2px 2px at 90% 40%, rgba(255, 255, 255, 0.85) 98%, transparent),
+    linear-gradient(180deg, var(--ws-sky-top) 0%, var(--ws-sky-bottom) 100%);
+}
+
+/* No stacking context here: the drift sits over the trees, the snowman over the sign. */
+.alc-ws__decor {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.alc-ws__decor img {
+  position: absolute;
+  display: block;
+  height: auto;
+  max-width: none;
+}
+
+/* The ads' snowflakes, over the sky only. */
+.alc-ws__decor .alc-ws__flakes {
+  top: 0;
+  left: 50%;
+  width: max(100%, 1058px);
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0;
+  opacity: 0.7;
+  transform: translateX(-50%);
+}
+
+.alc-ws__branch {
+  top: 0;
+  width: clamp(170px, 30vw, 432px);
+}
+
+.alc-ws__branch--l {
+  left: 0;
+}
+
+.alc-ws__branch--r {
+  right: 0;
+  width: clamp(160px, 28.5vw, 411px);
+}
+
+.alc-ws__tree {
+  bottom: 18px;
+  z-index: 0;
+}
+
+.alc-ws__tree--l {
+  left: 0;
+  width: clamp(54px, 7vw, 110px);
+}
+
+.alc-ws__tree--r {
+  right: clamp(8px, 4vw, 70px);
+  width: clamp(66px, 9vw, 140px);
+}
+
+.alc-ws__snowman {
+  bottom: -22px;
+  left: clamp(30px, 11vw, 190px);
+  z-index: 3;
+  width: clamp(92px, 13vw, 210px);
+}
+
+/* The sign on its chains, with the circle overlapping its lower right corner like the ads. */
+.alc-ws__board {
+  position: relative;
+  z-index: 2;
+  width: min(470px, 74vw);
+  margin: 0 auto;
+}
+
+.alc-ws__chain {
+  position: absolute;
+  bottom: 88.4%;
+  z-index: -1;
+  display: block;
+  width: 7.7%;
+  height: auto;
+  max-width: none;
+}
+
+.alc-ws__chain--l {
+  left: 12.5%;
+}
+
+.alc-ws__chain--r {
+  left: 76.3%;
+}
+
+.alc-ws__sign {
+  position: relative;
+  aspect-ratio: 713 / 450;
+  container-type: inline-size;
+}
+
+.alc-ws__sign-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 16px 22px rgba(33, 60, 92, 0.22));
+}
+
+.alc-ws .alc-ws__title {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: #fff;
+}
+
+.alc-ws__t1,
+.alc-ws__t2 {
+  position: absolute;
+  left: 2%;
+  right: 8%;
+  display: block;
+  white-space: nowrap;
+  transform: translateY(-50%);
+}
+
+/* "Reduceri": the ads' script, white, with its navy shadow 3% lower. */
+.alc-ws__t1 {
+  top: 45%;
+  font-family: var(--ws-script);
+  font-size: 106px;
+  font-size: var(--ws-t1, 22cqw);
+  line-height: 1.25;
+  text-shadow: 0 0.03em 0 var(--ws-navy-btn);
+}
+
+/* "DE IARNĂ": Montserrat Black, tracked, on the third plank, centred a little left of the
+   middle (43%) like the ads, clear of the circle. */
+.alc-ws__t2 {
+  top: 81.5%;
+  left: 3%;
+  right: 17%;
+  padding-left: 0.06em;
+  font-family: var(--alc-bf-display);
+  font-size: 48px;
+  font-size: var(--ws-t2, 9.8cqw);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-shadow: 0 0.05em 0 var(--ws-navy-btn);
+}
+
+.alc-ws .alc-ws__badge {
+  position: absolute;
+  top: 58%;
+  left: 74%;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 44%;
+  aspect-ratio: 1;
+  margin: 0;
+  container-type: inline-size;
+  color: var(--ws-navy);
+  line-height: 1;
+}
+
+.alc-ws__badge-img {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 12px 18px rgba(33, 60, 92, 0.2));
+}
+
+.alc-ws__badge-word {
+  margin-bottom: 4cqw;
+  font-family: var(--ws-script);
+  font-size: 15cqw;
+  line-height: 1.1;
+  color: var(--ws-red);
+  white-space: nowrap;
+}
+
+.alc-ws__badge-pre {
+  font-family: var(--alc-bf-display);
+  font-size: 11cqw;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+.alc-ws__badge-pct {
+  margin-top: 3cqw;
+  font-family: var(--alc-bf-display);
+  font-size: 27cqw;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+
+/* The snow, with the ads' drift along its top edge, carries the dates and the button. */
+.alc-ws__ground {
+  position: relative;
+  z-index: 1;
+  padding: clamp(40px, 4vw, 56px) var(--alc-bf-gutter) clamp(34px, 3.4vw, 48px);
+  background: var(--ws-snow);
+}
+
+/* The ads' drift: its top 54% rises above the snow line, the rest lies on the snow. */
+.alc-ws__decor .alc-ws__snowband {
+  bottom: 0;
+  left: 50%;
+  z-index: 1;
+  width: max(112%, 1200px);
+  height: clamp(96px, 9vw, 132px);
+  transform: translate(-50%, 45.5%);
+}
+
+.alc-ws__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px clamp(18px, 2.4vw, 34px);
+}
+
+.alc-ws .alc-ws__dates {
+  margin: 0;
+  font-family: var(--alc-bf-display);
+  font-size: clamp(20px, 2.1vw, 28px);
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--ws-navy);
+}
+
+.alc-ws__clock {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.alc-ws__clock[hidden] {
+  display: none;
+}
+
+.alc-ws__clock-label {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ws-navy-muted);
+}
+
+.alc-ws__units {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.alc-ws__unit {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 54px;
+  height: 54px;
+  padding: 0 6px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 4px 0 rgba(33, 60, 92, 0.1), inset 0 0 0 1px rgba(29, 63, 99, 0.08);
+}
+
+.alc-ws__unit[hidden] {
+  display: none;
+}
+
+.alc-ws__unit b {
+  font-family: var(--alc-bf-display);
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+  color: var(--ws-navy);
+}
+
+.alc-ws__unit small {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--ws-navy-muted);
+}
+
+.alc-ws__actions {
+  margin-top: clamp(18px, 2vw, 24px);
+}
+
+/* "CUMPĂRĂ ACUM": the ads' navy pill. */
+.alc-ws__cta,
+.alc-ws .alc-bf__buy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ws-navy-btn);
+  color: #fff;
+  font-family: var(--alc-bf-display);
+  font-weight: 800;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 5px 0 rgba(17, 36, 58, 0.35), 0 16px 30px -18px rgba(17, 36, 58, 0.8);
+  transition: transform 0.2s ease, background-color 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.alc-ws__cta {
+  min-height: 56px;
+  padding: 0 30px 0 36px;
+  font-size: clamp(15px, 1.4vw, 18px);
+  letter-spacing: 0.06em;
+}
+
+.alc-ws__cta svg {
+  flex: none;
+  transition: transform 0.25s ease;
+}
+
+.alc-ws__cta:active,
+.alc-ws .alc-bf__buy:active {
+  transform: translateY(2px);
+}
+
+.alc-ws__cta:focus-visible,
+.alc-ws .alc-bf__buy:focus-visible {
+  outline: 2px solid var(--ws-red);
+  outline-offset: 3px;
+}
+
+.alc-ws .alc-ws__fine {
+  margin: 14px 0 0;
+  font-size: 12.5px;
+  color: var(--ws-navy-muted);
+}
+
+/* Section heads: navy capitals, the last word in the ads' red script. -------------------- */
+.alc-ws .alc-bf__h2 {
+  color: var(--ws-navy);
+  letter-spacing: 0;
+}
+
+.alc-ws__script {
+  display: inline-block;
+  font-family: var(--ws-script);
+  font-size: 1.22em;
+  font-weight: 400;
+  line-height: 0.9;
+  text-transform: none;
+  color: var(--ws-red);
+}
+
+/* "doar cu cod" of the code deals: red capitals (the script font carries only our words). */
+.alc-ws .alc-bf__gold {
+  background: none;
+  color: var(--ws-red);
+  -webkit-text-fill-color: currentColor;
+  filter: none;
+}
+
+.alc-ws .alc-bf__sub {
+  color: var(--ws-navy-muted);
+}
+
+.alc-ws .alc-bf__stars {
+  padding-top: clamp(40px, 4.4vw, 64px);
+}
+
+/* Hero products: white cards with a cap of snow, four per row. ----------------------------- */
+.alc-ws__posters {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  row-gap: clamp(30px, 3vw, 40px);
+  padding-top: 12px;
+}
+
+.alc-ws .alc-bf__card {
+  border: 0;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: var(--ws-card-shadow);
+  padding: 10px 10px 18px;
+}
+
+/* The ads' snow cap on the card's top edge (snowcap layer of the Christmas delivery ad). */
+.alc-ws .alc-bf__card::before {
+  content: '';
+  position: absolute;
+  top: -10px;
+  left: -5px;
+  right: -5px;
+  z-index: 3;
+  aspect-ratio: 854 / 148;
+  background: var(--alc-ws-snowcap) center top / 100% auto no-repeat;
+  pointer-events: none;
+}
+
+.alc-ws .alc-bf__niche {
+  border-radius: 13px;
+  background: radial-gradient(75% 65% at 50% 38%, #ffffff 0%, #f3f7fc 52%, #dfeaf6 100%);
+}
+
+.alc-ws .alc-bf__niche::after {
+  box-shadow: inset 0 0 0 1px rgba(29, 63, 99, 0.06), inset 0 -36px 50px -40px rgba(29, 63, 99, 0.3);
+}
+
+/* The red circle of the ads. */
+.alc-ws .alc-bf__seal {
+  top: auto;
+  right: 10px;
+  bottom: 10px;
+  width: clamp(62px, 5.4vw, 76px);
+  background: var(--ws-red);
+  color: #fff;
+  font-size: clamp(17px, 1.5vw, 21px);
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.35), 0 10px 20px -10px rgba(120, 20, 28, 0.7);
+}
+
+.alc-ws .alc-bf__card-body {
+  padding: 14px 6px 0;
+}
+
+.alc-ws .alc-bf__card-title {
+  font-size: 14px;
+}
+
+.alc-ws .alc-bf__card-title a {
+  color: var(--ws-navy);
+}
+
+.alc-ws .alc-bf__was {
+  font-size: 14.5px;
+  color: var(--ws-navy-muted);
+}
+
+.alc-ws .alc-bf__amount {
+  padding-top: 0.02em;
+  font-size: clamp(32px, 2.8vw, 42px);
+  background: none;
+  color: var(--ws-red);
+  -webkit-text-fill-color: currentColor;
+  filter: none;
+}
+
+.alc-ws .alc-bf__save {
+  color: var(--ws-navy);
+  font-weight: 700;
+}
+
+.alc-ws .alc-bf__form {
+  margin-top: 14px;
+}
+
+.alc-ws .alc-bf__buy {
+  min-height: 48px;
+  padding: 0 16px;
+  font-size: 13px;
+  letter-spacing: 0.05em;
+}
+
+.alc-ws .alc-bf__buy[disabled] {
+  background: #9aa9bb;
+  box-shadow: none;
+  filter: none;
+}
+
+/* Rows by category ----------------------------------------------------------------- */
+.alc-ws .alc-bf__cats {
+  border-top: 0;
+}
+
+.alc-ws .alc-bf__chip {
+  border-color: rgba(29, 63, 99, 0.14);
+  background: #fff;
+  color: var(--ws-navy);
+  font-weight: 600;
+  box-shadow: 0 3px 0 rgba(33, 60, 92, 0.06);
+}
+
+.alc-ws .alc-bf__cat-title {
+  color: var(--ws-navy);
+}
+
+.alc-ws .alc-bf__cat-pct {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--ws-red);
+  color: #fff;
+  font-size: 13px;
+}
+
+.alc-ws .alc-bf__cat-pct[hidden] {
+  display: none;
+}
+
+.alc-ws .alc-bf__cat-link {
+  color: var(--ws-navy);
+  text-decoration: underline;
+  text-decoration-color: rgba(29, 63, 99, 0.3);
+  text-underline-offset: 4px;
+}
+
+.alc-ws .alc-bf__arrow {
+  border-color: rgba(29, 63, 99, 0.18);
+  background: #fff;
+  color: var(--ws-navy);
+}
+
+.alc-ws .alc-bf__ghost span {
+  border-color: rgba(29, 63, 99, 0.08);
+  background:
+    linear-gradient(180deg, #edf3fa 0 61%, transparent 61%),
+    #fff;
+}
+
+.alc-ws .alc-bf__rail-all {
+  border: 0;
+  background:
+    radial-gradient(1.6px 1.6px at 20% 30%, #fff 98%, transparent),
+    radial-gradient(2px 2px at 70% 22%, #fff 98%, transparent),
+    radial-gradient(1.6px 1.6px at 50% 60%, #fff 98%, transparent),
+    linear-gradient(180deg, var(--ws-sky-top) 0%, var(--ws-sky-bottom) 100%);
+  color: var(--ws-navy);
+  box-shadow: var(--ws-card-shadow);
+}
+
+.alc-ws .alc-bf__rail-all-text {
+  color: var(--ws-navy);
+  font-weight: 600;
+}
+
+.alc-ws .alc-bf__rail-all-go {
+  background: var(--ws-navy-btn);
+  color: #fff;
+  box-shadow: none;
+}
+
+/* The shared product cards keep their own light skin; prices and seals in the ads' red. */
+.alc-ws .alc-pc .alc-pc__pct {
+  background: var(--ws-red);
+  color: #fff;
+  box-shadow: none;
+}
+
+.alc-ws .alc-pc .alc-pc__price-now,
+.alc-ws .alc-pc .price--on-sale .alc-pc__price-now {
+  color: var(--ws-red) !important;
+  font-weight: 700;
+}
+
+.alc-ws .alc-bf__rail-item > .alc-pc {
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: var(--ws-card-shadow);
+}
+
+.alc-ws .alc-bf__terms,
+.alc-ws .alc-bf__teaser {
+  color: var(--ws-navy-muted);
+}
+
+/* Code deals on the page: the posters' winter skin plus a navy dashed coupon. */
+.alc-ws .alc-bfcd__head {
+  border-bottom-color: var(--ws-line);
+}
+
+.alc-ws .alc-bfcd__coupon {
+  border-color: rgba(29, 63, 99, 0.4);
+  background: var(--ws-ice);
+}
+
+.alc-ws .alc-bfcd__code,
+.alc-ws .alc-bfcd__copy {
+  color: var(--ws-navy);
+}
+
+.alc-ws .alc-bfcd__refused {
+  color: var(--ws-red-deep);
+}
+
+/* The homepage row of code deals (sections/alc-bf-code-deals, look "Winter Sale"): a light
+   rounded stage like the Winter Sale banner. */
+.alc-bf.alc-ws.alc-bfcd-stage {
+  border-radius: 28px;
+  background:
+    radial-gradient(1.6px 1.6px at 8% 18%, #fff 98%, transparent),
+    radial-gradient(2px 2px at 92% 12%, #fff 98%, transparent),
+    linear-gradient(180deg, var(--ws-ice) 0%, var(--ws-snow) 46%, #f7fafd 100%);
+  box-shadow: 0 1px 0 rgba(29, 63, 99, 0.06), 0 24px 50px -36px rgba(29, 63, 99, 0.45);
+}
+
+@media screen and (max-width: 749px) {
+  .alc-bf.alc-ws.alc-bfcd-stage {
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .alc-ws__cta:hover,
+  .alc-ws .alc-bf__buy:hover:not([disabled]) {
+    background: #2b4b72;
+    filter: none;
+  }
+
+  .alc-ws__cta:hover svg {
+    transform: translateX(3px);
+  }
+
+  .alc-ws .alc-bf__chip:hover {
+    border-color: var(--ws-navy);
+    color: var(--ws-navy);
+  }
+
+  .alc-ws .alc-bf__arrow:not([disabled]):hover {
+    border-color: transparent;
+    background: var(--ws-navy-btn);
+    color: #fff;
+  }
+
+  .alc-ws .alc-bfcd__copy:hover {
+    background: rgba(29, 63, 99, 0.08);
+  }
+}
+
+/* The sign sways once on its chains, the snow drifts down slowly. */
+@media (prefers-reduced-motion: no-preference) {
+  .alc-ws__board {
+    transform-origin: 50% -40%;
+    animation: alc-ws-sway 3.2s cubic-bezier(0.35, 0, 0.25, 1) 0.2s both;
+  }
+
+  .alc-ws__flakes {
+    animation: alc-ws-snow 26s linear infinite alternate;
+  }
+
+  @keyframes alc-ws-sway {
+    0% { opacity: 0; transform: translateY(-18px) rotate(-2.2deg); }
+    22% { opacity: 1; }
+    45% { transform: translateY(0) rotate(1.1deg); }
+    70% { transform: rotate(-0.45deg); }
+    100% { opacity: 1; transform: none; }
+  }
+
+  @keyframes alc-ws-snow {
+    from { transform: translate(-50%, -8px); }
+    to { transform: translate(-50%, 18px); }
+  }
+}
+
+/* Tablet ------------------------------------------------------------------------------ */
+@media screen and (max-width: 1099px) {
+  .alc-ws__posters {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media screen and (max-width: 989px) {
+  .alc-ws__posters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .alc-ws__snowman {
+    left: 4vw;
+  }
+}
+
+/* Phones: the sign a little left so the circle fits, posters two per row ---------------- */
+@media screen and (max-width: 749px) {
+  .alc-ws__sky {
+    padding: 54px 0 56px;
+  }
+
+  .alc-ws__board {
+    width: 70vw;
+    margin-left: 6vw;
+  }
+
+  .alc-ws .alc-ws__badge {
+    top: 63%;
+    left: 74%;
+    width: 40%;
+  }
+
+  .alc-ws__t2 {
+    right: 21%;
+  }
+
+  .alc-ws__branch {
+    width: 42vw;
+  }
+
+  .alc-ws__branch--r {
+    width: 40vw;
+  }
+
+  .alc-ws__snowman {
+    bottom: -18px;
+    left: 2vw;
+    width: 22vw;
+  }
+
+  .alc-ws__tree--l {
+    display: none;
+  }
+
+  .alc-ws__tree--r {
+    right: 2vw;
+    width: 15vw;
+  }
+
+  .alc-ws__ground {
+    padding: 34px 16px 32px;
+  }
+
+  .alc-ws__decor .alc-ws__snowband {
+    width: 820px;
+    height: 84px;
+  }
+
+  .alc-ws__meta {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .alc-ws .alc-ws__dates {
+    font-size: 22px;
+  }
+
+  .alc-ws__clock {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .alc-ws__unit {
+    min-width: 52px;
+    height: 52px;
+  }
+
+  .alc-ws__cta {
+    min-height: 54px;
+    padding: 0 26px 0 30px;
+  }
+
+  /* Many hero products: a grid of two instead of the Black Friday swipe row. */
+  .alc-ws .alc-ws__posters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 26px 10px;
+    padding: 12px 12px 0;
+    overflow: visible;
+  }
+
+  .alc-ws .alc-ws__posters .alc-bf__poster {
+    flex: none;
+  }
+
+  .alc-ws .alc-bf__card {
+    padding: 6px 6px 12px;
+    border-radius: 16px;
+  }
+
+  .alc-ws .alc-bf__card::before {
+    top: -7px;
+    left: -3px;
+    right: -3px;
+  }
+
+  .alc-ws .alc-bf__niche {
+    border-radius: 11px;
+  }
+
+  .alc-ws .alc-bf__seal {
+    right: 6px;
+    bottom: 6px;
+    width: 52px;
+    font-size: 15px;
+  }
+
+  .alc-ws .alc-bf__card-body {
+    padding: 10px 2px 0;
+  }
+
+  .alc-ws .alc-bf__card-title {
+    font-size: 12.5px;
+  }
+
+  .alc-ws .alc-bf__was {
+    font-size: 12.5px;
+  }
+
+  .alc-ws .alc-bf__amount {
+    font-size: 26px;
+  }
+
+  .alc-ws .alc-bf__save {
+    font-size: 11.5px;
+  }
+
+  .alc-ws .alc-bf__form {
+    margin-top: 10px;
+  }
+
+  /* On two columns the button keeps only the bag icon and a short label. */
+  .alc-ws .alc-bf__buy {
+    min-height: 42px;
+    gap: 6px;
+    padding: 0 8px;
+    font-size: 10.5px;
+    letter-spacing: 0.02em;
+    white-space: normal;
+    line-height: 1.15;
+  }
+
+  .alc-ws .alc-bf__buy svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .alc-ws__cta,
+  .alc-ws .alc-bf__buy {
+    transition: none;
+  }
+}
