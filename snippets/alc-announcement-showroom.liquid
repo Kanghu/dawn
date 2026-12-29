@@ -3,7 +3,12 @@
   Text lives in the per-language dictionary below (en.default.json is at the key cap,
   and Translate & Adapt copies of block text go stale), Romanian is the fallback.
   The status is computed in the browser in Europe/Bucharest time, because the page
-  itself is cached. Opening hours: data-hours, "weekday:open-close" with 0 = Sunday.
+  itself is cached. Opening hours: `hours`, "weekday:open-close" with 0 = Sunday, and the
+  same hours as text in `hours_week` / `hours_sat`.
+
+  Closed for a while (holidays): until the block's reopen_date the bar says when the showroom
+  reopens and shows the opening hours, with no live status. On that day the usual message is
+  back by itself. Month names and date order come from snippets/alc-ws-words.
 
   Accepts:
   - block: {Object} the announcement-bar "showroom" block
@@ -13,35 +18,59 @@
   case lang
     when 'en'
       assign w = 'New|Our new showroom near Bucharest is now open|New showroom near Bucharest|Over 5,000 m² of lighting, all switched on|Visit the showroom|Open now|until [t]|Closed now|Opens [d] at [t]|today|tomorrow|Monday'
+      assign n = 'Opening hours|Our showroom near Bucharest reopens on [d]|Showroom reopens on [d]|Mon–Fri|Sat'
     when 'hu'
       assign w = 'Új|Megnyílt új bemutatótermünk Bukarest mellett|Új bemutatóterem Bukarest mellett|Több mint 5000 m², ahol minden lámpa világít|Nézze meg a bemutatótermet|Most nyitva|[t]-ig|Most zárva|Nyitás: [d] [t]|ma|holnap|hétfőn'
+      assign n = 'Nyitvatartás|Bukarest melletti bemutatótermünk újra nyit: [d]|Bemutatótermünk újra nyit: [d]|H–P|Szo'
     when 'pl'
       assign w = 'Nowość|Otworzyliśmy nowy salon pod Bukaresztem|Nowy salon pod Bukaresztem|Ponad 5000 m² zapalonych lamp|Zobacz salon|Otwarte teraz|do [t]|Teraz zamknięte|Otwieramy [d] o [t]|dziś|jutro|w poniedziałek'
+      assign n = 'Godziny otwarcia|Nasz salon pod Bukaresztem otwieramy ponownie [d]|Salon otwieramy ponownie [d]|Pon.–pt.|Sob.'
     when 'el'
       assign w = 'Νέο|Άνοιξε το νέο μας showroom κοντά στο Βουκουρέστι|Νέο showroom κοντά στο Βουκουρέστι|Πάνω από 5.000 m² αναμμένα φωτιστικά|Δείτε το showroom|Ανοιχτά τώρα|έως τις [t]|Κλειστά τώρα|Ανοίγουμε [d] στις [t]|σήμερα|αύριο|τη Δευτέρα'
+      assign n = 'Ωράριο|Το showroom μας κοντά στο Βουκουρέστι ανοίγει ξανά στις [d]|Το showroom ανοίγει ξανά στις [d]|Δευ–Παρ|Σάβ'
     when 'bg'
       assign w = 'Ново|Отворихме нов шоурум край Букурещ|Нов шоурум край Букурещ|Над 5000 m² светещи осветителни тела|Вижте шоурума|Отворено сега|до [t]|Затворено сега|Отваряме [d] в [t]|днес|утре|в понеделник'
+      assign n = 'Работно време|Шоурумът ни край Букурещ отваря отново на [d]|Шоурумът отваря отново на [d]|Пон–Пет|Съб'
     when 'it'
       assign w = 'Novità|Il nostro nuovo showroom vicino a Bucarest è aperto|Nuovo showroom vicino a Bucarest|Oltre 5.000 m² di luci accese|Scopri lo showroom|Aperto ora|fino alle [t]|Chiuso ora|Apriamo [d] alle [t]|oggi|domani|lunedì'
+      assign n = 'Orari|Il nostro showroom vicino a Bucarest riapre il [d]|Lo showroom riapre il [d]|Lun–Ven|Sab'
     when 'fr'
       assign w = 'Nouveau|Notre nouveau showroom près de Bucarest est ouvert|Nouveau showroom près de Bucarest|Plus de 5 000 m² de luminaires allumés|Découvrir le showroom|Ouvert|jusqu’à [t]|Fermé|Ouverture [d] à [t]|aujourd’hui|demain|lundi'
+      assign n = 'Horaires|Notre showroom près de Bucarest rouvre le [d]|Le showroom rouvre le [d]|Lun–Ven|Sam'
     when 'cs'
       assign w = 'Novinka|Otevřeli jsme nový showroom u Bukurešti|Nový showroom u Bukurešti|Přes 5 000 m² rozsvícených svítidel|Prohlédnout showroom|Nyní otevřeno|do [t]|Nyní zavřeno|Otevíráme [d] v [t]|dnes|zítra|v pondělí'
+      assign n = 'Otevírací doba|Náš showroom u Bukurešti znovu otevíráme [d]|Showroom znovu otevíráme [d]|Po–Pá|So'
     when 'sk'
       assign w = 'Novinka|Otvorili sme nový showroom pri Bukurešti|Nový showroom pri Bukurešti|Viac ako 5 000 m² rozsvietených svietidiel|Pozrieť showroom|Teraz otvorené|do [t]|Teraz zatvorené|Otvárame [d] o [t]|dnes|zajtra|v pondelok'
+      assign n = 'Otváracie hodiny|Náš showroom pri Bukurešti znovu otvárame [d]|Showroom znovu otvárame [d]|Po–Pia|So'
     when 'hr'
       assign w = 'Novo|Otvorili smo novi salon kraj Bukurešta|Novi salon kraj Bukurešta|Više od 5.000 m² upaljenih svjetiljki|Pogledajte salon|Sada otvoreno|do [t]|Sada zatvoreno|Otvaramo [d] u [t]|danas|sutra|u ponedjeljak'
+      assign n = 'Radno vrijeme|Naš salon kraj Bukurešta ponovno otvaramo [d]|Salon ponovno otvaramo [d]|Pon–Pet|Sub'
     when 'de'
       assign w = 'Neu|Unser neuer Showroom bei Bukarest ist eröffnet|Neuer Showroom bei Bukarest|Über 5.000 m² Leuchten, alle eingeschaltet|Showroom ansehen|Jetzt geöffnet|bis [t] Uhr|Jetzt geschlossen|Wir öffnen [d] um [t] Uhr|heute|morgen|am Montag'
+      assign n = 'Öffnungszeiten|Unser Showroom bei Bukarest öffnet wieder am [d]|Showroom öffnet wieder am [d]|Mo–Fr|Sa'
     when 'nl'
       assign w = 'Nieuw|Onze nieuwe showroom bij Boekarest is nu geopend|Nieuwe showroom bij Boekarest|Ruim 5.000 m² verlichting, allemaal aan|Bezoek de showroom|Nu geopend|tot [t]|Nu gesloten|We openen [d] om [t]|vandaag|morgen|maandag'
+      assign n = 'Openingstijden|Onze showroom bij Boekarest gaat weer open op [d]|Showroom weer open op [d]|Ma–Vr|Za'
     else
       assign w = 'Nou|Noul showroom Alessandro Design s-a deschis în Afumați|Showroom nou în Afumați|Peste 5.000 m² de lumini aprinse|Vezi showroomul|Deschis acum|până la [t]|Închis acum|Deschidem [d] la [t]|azi|mâine|luni'
+      assign n = 'Program|Showroomul din Afumați se redeschide pe [d]|Showroomul se redeschide pe [d]|L–V|S'
   endcase
   assign t = w | split: '|'
   assign link = block.settings.link
   if link == blank
     assign link = routes.root_url | append: '/pages/showroom' | replace: '//', '/'
+  endif
+
+  assign hours = '1:9-17,2:9-17,3:9-17,4:9-17,5:9-17,6:9-14'
+  assign hours_week = '09:00–17:00'
+  assign hours_sat = '09:00–14:00'
+
+  assign reopen_date = block.settings.reopen_date | date: '%Y-%m-%d'
+  assign today_str = 'now' | date: '%Y-%m-%d'
+  assign closed = false
+  if reopen_date != blank and today_str < reopen_date
+    assign closed = true
   endif
 -%}
 
@@ -85,12 +114,64 @@
     .alc-sr[data-open='1'] .alc-sr__dot::after{animation:none}
     .alc-sr__cta svg{transition:none}
   }
+  {%- if closed %}
+  .alc-sr--closed{display:inline-grid;grid-template-columns:auto auto;gap:.1rem .8rem;padding:.8rem 0}
+  .alc-sr--closed .alc-sr__title{white-space:normal;text-align:center}
+  .alc-sr__hours{order:1;grid-column:1/-1;text-align:center;white-space:nowrap;color:rgba(var(--color-foreground),.78)}
+  .alc-sr__hours b{font-weight:600;color:var(--sr-gold)}
+  .alc-sr__hours span+span::before{content:'·';margin:0 .7rem 0 .4rem;color:rgba(var(--color-foreground),.35)}
+  @media screen and (min-width:750px){
+    .alc-sr--closed{display:inline-flex;gap:1.4rem;padding:.6rem 0}
+    .alc-sr__hours{order:0;flex:none;padding-left:1.4rem;border-left:1px solid rgba(var(--color-foreground),.18)}
+  }
+  @media screen and (max-width:989px){
+    .alc-sr--closed .alc-sr__badge{display:none}
+  }
+  @media screen and (max-width:1279px){
+    .alc-sr--closed .alc-sr__long{display:none}
+    .alc-sr--closed .alc-sr__short{display:inline}
+  }
+  {%- endif %}
 </style>
 
+{%- if closed -%}
+  {%- capture words -%}{% render 'alc-ws-words' %}{%- endcapture -%}
+  {%- liquid
+    assign words = words | split: '^^'
+    assign months = words[1] | split: '|'
+    assign date_pat = words[2] | strip
+    assign day = reopen_date | date: '%-d'
+    assign month_index = reopen_date | date: '%-m' | minus: 1
+    case date_pat
+      when 'hu'
+        assign reopens = months[month_index] | append: ' ' | append: day | append: '.'
+      when 'd. m'
+        assign reopens = day | append: '. ' | append: months[month_index]
+      else
+        assign reopens = day | append: ' ' | append: months[month_index]
+    endcase
+    assign n = n | replace: '[d]', reopens | split: '|'
+  -%}
+<a href="{{ link }}" class="alc-sr alc-sr--closed">
+  <span class="alc-sr__badge">{{ n[0] }}</span>
+  <span class="alc-sr__title"
+    ><span class="alc-sr__long">{{ n[1] }}</span><span class="alc-sr__short">{{ n[2] }}</span></span
+  >
+  <span class="alc-sr__hours"
+    ><span><b>{{ n[3] }}</b> {{ hours_week }}</span> <span><b>{{ n[4] }}</b> {{ hours_sat }}</span></span
+  >
+  <span class="alc-sr__cta">
+    <span class="alc-sr__cta-text">{{ t[4] }}</span>
+    <svg viewBox="0 0 14 10" fill="none" aria-hidden="true" focusable="false">
+      <path d="M1 5h11.5M8.5 1l4 4-4 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </span>
+</a>
+{%- else -%}
 <a
   href="{{ link }}"
   class="alc-sr"
-  data-hours="1:9-17,2:9-17,3:9-17,4:9-17,5:9-17,6:9-14"
+  data-hours="{{ hours }}"
   data-open-now="{{ t[5] }}"
   data-until="{{ t[6] }}"
   data-closed-now="{{ t[7] }}"
@@ -158,3 +239,4 @@
     setInterval(update, 60000);
   })();
 </script>
+{%- endif -%}
