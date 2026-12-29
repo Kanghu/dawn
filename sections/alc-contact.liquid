@@ -12,7 +12,8 @@
 
   Numbers: Romanian storefront shows the landline, every other market the international
   mobile (same rule as the footer). Hours: customer care Mon-Fri 10-18, showroom
-  Mon-Fri 9-17, Sat 9-14 (data-hours below, 0 = Sunday, Europe/Bucharest time).
+  Mon-Fri 9-17, Sat 9-14 (data-hours below, 0 = Sunday, Europe/Bucharest time). While the
+  showroom is closed for a while, its status says so (snippets/alc-showroom-reopen).
 
   Name, email, phone and body use Shopify's standard field names so they are refilled
   after a failed submit. The extra fields (topic, order number, market) are named in
@@ -361,6 +362,7 @@
           <p
             class="alc-ct__status alc-ct__status--dark"
             data-alc-hours="1:9-17,2:9-17,3:9-17,4:9-17,5:9-17,6:9-14"
+            data-reopen="{% render 'alc-showroom-reopen' %}"
             data-open-now="{{ t[4] }}"
             data-until="{{ t[5] }}"
             data-closed-now="{{ t[6] }}"
@@ -419,7 +421,7 @@
     if (!window.Intl) return;
     var fmt;
     try {
-      fmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Bucharest', weekday: 'short', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' });
+      fmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Bucharest', weekday: 'short', year: 'numeric', month: '2-digit', day: '2-digit', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' });
     } catch (e) { return; }
     var wd = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
     var hh = function (h) { return (h < 10 ? '0' : '') + h + ':00'; };
@@ -436,13 +438,16 @@
           hours[+d[0]] = [+r[0], +r[1]];
         });
         var days = el.dataset.days.split('|'), today = hours[day], text;
-        if (today && mins >= today[0] * 60 && mins < today[1] * 60) {
+        var reopen = (el.dataset.reopen || '').split('|');
+        var away = !!reopen[1] && parts.year + '-' + parts.month + '-' + parts.day < reopen[0];
+        if (!away && today && mins >= today[0] * 60 && mins < today[1] * 60) {
           el.dataset.open = '1';
           text = el.dataset.openNow + ' · ' + el.dataset.until.replace('[t]', hh(today[1]));
         } else {
           el.dataset.open = '0';
           var label, at;
-          if (today && mins < today[0] * 60) { label = days[0]; at = today[0]; }
+          if (away) { label = reopen[1]; at = (hours[new Date(reopen[0]).getUTCDay()] || hours[1])[0]; }
+          else if (today && mins < today[0] * 60) { label = days[0]; at = today[0]; }
           else {
             for (var i = 1; i <= 7; i++) {
               var next = hours[(day + i) % 7];

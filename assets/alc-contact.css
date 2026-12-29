@@ -662,12 +662,16 @@
 }
 
 .alc-ct__status--dark {
+  flex-wrap: nowrap;
   border-color: rgba(255, 255, 255, 0.18);
   background: rgba(255, 255, 255, 0.06);
 }
 
 .alc-ct__status--dark .alc-ct__status-state {
   color: rgba(255, 255, 255, 0.85);
+  /* "Closed now · Opens on 4 January at 09:00" takes two lines on small phones */
+  white-space: normal;
+  text-wrap: balance;
 }
 
 .alc-ct__status--dark[data-open='0'] .alc-ct__dot {

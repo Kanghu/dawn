@@ -20,7 +20,8 @@
   - the video is likewise click-to-load
   - only the hero image is eager/high priority; everything else is lazy
   - the open/closed status is computed in the browser (the page is cached) by a
-    tiny inline script right after the markup it fills, so it never flickers
+    tiny inline script right after the markup it fills, so it never flickers.
+    Until the day in data-reopen (snippets/alc-showroom-reopen) it says closed
 {%- endcomment -%}
 
 {{ 'alc-showroom.css' | asset_url | stylesheet_tag }}
@@ -197,6 +198,7 @@
   class="alcshow"
   id="alcshow-{{ section.id }}"
   data-hours="{{ hours_spec }}"
+  data-reopen="{% render 'alc-showroom-reopen' %}"
   data-t-open="{{ t[0] | escape }}"
   data-t-until="{{ t[1] | escape }}"
   data-t-closed="{{ t[2] | escape }}"
@@ -273,20 +275,26 @@
           });
           var parts = {};
           try {
-            new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Bucharest', weekday: 'short', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' })
+            new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Bucharest', weekday: 'short', year: 'numeric', month: '2-digit', day: '2-digit', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' })
               .formatToParts(new Date())
               .forEach(function (p) { parts[p.type] = p.value; });
           } catch (e) { return; }
           var t = function (k) { return root.getAttribute('data-t-' + k) || ''; };
           var days = t('days').split('|');
           var day = DAY[parts.weekday], mins = +parts.hour * 60 + +parts.minute, today = hours[day];
-          var open = !!(today && mins >= today[0] && mins < today[1]);
+          var reopen = (root.getAttribute('data-reopen') || '').split('|');
+          var away = !!reopen[1] && parts.year + '-' + parts.month + '-' + parts.day < reopen[0];
+          var open = !away && !!(today && mins >= today[0] && mins < today[1]);
           var text;
           if (open) {
             text = t('open') + ' · ' + t('until').replace('[t]', hhmm(today[1]));
           } else {
             var label = '', at = 0;
-            if (today && mins < today[0]) { label = days[0]; at = today[0]; }
+            if (away) {
+              label = reopen[1];
+              at = (hours[new Date(reopen[0]).getUTCDay()] || hours[1] || [540])[0];
+            }
+            else if (today && mins < today[0]) { label = days[0]; at = today[0]; }
             else {
               for (var i = 1; i <= 7; i++) {
                 var nd = (day + i) % 7;
@@ -309,7 +317,7 @@
           });
           Array.prototype.forEach.call(root.querySelectorAll('[data-alcshow-days]'), function (row) {
             var on = (',' + row.getAttribute('data-alcshow-days') + ',').indexOf(',' + day + ',') > -1;
-            row.classList.toggle('is-today', on);
+            row.classList.toggle('is-today', on && !away);
           });
         };
       })();

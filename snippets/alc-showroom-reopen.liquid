@@ -1,0 +1,53 @@
+{%- comment -%}
+  The showroom's temporary closure (holidays), from the theme setting "Showroom > Data
+  redeschiderii". Until that day, prints "<YYYY-MM-DD>|<on 4 January>" in the storefront
+  language; prints nothing when the setting is empty or the day has come. The caller
+  captures it and splits.
+
+  Used by the announcement bar (alc-announcement-showroom), the Showroom page
+  (sections/alc-showroom) and the Contact page (sections/alc-contact), so the three never
+  disagree. Month names and date order come from snippets/alc-ws-words.
+{%- endcomment -%}
+{%- capture words -%}{% render 'alc-ws-words' %}{%- endcapture -%}
+{%- liquid
+  assign reopen = settings.showroom_reopen_date | date: '%Y-%m-%d'
+  assign today_str = 'now' | date: '%Y-%m-%d'
+  if reopen != blank and today_str < reopen
+    assign words = words | split: '^^'
+    assign months = words[1] | split: '|'
+    assign date_pat = words[2] | strip
+    assign day = reopen | date: '%-d'
+    assign month_index = reopen | date: '%-m' | minus: 1
+    case date_pat
+      when 'hu'
+        assign day_text = months[month_index] | append: ' ' | append: day | append: '.'
+      when 'd. m'
+        assign day_text = day | append: '. ' | append: months[month_index]
+      else
+        assign day_text = day | append: ' ' | append: months[month_index]
+    endcase
+
+    assign lang = request.locale.iso_code | downcase | slice: 0, 2
+    case lang
+      when 'en'
+        assign on = 'on '
+      when 'el'
+        assign on = 'στις '
+      when 'bg'
+        assign on = 'на '
+      when 'it'
+        assign on = 'il '
+      when 'fr'
+        assign on = 'le '
+      when 'de'
+        assign on = 'am '
+      when 'nl'
+        assign on = 'op '
+      when 'hu', 'pl', 'cs', 'sk', 'hr'
+        assign on = ''
+      else
+        assign on = 'pe '
+    endcase
+    echo reopen | append: '|' | append: on | append: day_text
+  endif
+-%}
